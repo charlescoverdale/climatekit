@@ -1,4 +1,4 @@
-\begin{thebibliography}{14}
+\begin{thebibliography}{19}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -11,6 +11,11 @@ L.~V. Alexander, X.~Zhang, T.~C. Peterson, J.~Caesar, B.~Gleason, A.~M.~G. Klein
 \newblock \emph{Journal of Geophysical Research: Atmospheres}, 111\penalty0 (D5), 2006.
 \newblock \doi{10.1029/2005JD006290}.
 
+\bibitem[Allen et~al.(1998)Allen, Pereira, Raes, and Smith]{allen1998crop}
+R.~G. Allen, L.~S. Pereira, D.~Raes, and M.~Smith.
+\newblock Crop evapotranspiration: Guidelines for computing crop water requirements.
+\newblock {FAO} Irrigation and Drainage Paper~56, Food and Agriculture Organization of the United Nations, Rome, 1998.
+
 \bibitem[Donat et~al.(2013)Donat, Alexander, Yang, Durre, Vose, Dunn, Willett, Aguilar, Brunet, Caesar, Hewitson, Jack, Klein~Tank, Kruger, Marengo, Peterson, Renom, Oria~Rojas, Rusticucci, Salinger, Elrayah, Sekele, Srivastava, Trewin, Villarroel, Vincent, Zhai, Zhang, and Kitching]{donat2013hadex}
 M.~G. Donat, L.~V. Alexander, H.~Yang, I.~Durre, R.~Vose, R.~J.~H. Dunn, K.~M. Willett, E.~Aguilar, M.~Brunet, J.~Caesar, B.~Hewitson, C.~Jack, A.~M.~G. Klein~Tank, A.~C. Kruger, J.~Marengo, T.~C. Peterson, M.~Renom, C.~Oria~Rojas, M.~Rusticucci, J.~Salinger, A.~S. Elrayah, S.~S. Sekele, A.~K. Srivastava, B.~Trewin, C.~Villarroel, L.~A. Vincent, P.~Zhai, X.~Zhang, and S.~Kitching.
 \newblock Updated analyses of temperature and precipitation extreme indices since the beginning of the twentieth century: The {HadEX2} dataset.
@@ -22,6 +27,12 @@ P.~Frich, L.~V. Alexander, P.~Della-Marta, B.~Gleason, M.~Haylock, A.~M.~G. Klei
 \newblock Observed coherent changes in climatic extremes during the second half of the twentieth century.
 \newblock \emph{Climate Research}, 19\penalty0 (3):\penalty0 193--212, 2002.
 \newblock \doi{10.3354/cr019193}.
+
+\bibitem[Guttman(1999)]{guttman1999accepting}
+N.~B. Guttman.
+\newblock Accepting the standardized precipitation index: A calculation algorithm.
+\newblock \emph{Journal of the American Water Resources Association}, 35\penalty0 (2):\penalty0 311--322, 1999.
+\newblock \doi{10.1111/j.1752-1688.1999.tb03592.x}.
 
 \bibitem[Hargreaves and Samani(1985)]{hargreaves1985reference}
 G.~H. Hargreaves and Z.~A. Samani.
@@ -44,11 +55,22 @@ T.~B. McKee, N.~J. Doesken, and J.~Kleist.
 \newblock The relationship of drought frequency and duration to time scales.
 \newblock In \emph{Preprints, Eighth Conference on Applied Climatology}, pages 179--184. American Meteorological Society, 1993.
 
+\bibitem[Nairn and Fawcett(2013)]{nairn2013defining}
+J.~R. Nairn and R.~J.~B. Fawcett.
+\newblock Defining heatwaves: Heatwave defined as a heat-impact event servicing all community and business sectors in {Australia}.
+\newblock {CAWCR} Technical Report 060, Centre for Australian Weather and Climate Research, 2013.
+
 \bibitem[Osczevski and Bluestein(2005)]{osczevski2005new}
 R.~Osczevski and M.~Bluestein.
 \newblock The new wind chill equivalent temperature chart.
 \newblock \emph{Bulletin of the American Meteorological Society}, 86\penalty0 (10):\penalty0 1453--1458, 2005.
 \newblock \doi{10.1175/BAMS-86-10-1453}.
+
+\bibitem[Perkins and Alexander(2013)]{perkins2013measurement}
+S.~E. Perkins and L.~V. Alexander.
+\newblock On the measurement of heat waves.
+\newblock \emph{Journal of Climate}, 26\penalty0 (13):\penalty0 4500--4517, 2013.
+\newblock \doi{10.1175/JCLI-D-12-00383.1}.
 
 \bibitem[Rothfusz(1990)]{rothfusz1990heat}
 L.~P. Rothfusz.
@@ -77,6 +99,12 @@ S.~M. Vicente-Serrano, S.~Beguer{\'\i}a, and J.~I. L{\'o}pez-Moreno.
 A.~J. Winkler, J.~A. Cook, W.~M. Kliewer, and L.~A. Lider.
 \newblock \emph{General Viticulture}.
 \newblock University of California Press, Berkeley, 1974.
+
+\bibitem[Zhang et~al.(2005)Zhang, Hegerl, Zwiers, and Kenyon]{zhang2005avoiding}
+X.~Zhang, G.~Hegerl, F.~W. Zwiers, and J.~Kenyon.
+\newblock Avoiding inhomogeneity in percentile-based indices of temperature extremes.
+\newblock \emph{Journal of Climate}, 18\penalty0 (11):\penalty0 1641--1651, 2005.
+\newblock \doi{10.1175/JCLI3366.1}.
 
 \bibitem[Zhang et~al.(2011)Zhang, Alexander, Hegerl, Jones, Klein~Tank, Peterson, Trewin, and Zwiers]{zhang2011indices}
 X.~Zhang, L.~Alexander, G.~C. Hegerl, P.~Jones, A.~Klein~Tank, T.~C. Peterson, B.~Trewin, and F.~W. Zwiers.

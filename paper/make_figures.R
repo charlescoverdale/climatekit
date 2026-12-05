@@ -152,10 +152,10 @@ df2 <- rbind(
   data.frame(year = yr2(cp_total$period), value = cp_total$value,
              series = "Annual total precipitation (mm)"),
   data.frame(year = yr2(cp_heavy$period), value = cp_heavy$value * 50,
-             series = "Heavy precip days (>10 mm), x50 for scale"))
+             series = "R10mm days (>= 10 mm), x50 for scale"))
 df2$series <- factor(df2$series,
   levels = c("Annual total precipitation (mm)",
-             "Heavy precip days (>10 mm), x50 for scale"))
+             "R10mm days (>= 10 mm), x50 for scale"))
 
 p2 <- ggplot(df2, aes(x = year, y = value,
                        colour = series, linetype = series)) +
@@ -165,10 +165,10 @@ p2 <- ggplot(df2, aes(x = year, y = value,
   geom_point(size = 1.2, alpha = 0.75) +
   scale_colour_manual(values = c(
     "Annual total precipitation (mm)" = ok_blue,
-    "Heavy precip days (>10 mm), x50 for scale" = ok_red)) +
+    "R10mm days (>= 10 mm), x50 for scale" = ok_red)) +
   scale_linetype_manual(values = c(
     "Annual total precipitation (mm)" = "solid",
-    "Heavy precip days (>10 mm), x50 for scale" = "longdash")) +
+    "R10mm days (>= 10 mm), x50 for scale" = "longdash")) +
   scale_x_continuous(breaks = seq(1950, 2020, 10)) +
   labs(x = NULL, y = "Millimetres (or days x 50)") +
   guides(colour = guide_legend(nrow = 2,
@@ -218,38 +218,36 @@ ggsave(file.path(fig_dir, "fig3_spi.pdf"),
        p3, width = 5.5, height = 3.0, device = cairo_pdf)
 
 # -----------------------------------------------------------------------------
-# Figure 4: Huglin viticultural index across years.
+# Figure 4: Excess Heat Factor heatwave days, Central Park 1950 to 2024.
+# Real NOAA data. Replaces an earlier synthetic Huglin illustration.
 # -----------------------------------------------------------------------------
-hg <- ck_huglin(tmin, tmax, dates, lat = 51.5)  # London latitude
+cp4 <- read.csv("paper/data/ny_central_park.csv")
+cp4$date <- as.Date(cp4$date)
+ehf_days <- ck_ehf(cp4$tmax, cp4$tmin, cp4$date,
+                   ref_start = 1961L, ref_end = 1990L, stat = "n_positive")
+df4 <- data.frame(year = yr(ehf_days$period), value = ehf_days$value)
 
-df4 <- data.frame(year = yr(hg$period), huglin = hg$value)
-
-# Huglin classes for wine varieties (approximate):
-# HI-3: <1500  (too cool), 1500-1800 (I), 1800-2100 (II), 2100-2400 (III), ...
-classes <- data.frame(
-  ymin = c(0, 1500, 1800, 2100, 2400),
-  ymax = c(1500, 1800, 2100, 2400, 3200),
-  label = c("Too cool", "Cool (HI-3)", "Temperate", "Warm", "Hot")
-)
-
-p4 <- ggplot(df4, aes(x = year, y = huglin)) +
-  geom_rect(data = classes,
-            aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax),
-            inherit.aes = FALSE,
-            fill = c("grey92", "grey88", "grey84", "grey80", "grey76")) +
-  geom_line(colour = ok_blue, linewidth = 0.8) +
-  geom_point(colour = ok_blue, size = 2.5) +
-  scale_x_continuous(breaks = seq(2015, 2024, 2)) +
-  scale_y_continuous(limits = c(1200, 2400),
-                     breaks = seq(1200, 2400, 300)) +
-  labs(x = NULL, y = "Huglin index") +
+p4 <- ggplot(df4, aes(x = year, y = value)) +
+  geom_col(fill = ok_red, alpha = 0.75, width = 0.8) +
+  geom_smooth(method = "lm", se = FALSE, colour = "grey25",
+              linewidth = 0.5, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(1950, 2020, 10), expand = c(0.01, 0)) +
+  labs(x = NULL, y = "Days with EHF > 0") +
   theme_wp(base_size = 10)
 
-ggsave(file.path(fig_dir, "fig4_huglin.pdf"),
+ggsave(file.path(fig_dir, "fig4_ehf_central_park.pdf"),
        p4, width = 5.5, height = 3.2, device = cairo_pdf)
 
-cat(sprintf("fig4: Huglin range %.0f to %.0f over 10 years\n",
-            min(hg$value), max(hg$value)))
+ehf_trend <- coef(lm(value ~ year, data = df4))[["year"]] * 10
+ehf_dec <- tapply(df4$value, cut(df4$year, seq(1950, 2030, 10), right = FALSE), mean)
+cat(sprintf("fig4: EHF days trend %+.2f per decade; 1950s mean %.1f; 2010s mean %.1f; max %d in %d\n",
+            ehf_trend, ehf_dec[[1]], ehf_dec[[7]], max(df4$value),
+            df4$year[which.max(df4$value)]))
+
+hg_cp <- ck_huglin(cp4$tmin, cp4$tmax, cp4$date, lat = 40.78)
+hg_trend <- coef(lm(hg_cp$value ~ yr(hg_cp$period)))[[2]] * 10
+cat(sprintf("Huglin Central Park: mean %.0f, range %.0f to %.0f, trend %+.0f per decade\n",
+            mean(hg_cp$value), min(hg_cp$value), max(hg_cp$value), hg_trend))
 
 # -----------------------------------------------------------------------------
 # Figure 5: 12-month SPI for Central Park, 1950 to 2024 (real NOAA data).
@@ -278,8 +276,11 @@ p5 <- ggplot(df5, aes(x = date)) +
   annotate("text", x = as.Date("2002-01-01"), y = -2.4,
            label = "2001-02",
            size = 2.8, colour = "grey25", family = fam) +
-  annotate("text", x = as.Date("2011-09-01"), y = 2.5,
-           label = "2011 wet year",
+  annotate("text", x = as.Date("1984-01-01"), y = 3.1,
+           label = "1983-84",
+           size = 2.8, colour = "grey25", family = fam) +
+  annotate("text", x = as.Date("2011-09-01"), y = 2.6,
+           label = "2011",
            size = 2.8, colour = "grey25", family = fam) +
   scale_x_date(breaks = seq(as.Date("1950-01-01"),
                              as.Date("2025-01-01"),
