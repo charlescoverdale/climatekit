@@ -2,6 +2,8 @@
 
 ## climatekit 0.2.3
 
+CRAN release: 2026-11-01
+
 ### SPEI for months with negatively skewed water balance
 
 [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)

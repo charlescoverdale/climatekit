@@ -37,7 +37,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.3" id="climatekit-023">climatekit 0.2.3<a class="anchor" aria-label="anchor" href="#climatekit-023"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.3" id="climatekit-023">climatekit 0.2.3<a class="anchor" aria-label="anchor" href="#climatekit-023"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <div class="section level3">
 <h3 id="spei-for-months-with-negatively-skewed-water-balance-0-2-3">SPEI for months with negatively skewed water balance<a class="anchor" aria-label="anchor" href="#spei-for-months-with-negatively-skewed-water-balance-0-2-3"></a></h3>
 <p><code><a href="../reference/ck_spei.html">ck_spei()</a></code> with the default log-logistic distribution returned <code>NA</code> for every value in a calendar month whose climatic water balance had zero or negative L-skewness, with the warning “L-skewness out of range”. The three-parameter log-logistic of Vicente-Serrano et al. (2010) is the generalised logistic distribution (Hosking 1997) with shape equal to minus the L-skewness, but the package used the parameterisation <code>beta = 1 / tau3</code>, which only exists for positive skewness. The fit now uses the generalised logistic form, which covers any L-skewness between -1 and 1, as the SPEI package does. Values for months with positive skewness are unchanged (they agree to within 1e-13); months that were <code>NA</code> now have values.</p>
