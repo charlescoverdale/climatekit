@@ -270,8 +270,8 @@ p5 <- ggplot(df5, aes(x = date)) +
   scale_fill_manual(name = NULL,
                     values = c("Wet (SPI > 0)" = ok_blue,
                                "Dry (SPI < 0)" = ok_red)) +
-  annotate("text", x = as.Date("1966-06-01"), y = -2.7,
-           label = "1960s NE drought",
+  annotate("text", x = as.Date("1967-06-01"), y = -2.55,
+           label = "1960s NE drought", hjust = 0,
            size = 2.8, colour = "grey25", family = fam) +
   annotate("text", x = as.Date("2002-01-01"), y = -2.4,
            label = "2001-02",
