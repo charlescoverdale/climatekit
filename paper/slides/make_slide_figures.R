@@ -1,6 +1,6 @@
 # make_slide_figures.R (climatekit)
 # Prepare slide-ready figures:
-#  1. Copy the paper's Central Park PDF as the hero figure
+#  1. Copy the paper's Central Park figures (hero, EHF, precipitation, SPI)
 #  2. Generate a QR code pointing to the paper PDF
 #
 # Usage:  Rscript make_slide_figures.R
@@ -16,17 +16,23 @@ fig_dir <- "figures"
 if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
 
 # ------------------------------------------------------------------
-# 1. Hero figure: Central Park 3-series temperature index chart
+# 1. Copy the paper's real-data figures (all NOAA Central Park)
 # ------------------------------------------------------------------
-src <- file.path("..", "figures", "fig6_central_park.pdf")
-dst <- file.path(fig_dir, "hero_figure.pdf")
-
-if (file.exists(src)) {
+copies <- c(
+  "fig6_central_park.pdf"     = "hero_figure.pdf",
+  "fig4_ehf_central_park.pdf" = "fig_ehf.pdf",
+  "fig2_precip.pdf"           = "fig_precip.pdf",
+  "fig5_spi_central_park.pdf" = "fig_spi.pdf"
+)
+for (src_name in names(copies)) {
+  src <- file.path("..", "figures", src_name)
+  dst <- file.path(fig_dir, copies[[src_name]])
+  if (!file.exists(src)) {
+    stop("Source figure not found: ", src,
+         ". Run the paper's make_figures.R first.")
+  }
   file.copy(src, dst, overwrite = TRUE)
-  cat("Copied hero figure to", dst, "\n")
-} else {
-  stop("Source figure not found: ", src,
-       ". Run the paper's make_figures.R first.")
+  cat("Copied", src, "to", dst, "\n")
 }
 
 # ------------------------------------------------------------------

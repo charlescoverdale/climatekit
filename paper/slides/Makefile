@@ -6,17 +6,18 @@ SLIDES_QMD  := slides.qmd
 SLIDES_PDF  := slides.pdf
 FIGURE_DIR  := figures
 FIGURE_SCRIPT := make_slide_figures.R
+FIGURES     := $(addprefix $(FIGURE_DIR)/,hero_figure.pdf fig_ehf.pdf fig_precip.pdf fig_spi.pdf qrcode_paper.png)
 
 .PHONY: all figures clean open
 
 all: $(SLIDES_PDF)
 
-$(SLIDES_PDF): $(SLIDES_QMD) header.tex $(FIGURE_DIR)/hero_figure.pdf $(FIGURE_DIR)/qrcode_paper.png
+$(SLIDES_PDF): $(SLIDES_QMD) header.tex $(FIGURES)
 	$(QUARTO) render $(SLIDES_QMD) --to beamer
 
-figures: $(FIGURE_DIR)/hero_figure.pdf $(FIGURE_DIR)/qrcode_paper.png
+figures: $(FIGURES)
 
-$(FIGURE_DIR)/hero_figure.pdf $(FIGURE_DIR)/qrcode_paper.png: $(FIGURE_SCRIPT)
+$(FIGURES): $(FIGURE_SCRIPT) $(wildcard ../figures/*.pdf)
 	$(RSCRIPT) $(FIGURE_SCRIPT)
 
 open: $(SLIDES_PDF)
