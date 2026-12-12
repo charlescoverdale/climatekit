@@ -2,7 +2,8 @@ Package: climatekit
 Title: Unified Climate Indices for Temperature, Precipitation, and Drought
 Version: 0.2.3
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Compute the standard suite of climate indices from daily
     weather observations. Provides the canonical 'ETCCDI' 27 (Expert
     Team on Climate Change Detection and Indices), the 'ET-SCI'
