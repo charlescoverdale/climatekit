@@ -4,7 +4,6 @@
 ^cran-comments\.md$
 ^\.github$
 ^README\.Rmd$
-^\.claude$
 ^CRAN-SUBMISSION$
 ^paper$
 ^_pkgdown\.yml$
@@ -13,3 +12,4 @@
 ^llms-full\.txt$
 ^CITATION\.cff$
 ^\.gitattributes$
+^\.[^/]+$
