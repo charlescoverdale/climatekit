@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">climatekit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,16 +37,16 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="climatekit-development-version">climatekit (development version)<a class="anchor" aria-label="anchor" href="#climatekit-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.4" id="climatekit-024">climatekit 0.2.4<a class="anchor" aria-label="anchor" href="#climatekit-024"></a></h2>
 <p>These changes follow an outside review: the climate_indices project read climatekit 0.2.3 as one of fifteen SPI/SPEI implementations in its comparator study and recorded four departures from the reference definitions. Two changed results and two were documentation.</p>
 <div class="section level3">
-<h3 id="changes-to-results-development-version">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-development-version"></a></h3>
+<h3 id="changes-to-results-0-2-4">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-0-2-4"></a></h3>
 <ul><li><p><code><a href="../reference/ck_spi.html">ck_spi()</a></code> and <code><a href="../reference/ck_spei.html">ck_spei()</a></code> no longer count a missing day as zero. Monthly totals were summed with <code>na.rm = TRUE</code>, so a month with missing days got a total biased low (and a month of all-missing days a total of zero) and was scored as drier than it was. A month’s total is now <code>NA</code> unless every day of the month has a non-missing value, and any window containing a missing month is <code>NA</code>, as in McKee et al. (1993), the SPEI package and the other reference implementations. Days absent from <code>dates</code> count as missing too, so partial first and last months are no longer used. Monthly input, which was silently treated as one-day months, and duplicated dates are now errors.</p></li>
 <li><p>The <code>scale</code>-month window now runs over calendar months. It summed the previous <code>scale</code> rows of the months present in <code>dates</code>, so a gap of a whole month joined the months either side of it: with June missing, a 3-month September window covered May, July, August and September. Every calendar month from the first to the last date is now a row, missing months are <code>NA</code>, and windows that include them are <code>NA</code>.</p></li>
 </ul><p>Results on a complete daily record are unchanged.</p>
 </div>
 <div class="section level3">
-<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<h3 id="documentation-0-2-4">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-2-4"></a></h3>
 <ul><li>The gamma fit in <code><a href="../reference/ck_spi.html">ck_spi()</a></code> is now described as what it is: Thom’s
 <ol start="1958" style="list-style-type: decimal"><li>closed-form approximation to the maximum-likelihood shape, the estimator of the original SPI programs. The internal docs had called it “consistent with the SPEI R package”, which fits the gamma by L-moments, so the two packages’ SPI values differ slightly. New “Monthly totals and accumulation” and “Fitting” sections in <code><a href="../reference/ck_spi.html">?ck_spi</a></code> set out the missing-data rule, the estimators and the +/-3.09 bound.</li>
 </ol></li>

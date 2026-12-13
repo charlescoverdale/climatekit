@@ -1,6 +1,6 @@
 # Changelog
 
-## climatekit (development version)
+## climatekit 0.2.4
 
 These changes follow an outside review: the climate_indices project read
 climatekit 0.2.3 as one of fifteen SPI/SPEI implementations in its
