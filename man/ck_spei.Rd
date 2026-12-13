@@ -18,15 +18,9 @@ ck_spei(precip, pet, dates, scale = 3, distribution = c("log-logistic", "gev"))
 \item{distribution}{Character. Either \code{"log-logistic"} (default,
 Vicente-Serrano et al. 2010) or \code{"gev"} (Generalised Extreme
 Value, fitted by L-moments; preferred for water-balance series
-with heavy upper or lower tails).
-
-The three-parameter log-logistic is fitted by L-moments, which
-requires an L-skewness in \verb{(0, 1)}. A calendar month whose water
-balance is symmetric or left-skewed falls outside that range; the
-fit warns and returns \code{NA} for that month rather than reporting a
-value from a distribution that does not describe the data. Use
-\code{distribution = "gev"}, which accommodates both tails, when this
-happens often in your series.}
+with heavy upper or lower tails). A calendar month whose fit
+fails (for example, a constant water balance) warns and returns no
+values.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -35,6 +29,19 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 Compute the SPEI by fitting a log-logistic distribution to the monthly
 climatic water balance (precipitation minus potential evapotranspiration)
 accumulated over a rolling window.
+}
+\details{
+Daily \code{precip - pet} is summed to calendar-month totals and accumulated
+over \code{scale} consecutive calendar months under the same missing-data
+rules as \code{\link[=ck_spi]{ck_spi()}}: a month with any missing or absent day is \code{NA}, and
+so is any window containing it.
+
+The default log-logistic is the three-parameter distribution of
+Vicente-Serrano et al. (2010), fitted by unbiased probability weighted
+moments (L-moments) and written in its generalised logistic form, so it
+covers any L-skewness in \verb{(-1, 1)}, as the \code{SPEI} package does. The fit
+is applied to the accumulated water balance directly; its location
+parameter absorbs any offset, so no shift of the data is needed.
 }
 \examples{
 dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")

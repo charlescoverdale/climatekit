@@ -1,3 +1,50 @@
+# climatekit (development version)
+
+These changes follow an outside review: the climate_indices project read
+climatekit 0.2.3 as one of fifteen SPI/SPEI implementations in its
+comparator study and recorded four departures from the reference
+definitions. Two changed results and two were documentation.
+
+## Changes to results
+
+* `ck_spi()` and `ck_spei()` no longer count a missing day as zero.
+  Monthly totals were summed with `na.rm = TRUE`, so a month with missing
+  days got a total biased low (and a month of all-missing days a total of
+  zero) and was scored as drier than it was. A month's total is now `NA`
+  unless every day of the month has a non-missing value, and any window
+  containing a missing month is `NA`, as in McKee et al. (1993), the SPEI
+  package and the other reference implementations. Days absent from
+  `dates` count as missing too, so partial first and last months are no
+  longer used. Monthly input, which was silently treated as one-day
+  months, and duplicated dates are now errors.
+
+* The `scale`-month window now runs over calendar months. It summed the
+  previous `scale` rows of the months present in `dates`, so a gap of a
+  whole month joined the months either side of it: with June missing, a
+  3-month September window covered May, July, August and September. Every
+  calendar month from the first to the last date is now a row, missing
+  months are `NA`, and windows that include them are `NA`.
+
+Results on a complete daily record are unchanged.
+
+## Documentation
+
+* The gamma fit in `ck_spi()` is now described as what it is: Thom's
+  (1958) closed-form approximation to the maximum-likelihood shape, the
+  estimator of the original SPI programs. The internal docs had called it
+  "consistent with the SPEI R package", which fits the gamma by
+  L-moments, so the two packages' SPI values differ slightly. New
+  "Monthly totals and accumulation" and "Fitting" sections in `?ck_spi`
+  set out the missing-data rule, the estimators and the +/-3.09 bound.
+
+* The log-logistic fit in `ck_spei()` no longer shifts the water balance
+  by `-min + 1` before the L-moment fit. The fit is location-equivariant,
+  so the shift had no effect on the index (values move by less than
+  1e-12), but it read as a data-dependent transform that Vicente-Serrano
+  et al. (2010) and the SPEI package do not apply. The `?ck_spei` text
+  that said the log-logistic needs positive L-skewness, stale since 0.2.3,
+  is corrected.
+
 # climatekit 0.2.3
 
 ## SPEI for months with negatively skewed water balance

@@ -255,8 +255,8 @@ tmin_long <- 6 + 6 * sin(2 * pi * (doy - 110) / 365) + rnorm(length(dates_long))
 tmax_long <- tmin_long + 9
 pet <- ck_pet(tmin_long, tmax_long, lat = 51.5, dates = dates_long)
 
-# The default log-logistic fit needs a positively skewed water balance and
-# drops (with a warning) calendar months where it is not; the GEV fits all.
+# The default is the log-logistic of Vicente-Serrano et al. (2010); the GEV
+# is an alternative for water balances with heavy tails.
 spei <- ck_spei(precip, pet$value, dates_long, scale = 3, distribution = "gev")
 head(spei, 3)
 #>      period      value index          unit

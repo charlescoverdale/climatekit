@@ -27,6 +27,33 @@ deviates. Two distributions are supported: the two-parameter gamma
 Pearson III tail is heavier and is preferred in arid regions where the
 wet-day distribution is highly skewed (Stagge et al. 2015).
 }
+\section{Monthly totals and accumulation}{
+
+Daily values are summed to calendar-month totals. A month's total is
+\code{NA} unless every day of the month has a non-missing value: a day that
+is \code{NA}, or absent from \code{dates}, is treated as missing, never as zero
+rainfall. Months with no rows in \code{dates} are included as missing, so a
+gap in the record does not join the months either side of it. The
+\code{scale}-month window is a trailing sum over consecutive calendar months
+and is \code{NA} if any month in it is missing. Missing accumulations are left
+out of the fit and out of the result. Partial first and last months are
+therefore dropped; infill short gaps before calling if you need them.
+}
+
+\section{Fitting}{
+
+One distribution is fitted for each calendar month over the whole
+record. For \code{"gamma"}, the shape is Thom's (1958) closed-form
+approximation to the maximum-likelihood estimate, fitted to the
+positive accumulations, and zeros enter as a point mass equal to their
+share of the sample (McKee et al. 1993; Edwards and McKee 1997). This
+is the estimator of the original SPI programs; the \code{SPEI} package's
+\code{spi()} fits the gamma by L-moments instead, so values from the two
+packages differ slightly. \code{"pearsonIII"} is fitted by the method of
+moments. Probabilities are bounded to \verb{[0.001, 0.999]} before the
+normal transform, so the index lies within about +/-3.09.
+}
+
 \examples{
 dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
 set.seed(42)
@@ -36,6 +63,13 @@ ck_spi(precip, dates, scale = 3)
 \references{
 McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of
 drought frequency and duration to time scales.
+
+Edwards, D. C., & McKee, T. B. (1997). Characteristics of 20th century
+drought in the United States at multiple time scales. Climatology Report
+97-2, Colorado State University.
+
+Thom, H. C. S. (1958). A note on the gamma distribution. \emph{Monthly
+Weather Review}, 86(4), 117-122.
 
 Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &
 Stahl, K. (2015). Candidate distributions for climatological drought

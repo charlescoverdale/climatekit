@@ -127,7 +127,7 @@ test_that("the generalised logistic form matches the log-logistic one when tau3 
   # with beta = 1 / tau3 and alpha, xi from the gamma-function identities
   set.seed(3)
   x <- 2 + rlnorm(300, 0, 0.5)
-  xs <- sort(x - min(x) + 1)
+  xs <- sort(x)
   n <- length(xs); r <- seq_len(n)
   b0 <- mean(xs); b1 <- sum((r - 1) / (n - 1) * xs) / n
   b2 <- sum((r - 1) * (r - 2) / ((n - 1) * (n - 2)) * xs) / n
@@ -136,7 +136,7 @@ test_that("the generalised logistic form matches the log-logistic one when tau3 
   g <- gamma(1 + 1 / beta) * gamma(1 - 1 / beta)
   alpha <- l2 * beta / g
   xi <- l1 - alpha * g
-  a <- (x - min(x) + 1 - xi) / alpha
+  a <- (x - xi) / alpha
   cdf <- ifelse(a <= 0, 0.001, 1 / (1 + a^(-beta)))
   cdf <- pmin(pmax(cdf, 0.001), 0.999)
   expect_equal(climatekit:::.loglogistic_to_normal(x), stats::qnorm(cdf),

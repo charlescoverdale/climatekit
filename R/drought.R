@@ -7,6 +7,29 @@
 #' Pearson III tail is heavier and is preferred in arid regions where the
 #' wet-day distribution is highly skewed (Stagge et al. 2015).
 #'
+#' @section Monthly totals and accumulation:
+#' Daily values are summed to calendar-month totals. A month's total is
+#' `NA` unless every day of the month has a non-missing value: a day that
+#' is `NA`, or absent from `dates`, is treated as missing, never as zero
+#' rainfall. Months with no rows in `dates` are included as missing, so a
+#' gap in the record does not join the months either side of it. The
+#' `scale`-month window is a trailing sum over consecutive calendar months
+#' and is `NA` if any month in it is missing. Missing accumulations are left
+#' out of the fit and out of the result. Partial first and last months are
+#' therefore dropped; infill short gaps before calling if you need them.
+#'
+#' @section Fitting:
+#' One distribution is fitted for each calendar month over the whole
+#' record. For `"gamma"`, the shape is Thom's (1958) closed-form
+#' approximation to the maximum-likelihood estimate, fitted to the
+#' positive accumulations, and zeros enter as a point mass equal to their
+#' share of the sample (McKee et al. 1993; Edwards and McKee 1997). This
+#' is the estimator of the original SPI programs; the `SPEI` package's
+#' `spi()` fits the gamma by L-moments instead, so values from the two
+#' packages differ slightly. `"pearsonIII"` is fitted by the method of
+#' moments. Probabilities are bounded to `[0.001, 0.999]` before the
+#' normal transform, so the index lies within about +/-3.09.
+#'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`.
 #' @param scale Integer. Accumulation period in months (default 3).
@@ -18,6 +41,13 @@
 #' @references
 #' McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of
 #' drought frequency and duration to time scales.
+#'
+#' Edwards, D. C., & McKee, T. B. (1997). Characteristics of 20th century
+#' drought in the United States at multiple time scales. Climatology Report
+#' 97-2, Colorado State University.
+#'
+#' Thom, H. C. S. (1958). A note on the gamma distribution. *Monthly
+#' Weather Review*, 86(4), 117-122.
 #'
 #' Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &
 #' Stahl, K. (2015). Candidate distributions for climatological drought
@@ -40,17 +70,9 @@ ck_spi <- function(precip, dates, scale = 3,
   scale <- as.integer(scale)
   distribution <- match.arg(distribution)
 
-  monthly <- .monthly_totals(precip, dates)
-
+  monthly <- .drought_accumulation(precip, dates, scale)
   n <- nrow(monthly)
-  if (n < scale) {
-    cli::cli_abort("Not enough months ({n}) for scale {scale}.")
-  }
-
-  accum <- rep(NA_real_, n)
-  for (i in scale:n) {
-    accum[i] <- sum(monthly$total[(i - scale + 1):i], na.rm = TRUE)
-  }
+  accum <- monthly$accum
 
   cal_month <- as.integer(format(monthly$month, "%m"))
   spi_values <- rep(NA_real_, n)
@@ -81,6 +103,18 @@ ck_spi <- function(precip, dates, scale = 3,
 #' climatic water balance (precipitation minus potential evapotranspiration)
 #' accumulated over a rolling window.
 #'
+#' Daily `precip - pet` is summed to calendar-month totals and accumulated
+#' over `scale` consecutive calendar months under the same missing-data
+#' rules as [ck_spi()]: a month with any missing or absent day is `NA`, and
+#' so is any window containing it.
+#'
+#' The default log-logistic is the three-parameter distribution of
+#' Vicente-Serrano et al. (2010), fitted by unbiased probability weighted
+#' moments (L-moments) and written in its generalised logistic form, so it
+#' covers any L-skewness in `(-1, 1)`, as the `SPEI` package does. The fit
+#' is applied to the accumulated water balance directly; its location
+#' parameter absorbs any offset, so no shift of the data is needed.
+#'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param pet Numeric vector of daily potential evapotranspiration (mm).
 #' @param dates Date vector of the same length as `precip` and `pet`.
@@ -88,15 +122,9 @@ ck_spi <- function(precip, dates, scale = 3,
 #' @param distribution Character. Either `"log-logistic"` (default,
 #'   Vicente-Serrano et al. 2010) or `"gev"` (Generalised Extreme
 #'   Value, fitted by L-moments; preferred for water-balance series
-#'   with heavy upper or lower tails).
-#'
-#'   The three-parameter log-logistic is fitted by L-moments, which
-#'   requires an L-skewness in `(0, 1)`. A calendar month whose water
-#'   balance is symmetric or left-skewed falls outside that range; the
-#'   fit warns and returns `NA` for that month rather than reporting a
-#'   value from a distribution that does not describe the data. Use
-#'   `distribution = "gev"`, which accommodates both tails, when this
-#'   happens often in your series.
+#'   with heavy upper or lower tails). A calendar month whose fit
+#'   fails (for example, a constant water balance) warns and returns no
+#'   values.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -127,17 +155,9 @@ ck_spei <- function(precip, pet, dates, scale = 3,
   distribution <- match.arg(distribution)
 
   wb <- precip - pet
-  monthly <- .monthly_totals(wb, dates)
-
+  monthly <- .drought_accumulation(wb, dates, scale)
   n <- nrow(monthly)
-  if (n < scale) {
-    cli::cli_abort("Not enough months ({n}) for scale {scale}.")
-  }
-
-  accum <- rep(NA_real_, n)
-  for (i in scale:n) {
-    accum[i] <- sum(monthly$total[(i - scale + 1):i], na.rm = TRUE)
-  }
+  accum <- monthly$accum
 
   cal_month <- as.integer(format(monthly$month, "%m"))
   spei_values <- rep(NA_real_, n)
@@ -423,27 +443,89 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   ra_mj / 2.45
 }
 
-#' Aggregate daily values to monthly totals
+#' Aggregate daily values to calendar-month totals
+#'
+#' Returns one row for every calendar month from the first to the last
+#' month in `dates`, including months with no rows at all. A month's total
+#' is `NA` unless every day of that month has a non-missing value: a
+#' missing day is not rainfall of zero, and a total over part of a month
+#' is biased low.
 #' @noRd
 .monthly_totals <- function(x, dates) {
-  month_labels <- format(dates, "%Y-%m")
-  unique_months <- unique(month_labels)
-  totals <- vapply(unique_months, function(m) {
-    sum(x[month_labels == m], na.rm = TRUE)
-  }, numeric(1))
+  keep <- !is.na(dates)
+  x <- x[keep]
+  dates <- dates[keep]
+  if (length(dates) == 0L) {
+    cli::cli_abort("{.arg dates} has no non-missing values.")
+  }
+  if (anyDuplicated(dates)) {
+    cli::cli_abort(c(
+      "{.arg dates} must not contain duplicates.",
+      "i" = "Each day must appear once so that monthly totals are not double counted."
+    ))
+  }
+  first <- as.Date(format(min(dates), "%Y-%m-01"))
+  last <- as.Date(format(max(dates), "%Y-%m-01"))
+  months <- seq(first, last, by = "month")
+  next_months <- seq(first, by = "month", length.out = length(months) + 1L)[-1L]
+  days_in_month <- as.integer(format(next_months - 1L, "%d"))
+
+  slot <- match(format(dates, "%Y-%m"), format(months, "%Y-%m"))
+  ok <- !is.na(x)
+  obs_days <- tabulate(slot[ok], nbins = length(months))
+  sums <- vapply(split(x[ok], factor(slot[ok], levels = seq_along(months))),
+                 sum, numeric(1))
+  total <- ifelse(obs_days == days_in_month, unname(sums), NA_real_)
+
   data.frame(
-    month = as.Date(paste0(unique_months, "-01")),
-    total = totals,
+    month = months,
+    total = total,
     stringsAsFactors = FALSE,
     row.names = NULL
   )
 }
 
-#' Fit gamma distribution (MLE) and transform to standard normal
+#' Trailing sum over `scale` calendar months
 #'
-#' Uses Maximum Likelihood Estimation via Thom's (1958) approximation,
-#' as specified by the WMO User Guide (WMO-No. 1090) and consistent with
-#' the SPEI R package.
+#' Any missing month in the window makes the window missing, as in
+#' McKee et al. (1993) and the SPEI R package.
+#' @noRd
+.rolling_months <- function(total, scale) {
+  n <- length(total)
+  accum <- rep(NA_real_, n)
+  if (n >= scale) {
+    for (i in scale:n) {
+      accum[i] <- sum(total[(i - scale + 1L):i])
+    }
+  }
+  accum
+}
+
+#' Monthly totals and trailing accumulations shared by ck_spi() and ck_spei()
+#' @noRd
+.drought_accumulation <- function(x, dates, scale) {
+  monthly <- .monthly_totals(x, dates)
+  n <- nrow(monthly)
+  if (n < scale) {
+    cli::cli_abort("Not enough months ({n}) for scale {scale}.")
+  }
+  if (all(is.na(monthly$total))) {
+    cli::cli_abort(c(
+      "No calendar month has a complete daily record.",
+      "i" = "A month is used only when every one of its days has a non-missing value; supply daily data."
+    ))
+  }
+  monthly$accum <- .rolling_months(monthly$total, scale)
+  monthly
+}
+
+#' Fit a two-parameter gamma and transform to standard normal
+#'
+#' The shape is Thom's (1958) closed-form approximation to the
+#' maximum-likelihood estimate, fitted to the positive values, with zeros
+#' entering as a point mass q (McKee et al. 1993; Edwards and McKee 1997).
+#' This is not the estimator of the SPEI R package, whose spi() fits the
+#' gamma by unbiased probability weighted moments (L-moments).
 #' @noRd
 .gamma_to_normal <- function(x) {
   result <- rep(NA_real_, length(x))
@@ -458,7 +540,7 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 
   if (length(xv_pos) < 2) return(result)
 
-  # MLE via Thom's (1958) approximation
+  # Thom's (1958) closed-form approximation to the ML shape estimate
   xbar <- mean(xv_pos)
   A <- log(xbar) - mean(log(xv_pos))
   if (A <= 0) return(result)
@@ -598,7 +680,11 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 #' Fit log-logistic distribution and transform to standard normal
 #'
 #' Uses unbiased probability weighted moments (Hosking 1990) to estimate
-#' log-logistic parameters, consistent with Vicente-Serrano et al. (2010).
+#' the three-parameter log-logistic of Vicente-Serrano et al. (2010),
+#' written as the generalised logistic distribution. The fit is applied to
+#' the accumulated water balance as it is, with no offset: the location
+#' parameter absorbs any shift, as in Vicente-Serrano et al. (2010) and the
+#' SPEI R package.
 #' @noRd
 .loglogistic_to_normal <- function(x) {
   result <- rep(NA_real_, length(x))
@@ -608,9 +694,11 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 
   if (n < 3) return(result)
 
-  # Shift to positive for PWM estimation
-  xv_shifted <- xv - min(xv) + 1
-  xv_sorted <- sort(xv_shifted)
+  # No offset is applied. The L-moment fit is location-equivariant, so a
+  # shift of the data moves xi by the same amount and leaves every CDF
+  # value unchanged. Version 0.2.3 and earlier shifted the data by
+  # -min + 1, which had no effect on the index but suggested a data-dependent transform.
+  xv_sorted <- sort(xv)
 
   # Unbiased PWMs (Hosking 1990)
   ranks <- seq_len(n)
@@ -645,11 +733,11 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   if (abs(k) < 1e-6) {
     alpha_glo <- l2
     xi_glo <- l1
-    y <- (xv_shifted - xi_glo) / alpha_glo
+    y <- (xv - xi_glo) / alpha_glo
   } else {
     alpha_glo <- l2 * sin(k * pi) / (k * pi)
     xi_glo <- l1 - alpha_glo * (1 / k - pi / sin(k * pi))
-    arg <- 1 - k * (xv_shifted - xi_glo) / alpha_glo
+    arg <- 1 - k * (xv - xi_glo) / alpha_glo
     # Outside the support: below the lower bound (k < 0) the CDF is 0,
     # above the upper bound (k > 0) it is 1
     y <- ifelse(arg > 0, -log(pmax(arg, .Machine$double.xmin)) / k,
