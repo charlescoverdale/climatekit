@@ -32,19 +32,29 @@ ck_spei(precip, pet, dates, scale = 3, distribution = c("log-logistic", "gev"))
 
   Character. Either `"log-logistic"` (default, Vicente-Serrano et
   al. 2010) or `"gev"` (Generalised Extreme Value, fitted by L-moments;
-  preferred for water-balance series with heavy upper or lower tails).
-
-  The three-parameter log-logistic is fitted by L-moments, which
-  requires an L-skewness in `(0, 1)`. A calendar month whose water
-  balance is symmetric or left-skewed falls outside that range; the fit
-  warns and returns `NA` for that month rather than reporting a value
-  from a distribution that does not describe the data. Use
-  `distribution = "gev"`, which accommodates both tails, when this
-  happens often in your series.
+  preferred for water-balance series with heavy upper or lower tails). A
+  calendar month whose fit fails (for example, a constant water balance)
+  warns and returns no values.
 
 ## Value
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
+
+## Details
+
+Daily `precip - pet` is summed to calendar-month totals and accumulated
+over `scale` consecutive calendar months under the same missing-data
+rules as
+[`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md):
+a month with any missing or absent day is `NA`, and so is any window
+containing it.
+
+The default log-logistic is the three-parameter distribution of
+Vicente-Serrano et al. (2010), fitted by unbiased probability weighted
+moments (L-moments) and written in its generalised logistic form, so it
+covers any L-skewness in `(-1, 1)`, as the `SPEI` package does. The fit
+is applied to the accumulated water balance directly; its location
+parameter absorbs any offset, so no shift of the data is needed.
 
 ## References
 

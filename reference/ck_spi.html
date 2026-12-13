@@ -17,7 +17,7 @@ wet-day distribution is highly skewed (Stagge et al. 2015)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">climatekit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,9 +87,43 @@ wet-day distribution is highly skewed (Stagge et al. 2015).</p>
     <p>A data frame with columns <code>period</code>, <code>value</code>, <code>index</code>, and <code>unit</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="monthly-totals-and-accumulation">Monthly totals and accumulation<a class="anchor" aria-label="anchor" href="#monthly-totals-and-accumulation"></a></h2>
+
+
+<p>Daily values are summed to calendar-month totals. A month's total is
+<code>NA</code> unless every day of the month has a non-missing value: a day that
+is <code>NA</code>, or absent from <code>dates</code>, is treated as missing, never as zero
+rainfall. Months with no rows in <code>dates</code> are included as missing, so a
+gap in the record does not join the months either side of it. The
+<code>scale</code>-month window is a trailing sum over consecutive calendar months
+and is <code>NA</code> if any month in it is missing. Missing accumulations are left
+out of the fit and out of the result. Partial first and last months are
+therefore dropped; infill short gaps before calling if you need them.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="fitting">Fitting<a class="anchor" aria-label="anchor" href="#fitting"></a></h2>
+
+
+<p>One distribution is fitted for each calendar month over the whole
+record. For <code>"gamma"</code>, the shape is Thom's (1958) closed-form
+approximation to the maximum-likelihood estimate, fitted to the
+positive accumulations, and zeros enter as a point mass equal to their
+share of the sample (McKee et al. 1993; Edwards and McKee 1997). This
+is the estimator of the original SPI programs; the <code>SPEI</code> package's
+<code>spi()</code> fits the gamma by L-moments instead, so values from the two
+packages differ slightly. <code>"pearsonIII"</code> is fitted by the method of
+moments. Probabilities are bounded to <code>[0.001, 0.999]</code> before the
+normal transform, so the index lies within about +/-3.09.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>McKee, T. B., Doesken, N. J., &amp; Kleist, J. (1993). The relationship of
 drought frequency and duration to time scales.</p>
+<p>Edwards, D. C., &amp; McKee, T. B. (1997). Characteristics of 20th century
+drought in the United States at multiple time scales. Climatology Report
+97-2, Colorado State University.</p>
+<p>Thom, H. C. S. (1958). A note on the gamma distribution. <em>Monthly
+Weather Review</em>, 86(4), 117-122.</p>
 <p>Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &amp;
 Stahl, K. (2015). Candidate distributions for climatological drought
 indices (SPI and SPEI). <em>International Journal of Climatology</em>, 35(13),

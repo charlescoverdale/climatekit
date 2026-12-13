@@ -11,7 +11,7 @@ accumulated over a rolling window."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">climatekit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,19 +76,27 @@ accumulated over a rolling window.</p>
 <dd><p>Character. Either <code>"log-logistic"</code> (default,
 Vicente-Serrano et al. 2010) or <code>"gev"</code> (Generalised Extreme
 Value, fitted by L-moments; preferred for water-balance series
-with heavy upper or lower tails).</p>
-<p>The three-parameter log-logistic is fitted by L-moments, which
-requires an L-skewness in <code>(0, 1)</code>. A calendar month whose water
-balance is symmetric or left-skewed falls outside that range; the
-fit warns and returns <code>NA</code> for that month rather than reporting a
-value from a distribution that does not describe the data. Use
-<code>distribution = "gev"</code>, which accommodates both tails, when this
-happens often in your series.</p></dd>
+with heavy upper or lower tails). A calendar month whose fit
+fails (for example, a constant water balance) warns and returns no
+values.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with columns <code>period</code>, <code>value</code>, <code>index</code>, and <code>unit</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Daily <code>precip - pet</code> is summed to calendar-month totals and accumulated
+over <code>scale</code> consecutive calendar months under the same missing-data
+rules as <code><a href="ck_spi.html">ck_spi()</a></code>: a month with any missing or absent day is <code>NA</code>, and
+so is any window containing it.</p>
+<p>The default log-logistic is the three-parameter distribution of
+Vicente-Serrano et al. (2010), fitted by unbiased probability weighted
+moments (L-moments) and written in its generalised logistic form, so it
+covers any L-skewness in <code>(-1, 1)</code>, as the <code>SPEI</code> package does. The fit
+is applied to the accumulated water balance directly; its location
+parameter absorbs any offset, so no shift of the data is needed.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
