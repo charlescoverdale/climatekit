@@ -2,7 +2,7 @@
 
 > Compute the standard suite of climate indices from daily weather observations.
 
-- Version: 0.2.2
+- Version: 0.2.4
 - Install: `install.packages("climatekit")`
 - CRAN: https://CRAN.R-project.org/package=climatekit
 - GitHub: https://github.com/charlescoverdale/climatekit
@@ -1544,7 +1544,7 @@ ck_spei(precip, pet, dates, scale = 3, distribution = c("log-logistic", "gev"))
 - `pet`: Numeric vector of daily potential evapotranspiration (mm).
 - `dates`: Date vector of the same length as `precip` and `pet`.
 - `scale`: Integer. Accumulation period in months (default 3).
-- `distribution`: Character. Either `"log-logistic"` (default, Vicente-Serrano et al. 2010) or `"gev"` (Generalised Extreme Value, fitted by L-moments; preferred for water-balance series with heavy upper or lower tails). The three-parameter log-logistic is fitted by L-moments, which requires an L-skewness in (0, 1). A calendar month whose water balance is symmetric or left-skewed falls outside that range; the fit warns and returns `NA` for that month rather than reporting a value from a distribution that does not describe the data. Use `distribution = "gev"`, which accommodates both tails, when this happens often in your series.
+- `distribution`: Character. Either `"log-logistic"` (default, Vicente-Serrano et al. 2010) or `"gev"` (Generalised Extreme Value, fitted by L-moments; preferred for water-balance series with heavy upper or lower tails). A calendar month whose fit fails (for example, a constant water balance) warns and returns no values.
 
 **Returns**
 
