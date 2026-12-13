@@ -279,10 +279,11 @@ precip <- rgamma(length(dates_long), shape = 2, rate = 0.5)
 
 spi <- ck_spi(precip, dates_long, scale = 3)
 head(spi)
-#>       period      value index        unit
-#>   2015-03-01 -0.2891577   spi dimensionless
-#>   2015-04-01  0.4458927   spi dimensionless
-#>   ...
+#>      period      value index          unit
+#>  2015-03-01 -0.1462898   spi dimensionless
+#>  2015-04-01  0.5762994   spi dimensionless
+#>  2015-05-01  0.7139364   spi dimensionless
+#> ...
 
 # SPEI adds evapotranspiration to capture temperature-driven drought
 doy <- as.numeric(format(dates_long, "%j"))
