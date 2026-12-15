@@ -67,6 +67,39 @@ theme_showcase <- function(base = 11) {
 }
 
 year_of <- function(d) as.integer(format(d, "%Y"))
+
+# Numbers up to ten as words in prose.
+words <- function(n) {
+  n <- round(n)
+  if (n >= 0 && n <= 10) {
+    c("zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+      "nine", "ten")[n + 1]
+  } else {
+    format(n, big.mark = ",")
+  }
+}
+Words <- function(n) {
+  w <- words(n)
+  paste0(toupper(substr(w, 1, 1)), substr(w, 2, nchar(w)))
+}
+and_list <- function(x) {
+  if (length(x) < 2) return(as.character(x))
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+}
+
+# Data vintage: the download date and the GHCN-Daily version on that day.
+vintage <- trimws(format(Sys.Date(), "%e %B %Y"))
+ghcn_version <- tryCatch({
+  v <- readLines("https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-version.txt",
+                 n = 1, warn = FALSE)
+  sub(".*GHCN Daily is ([0-9.]+)-.*", "\\1", v)
+}, error = function(e) NA_character_)
+ghcn <- if (is.na(ghcn_version)) "GHCN-Daily" else
+  paste0("GHCN-Daily version ", ghcn_version)
+source_line <- function(id, index) {
+  paste0("Source: NOAA ", ghcn, " station ", id, ", downloaded ", vintage,
+         ", via readnoaa::noaa_daily()\nIndex: climatekit::", index)
+}
 ```
 
 A climate index turns a daily weather record into one number a year that
@@ -75,7 +108,9 @@ fierce the worst heatwave was. climatekit computes the standard set, the
 27 ETCCDI indices plus heatwave, drought and agroclimatic families, from
 plain vectors of daily temperature and rainfall. It makes no API calls of
 its own, so the data here comes from NOAA's GHCN-Daily archive through
-[readnoaa](https://charlescoverdale.github.io/readnoaa/).
+[readnoaa](https://charlescoverdale.github.io/readnoaa/). The records
+here were downloaded on `r vintage` from `r ghcn` and run to the end
+of 2025.
 
 This article tells five stories with five long station records. Each
 starts from the climatekit call that makes its index. The chart styling
@@ -147,7 +182,14 @@ by_month <- function(yrs) {
 m_then <- by_month(1948:1957)
 m_now  <- by_month(2016:2025)
 phx_title <- sprintf("Phoenix has gained %s months of hot nights",
-                     c("one", "two", "three")[round((now - then) / 30.4)])
+                     words((now - then) / 30.4))
+peak_months <- round(c(m_now[["7"]], m_now[["8"]]), 1)
+peak_text <- if (all(c(m_now[["7"]], m_now[["8"]]) == 31)) {
+  "in each of the last ten years every July and August night stayed above 20\u00b0C"
+} else {
+  sprintf("July and August now average %.1f and %.1f such nights out of 31",
+          peak_months[1], peak_months[2])
+}
 phx_alt <- sprintf(paste(
   "Heat map of the share of nights above 20 degrees C at Phoenix, by month",
   "from March to November and year from 1933 to 2025. In the 1950s only",
@@ -186,7 +228,7 @@ ggplot(hm, aes(year, mlab, fill = share)) +
          "each cell one month. In the 1950s they belonged to July and ",
          "August; now May, September and much of October have joined them. ",
          "Grey marks months with gaps in the record.")),
-       caption = "Source: NOAA GHCN-Daily station USW00023183, via readnoaa::noaa_daily(); index by climatekit::ck_tropical_nights()") +
+       caption = source_line("USW00023183", "ck_tropical_nights()")) +
   theme_showcase() +
   theme(panel.grid = element_blank(),
         axis.text.y = element_text(colour = ink))
@@ -194,12 +236,10 @@ ggplot(hm, aes(year, mlab, fill = share)) +
 
 In the 1950s Phoenix averaged `r round(then)` tropical nights a year;
 in the last ten years it has averaged `r round(now)`, about
-`r c("one", "two", "three")[round((now - then) / 30.4)]` months more. The season has stretched at
+`r words((now - then) / 30.4)` months more. The season has stretched at
 both ends. May went from `r round(m_then[["5"]], 1)` hot nights to
 `r round(m_now[["5"]], 1)`, and October from `r round(m_then[["10"]], 1)`
-to `r round(m_now[["10"]], 1)`. In July and August an average of
-`r round(m_now[["7"]], 1)` and `r round(m_now[["8"]], 1)` of 31 nights now
-stay above 20°C.
+to `r round(m_now[["10"]], 1)`, and `r peak_text`.
 
 Two forces are at work and one record cannot separate them. The climate
 has warmed, and the city has grown around the airport: asphalt and
@@ -212,8 +252,8 @@ from the heat of the day.
 
 Central Park has one of the longest unbroken weather records in the
 United States: every day since 1869. Count the frost days, when the
-minimum falls below 0°C, and a winter in the 2020s looks nothing like one
-in the 1870s.
+minimum falls below 0°C, and a winter now looks nothing like one in
+the 1870s.
 
 ```{r nyc-data}
 nyc <- station_days("USW00094728", "1869-01-01")
@@ -222,50 +262,48 @@ frost <- ck_frost_days(nyc$tmin, nyc$date)
 frost$year <- year_of(frost$period)
 frost <- frost[frost$year %in% complete_years(nyc), ]
 
-decade <- tapply(frost$value, frost$year %/% 10 * 10, mean)
-round(decade)
+# Thirty-year averages at each end of the record
+early <- mean(frost$value[frost$year %in% 1870:1899])
+late  <- mean(frost$value[frost$year %in% 1996:2025])
+round(c(`1870-99` = early, `1996-2025` = late))
 ```
 
 ```{r nyc-text, echo = FALSE}
-frost$smooth <- stats::filter(frost$value, rep(1 / 11, 11), sides = 2)
-first_dec <- decade[["1870"]]
-last_dec  <- decade[["2020"]]
+fall <- 1 - late / early
+fall_text <- if (abs(fall - 1 / 3) < 0.03) "a third" else
+  if (abs(fall - 1 / 4) < 0.03) "a quarter" else sprintf("%d%%", round(100 * fall))
 low <- frost[which.min(frost$value), ]
-nyc_title <- sprintf("New York has lost %d%% of its frosty nights",
-                     round(100 * (1 - last_dec / first_dec)))
+nyc_title <- sprintf("New York has lost %s of its frosty nights", fall_text)
 nyc_alt <- sprintf(paste(
-  "Bar chart of frost days a year in Central Park, New York, 1869 to 2025,",
-  "with an 11-year running mean that falls from about %d in the 1870s to",
-  "about %d in the 2020s. The fewest was %d in %d."),
-  round(first_dec), round(last_dec), round(low$value), low$year)
+  "Bar chart of frost days a year in Central Park, New York, 1869 to 2025.",
+  "A line marks the 30-year average at each end: %d a year in 1870 to 1899",
+  "and %d in 1996 to 2025. The fewest was %d in %d."),
+  round(early), round(late), round(low$value), low$year)
 ```
 
 ```{r nyc-chart, echo = FALSE, fig.alt = nyc_alt}
+avg <- data.frame(x = c(1869.6, 1995.6), xend = c(1899.4, 2025.4),
+                  y = c(early, late),
+                  label = c(sprintf("1870 to 1899: %d a year", round(early)),
+                            sprintf("1996 to 2025: %d a year", round(late))))
+
 ggplot(frost, aes(year, value)) +
-  geom_col(fill = "#c3d3e6", width = 0.8) +
-  geom_line(aes(y = smooth), colour = accent, linewidth = 1.2, na.rm = TRUE) +
-  annotate("text", x = 1872, y = 128, hjust = 0, family = "Lato",
-           colour = ink, size = 3.7, lineheight = 1.1,
-           label = sprintf("1870s: %d frost days a year", round(first_dec))) +
-  annotate("text", x = 2025, y = 128, hjust = 1, family = "Lato",
-           colour = ink, size = 3.7, lineheight = 1.1,
-           label = sprintf("2020s: %d", round(last_dec))) +
-  annotate("text", x = low$year - 1, y = low$value, hjust = 1, vjust = 0.5,
-           family = "Lato", colour = muted, size = 3.2,
-           label = sprintf("%d: %d", low$year, round(low$value))) +
-  annotate("text", x = 1946, y = 90, hjust = 0, family = "Lato",
-           colour = accent, fontface = "bold", size = 3.6,
-           label = "11-year running mean") +
-  scale_y_continuous(limits = c(0, 135), breaks = seq(0, 120, 30),
+  geom_col(fill = "#a9bfd8", width = 0.8) +
+  geom_segment(data = avg, aes(x = x, xend = xend, y = y, yend = y),
+               colour = accent, linewidth = 1.3, lineend = "butt") +
+  geom_label(data = avg, aes(x = (x + xend) / 2, y = y, label = label),
+             vjust = -0.45, family = "Lato", fontface = "bold", size = 3.6,
+             colour = accent, fill = "white", linewidth = 0,
+             label.padding = unit(0.18, "lines"), label.r = unit(0, "lines")) +
+  scale_y_continuous(limits = c(0, 130), breaks = seq(0, 120, 30),
                      expand = c(0, 0)) +
-  scale_x_continuous(breaks = seq(1870, 2020, 25)) +
-  labs(x = NULL, y = "Frost days a year",
+  scale_x_continuous(breaks = seq(1875, 2025, 25)) +
+  labs(x = NULL, y = NULL,
        title = nyc_title,
        subtitle = wrap(paste0(
-         "Days a year when the minimum temperature in Central Park fell ",
-         "below 0°C, 1869 to 2025. The 2020s figure covers 2020 to ",
-         "2025.")),
-       caption = "Source: NOAA GHCN-Daily station USW00094728, via readnoaa::noaa_daily(); index by climatekit::ck_frost_days()") +
+         "Frost days a year (minimum below 0°C) in Central Park, 1869 ",
+         "to 2025, with the average of the first and last 30 years.")),
+       caption = source_line("USW00094728", "ck_frost_days()")) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
 ```
@@ -276,15 +314,17 @@ ff <- ck_first_frost(nyc$tmin, nyc$date, lat = 40.78)
 season <- data.frame(year = year_of(lf$period),
                      days = ff$value - lf$value)
 season <- season[season$year %in% complete_years(nyc), ]
-season_dec <- tapply(season$days, season$year %/% 10 * 10, mean)
+season_early <- mean(season$days[season$year %in% 1870:1899], na.rm = TRUE)
+season_late  <- mean(season$days[season$year %in% 1996:2025], na.rm = TRUE)
 ```
 
-Central Park now has `r round(first_dec - last_dec)` fewer frost days a
-year than in the 1870s, a fall of `r round(100 * (1 - last_dec / first_dec))`%.
-The frost-free season, from the last spring frost (`ck_last_frost()`) to
-the first autumn one (`ck_first_frost()`), has lengthened from
-`r round(season_dec[["1870"]])` days in the 1870s to
-`r round(season_dec[["2020"]])` in the 2020s. As in Phoenix, some of this
+Over the last 30 years Central Park has averaged `r round(late)` frost
+days a year, against `r round(early)` in its first 30: `r round(early - late)`
+fewer, a fall of `r round(100 * fall)`%. Single winters swing widely around
+that: `r low$year` had just `r words(low$value)`. The frost-free season, from the
+last spring frost (`ck_last_frost()`) to the first autumn one
+(`ck_first_frost()`), has lengthened from `r round(season_early)` days to
+`r round(season_late)` over the same two periods. As in Phoenix, some of this
 is the city: the park sits in the middle of Manhattan, whose buildings
 and streets store the day's heat and release it overnight.
 
@@ -314,8 +354,10 @@ old <- max(txx$value[txx$year < 2019])
 old_year <- min(txx$year[txx$year < 2019 & txx$value == old])
 tied <- setdiff(txx$year[txx$year < 2019 & txx$value == old], old_year)
 dropped <- setdiff(2015:2025, txx$year)
-r1825 <- 1825
-rec1825 <- txx$record[txx$year == r1825]
+# The record once the series has a decade behind it
+first_dec <- min(txx$year) + 10
+rec_start <- txx$record[txx$year == max(txx$year[txx$year <= first_dec])]
+rec_start_year <- min(txx$year[txx$value == rec_start])
 ox_alt <- sprintf(paste(
   "Dot chart of the hottest day of each year at Oxford from %d to %d, with",
   "a step line tracing the record. The record stood at %.1f degrees C from",
@@ -343,7 +385,8 @@ ggplot(txx, aes(year, value)) +
   annotate("text", x = 1830, y = 35.4, label = "Record so far", hjust = 0,
            family = "Lato", colour = warm, fontface = "bold", size = 3.6) +
   scale_y_continuous(labels = function(x) paste0(x, "°C"),
-                     breaks = seq(24, 38, 2)) +
+                     breaks = seq(24, 38, 2),
+                     limits = c(NA, max(txx$value) + 1)) +
   scale_x_continuous(breaks = seq(1825, 2025, 25)) +
   labs(x = NULL, y = NULL,
        title = sprintf("Oxford broke its %d heat record twice in four years",
@@ -353,7 +396,7 @@ ggplot(txx, aes(year, value)) +
          "Oxford, %d to %d, with the record as it stood at the time. ",
          "Years with more than 3%% of days missing are left out."),
          min(txx$year), max(txx$year))),
-       caption = "Source: NOAA GHCN-Daily station UK000056225, via readnoaa::noaa_daily(); index by climatekit::ck_txx()") +
+       caption = source_line("UK000056225", "ck_txx()")) +
   theme_showcase()
 ```
 
@@ -361,15 +404,18 @@ For `r 2019 - old_year` years Oxford's hottest day on record was
 `r sprintf("%.1f", old)`°C, set in `r old_year` and equalled in
 `r paste(tied, collapse = " and ")`. Then the record fell twice: to
 `r sprintf("%.1f", r2019)`°C in July 2019 and to `r sprintf("%.1f", r2022)`°C
-in July 2022, when the United Kingdom passed 40°C for the first time. Between `r r1825` and 2018 the record rose by
-`r sprintf("%.1f", old - rec1825)`°C in all; in 2019 and 2022 it rose by
+in July 2022, when the United Kingdom passed 40°C for the first time.
+Once the series had a decade of readings behind it, the record crept up by
+just `r sprintf("%.1f", old - rec_start)`°C in more than a century, from
+`r sprintf("%.1f", rec_start)`°C in `r rec_start_year` to
+`r sprintf("%.1f", old)`°C in `r old_year`. In 2019 and 2022 it rose by
 `r sprintf("%.1f", r2022 - old)`°C.
 
 Early readings come with a caveat: thermometers before the late nineteenth
 century were not housed in the standard louvred screen, which can bias
 summer maxima. The Radcliffe record has been carefully kept, but its first
 decades are best read as approximate. Recent years have gaps too, so
-`r paste(dropped, collapse = ", ")` fall below the 97% rule and are left
+`r and_list(dropped)` fall below the 97% rule and are left
 off the chart.
 
 ## 4. Heatwaves, measured the Australian way
@@ -409,13 +455,12 @@ stopifnot(format(hottest$date, "%Y") == "2019", worst$year[1] == 2009,
 share_years <- mean(ehf$year >= 2000)
 adl_title <- sprintf(
   "%s of Adelaide's ten worst heatwave years have come since 2000",
-  c("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-    "Ten")[since])
+  Words(since))
 adl_alt <- sprintf(paste(
   "Bar chart of the yearly sum of positive Excess Heat Factor at Adelaide",
-  "Airport, %d to %d. The ten highest years are highlighted; %d of them are",
+  "Airport, %d to %d. The ten highest years are highlighted; %s of them are",
   "from 2000 onwards, led by %d (%d) and %d (%d)."),
-  min(ehf$year), max(ehf$year), since, worst$year[1], round(worst$value[1]),
+  min(ehf$year), max(ehf$year), words(since), worst$year[1], round(worst$value[1]),
   worst$year[2], round(worst$value[2]))
 ```
 
@@ -424,7 +469,7 @@ ehf$top <- ehf$year %in% worst$year
 lab <- worst[1:2, ]
 lab$text <- c(
   sprintf("%d: %s days\nabove 40\u00b0C in January", lab$year[1],
-          tolower(c("One", "Two", "Three", "Four", "Five", "Six")[run40])),
+          words(run40)),
   sprintf("%d: hottest day\non record, then\nBlack Summer", lab$year[2]))
 lab$hj <- c(1, 0.5)
 lab$vj <- c(1, 0)
@@ -451,20 +496,20 @@ ggplot(ehf, aes(year, value)) +
          "Yearly heatwave load at Adelaide Airport: the Excess Heat Factor ",
          "summed over every heatwave day, against a 1961 to 1990 baseline. ",
          "Red bars are the ten worst years.")),
-       caption = "Source: NOAA GHCN-Daily station ASN00023034, via readnoaa::noaa_daily(); index by climatekit::ck_ehf()") +
+       caption = source_line("ASN00023034", "ck_ehf()")) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
 ```
 
 The years from 2000 make up `r round(100 * share_years)`% of the record
-but `r since` of its ten worst heatwave years. The two worst stand well
+but `r words(since)` of its ten worst heatwave years. The two worst stand well
 clear of the rest. In late January `r lab$year[1]` the airport passed 40°C
-on `r run40` days running, peaking at `r sprintf("%.1f", peak09$tmax)`°C;
+on `r words(run40)` days running, peaking at `r sprintf("%.1f", peak09$tmax)`°C;
 a week later came the Black Saturday fires in Victoria. In
 `r lab$year[2]` Adelaide had two heatwaves: on
 `r format(hottest$date, "%e %B")` the airport reached
 `r sprintf("%.1f", hottest$tmax)`°C, its hottest day since records began
-there in 1955, and in December came `r dec19` days above 42°C during the
+there in 1955, and in December came `r words(dec19)` days above 42°C during the
 Black Summer fires. `stat = "n_positive"` counts heatwave days instead, and
 `stat = "max"` returns each year's single most intense day.
 
@@ -511,32 +556,39 @@ stopifnot(year_of(max(sp$period[is.na(sp$value)])) < 1870)
 mel_title <- "Melbourne's Millennium Drought had no equal in 150 years"
 mel_alt <- sprintf(paste(
   "Bar chart of the 12-month SPEI drought index at Melbourne, monthly from",
-  "1856 to 2011, red below zero and blue above. The Millennium Drought",
-  "stands out: the index stayed below zero for %d months from %s to %s, the",
-  "longest run in the record, and reached its lowest value, %.2f, in %s."),
+  "1856 to 2011, red below zero and blue above, with the Federation, World",
+  "War II and Millennium droughts shaded. The Millennium Drought stands out:",
+  "the index stayed below zero for %d months from %s to %s, the longest run",
+  "in the record, and reached its lowest value, %.2f, in %s."),
   longest$months, format(longest$start, "%B %Y"), format(longest$end, "%B %Y"),
   lowest$value, format(lowest$period, "%B %Y"))
 ```
 
 ```{r mel-chart, echo = FALSE, fig.alt = mel_alt}
 sp$sign <- ifelse(sp$value < 0, "dry", "wet")
+# The droughts as the Bureau of Meteorology dates them; the Millennium
+# Drought runs to the end of the longest dry run, when the rains returned.
 ev <- data.frame(
-  x = as.Date(c("1898-06-01", "1941-06-01", "2004-06-01")),
-  y = c(-2.6, -2.6, -2.75),
-  hjust = c(0.5, 0.5, 1),
+  start = as.Date(c("1895-01-01", "1937-01-01", "1997-01-01")),
+  end   = as.Date(c("1902-12-31", "1945-12-31", format(longest$end + 30))),
   label = c("Federation Drought", "World War II drought", "Millennium Drought")
 )
+# Centre each label on its span; the last is right-aligned to stay inside
+ev$hj <- c(0.5, 0.5, 1)
+ev$lx <- ev$start + (ev$end - ev$start) * ev$hj
 
 ggplot(sp, aes(period, value)) +
+  geom_rect(data = ev, aes(xmin = start, xmax = end, ymin = -Inf, ymax = 2.55),
+            inherit.aes = FALSE, fill = "#ecdcd5", alpha = 0.7) +
   geom_col(aes(fill = sign), width = 31, na.rm = TRUE) +
   geom_hline(yintercept = 0, colour = ink, linewidth = 0.3) +
-  annotate("rect", xmin = longest$start, xmax = longest$end + 30,
-           ymin = -Inf, ymax = Inf, fill = warm, alpha = 0.08) +
-  geom_text(data = ev, aes(x, y, label = label, hjust = hjust),
-            family = "Lato",
-            colour = ink, size = 3.4, fontface = "bold") +
+  geom_segment(data = ev, aes(x = start, xend = end, y = 2.55, yend = 2.55),
+               inherit.aes = FALSE, colour = ink, linewidth = 0.4) +
+  geom_text(data = ev, aes(x = lx, y = 2.7, label = label, hjust = hj),
+            inherit.aes = FALSE, family = "Lato", colour = ink, size = 3.4,
+            fontface = "bold", vjust = 0) +
   scale_fill_manual(values = c(dry = warm, wet = accent), guide = "none") +
-  scale_y_continuous(limits = c(-3.2, 3), breaks = -3:3,
+  scale_y_continuous(limits = c(-3, 3.1), breaks = -3:2,
                      labels = function(x) minus(ifelse(x > 0, paste0("+", x), x))) +
   scale_x_date(breaks = as.Date(paste0(seq(1860, 2000, 20), "-01-01")),
                date_labels = "%Y", expand = c(0.01, 0)) +
@@ -546,15 +598,16 @@ ggplot(sp, aes(period, value)) +
          "Twelve-month SPEI at the Melbourne Regional Office, ",
          year_of(min(sp$period)), " to ", year_of(max(sp$period)), ": ",
          "red when the year to that month was drier than usual, blue when ",
-         "wetter. The shaded block is the longest unbroken dry run in the ",
-         "record.")),
-       caption = "Source: NOAA GHCN-Daily station ASN00086071, via readnoaa::noaa_daily(); indices by climatekit::ck_pet() and ck_spei()") +
+         "wetter. Shaded spans mark the three great droughts of the record.")),
+       caption = source_line("ASN00086071", "ck_pet() and ck_spei()")) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
 ```
 
-From `r format(longest$start, "%B %Y")` to `r format(longest$end, "%B %Y")`
-the twelve-month SPEI never once rose above zero: `r longest$months`
+The Millennium Drought ran from about 1997 until the rains of 2010, and
+its last five years were the worst. From `r format(longest$start, "%B %Y")`
+to `r format(longest$end, "%B %Y")` the twelve-month SPEI never once rose
+above zero: `r longest$months`
 months in a row, the longest dry run in more than 150 years of record. The
 next longest, `r second$months` months, ran from
 `r format(second$start, "%B %Y")` to `r format(second$end, "%B %Y")`,
