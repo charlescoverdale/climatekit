@@ -6,7 +6,9 @@ how fierce the worst heatwave was. climatekit computes the standard set,
 the 27 ETCCDI indices plus heatwave, drought and agroclimatic families,
 from plain vectors of daily temperature and rainfall. It makes no API
 calls of its own, so the data here comes from NOAA’s GHCN-Daily archive
-through [readnoaa](https://charlescoverdale.github.io/readnoaa/).
+through [readnoaa](https://charlescoverdale.github.io/readnoaa/). The
+records here were downloaded on 15 December 2026 from GHCN-Daily version
+3.35 and run to the end of 2025.
 
 This article tells five stories with five long station records. Each
 starts from the climatekit call that makes its index. The chart styling
@@ -86,8 +88,8 @@ in 1948 to 1957 and 157 in 2016 to
 In the 1950s Phoenix averaged 94 tropical nights a year; in the last ten
 years it has averaged 157, about two months more. The season has
 stretched at both ends. May went from 2.7 hot nights to 20.1, and
-October from 1.4 to 12.7. In July and August an average of 31 and 31 of
-31 nights now stay above 20°C.
+October from 1.4 to 12.7, and in each of the last ten years every July
+and August night stayed above 20°C.
 
 Two forces are at work and one record cannot separate them. The climate
 has warmed, and the city has grown around the airport: asphalt and
@@ -100,8 +102,8 @@ from the heat of the day.
 
 Central Park has one of the longest unbroken weather records in the
 United States: every day since 1869. Count the frost days, when the
-minimum falls below 0°C, and a winter in the 2020s looks nothing like
-one in the 1870s.
+minimum falls below 0°C, and a winter now looks nothing like one in the
+1870s.
 
 ``` r
 
@@ -111,25 +113,27 @@ frost <- ck_frost_days(nyc$tmin, nyc$date)
 frost$year <- year_of(frost$period)
 frost <- frost[frost$year %in% complete_years(nyc), ]
 
-decade <- tapply(frost$value, frost$year %/% 10 * 10, mean)
-round(decade)
-#> 1860 1870 1880 1890 1900 1910 1920 1930 1940 1950 1960 1970 1980 1990 2000 2010 
-#>   76   93   94   81   80   83   79   70   79   68   75   71   68   58   65   60 
-#> 2020 
-#>   50
+# Thirty-year averages at each end of the record
+early <- mean(frost$value[frost$year %in% 1870:1899])
+late  <- mean(frost$value[frost$year %in% 1996:2025])
+round(c(`1870-99` = early, `1996-2025` = late))
+#>   1870-99 1996-2025 
+#>        89        59
 ```
 
 ![Bar chart of frost days a year in Central Park, New York, 1869 to
-2025, with an 11-year running mean that falls from about 93 in the 1870s
-to about 50 in the 2020s. The fewest was 23 in
+2025. A line marks the 30-year average at each end: 89 a year in 1870 to
+1899 and 59 in 1996 to 2025. The fewest was 23 in
 2023.](figures/stations-nyc-chart-1.png)
 
-Central Park now has 42 fewer frost days a year than in the 1870s, a
-fall of 46%. The frost-free season, from the last spring frost
+Over the last 30 years Central Park has averaged 59 frost days a year,
+against 89 in its first 30: 30 fewer, a fall of 34%. Single winters
+swing widely around that: 2023 had just 23. The frost-free season, from
+the last spring frost
 ([`ck_last_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_last_frost.md))
 to the first autumn one
 ([`ck_first_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_first_frost.md)),
-has lengthened from 216 days in the 1870s to 244 in the 2020s. As in
+has lengthened from 218 days to 240 over the same two periods. As in
 Phoenix, some of this is the city: the park sits in the middle of
 Manhattan, whose buildings and streets store the day’s heat and release
 it overnight.
@@ -167,15 +171,16 @@ earlier year.](figures/stations-ox-chart-1.png)
 For 87 years Oxford’s hottest day on record was 35.1°C, set in 1932 and
 equalled in 1990. Then the record fell twice: to 36.5°C in July 2019 and
 to 38.1°C in July 2022, when the United Kingdom passed 40°C for the
-first time. Between 1825 and 2018 the record rose by 1.2°C in all; in
-2019 and 2022 it rose by 3.0°C.
+first time. Once the series had a decade of readings behind it, the
+record crept up by just 1.2°C in more than a century, from 33.9°C in
+1825 to 35.1°C in 1932. In 2019 and 2022 it rose by 3.0°C.
 
 Early readings come with a caveat: thermometers before the late
 nineteenth century were not housed in the standard louvred screen, which
 can bias summer maxima. The Radcliffe record has been carefully kept,
 but its first decades are best read as approximate. Recent years have
-gaps too, so 2023, 2024, 2025 fall below the 97% rule and are left off
-the chart.
+gaps too, so 2023, 2024 and 2025 fall below the 97% rule and are left
+off the chart.
 
 ## 4. Heatwaves, measured the Australian way
 
@@ -215,19 +220,19 @@ worst
 ```
 
 ![Bar chart of the yearly sum of positive Excess Heat Factor at Adelaide
-Airport, 1956 to 2025. The ten highest years are highlighted; 7 of them
-are from 2000 onwards, led by 2009 (719) and 2019
+Airport, 1956 to 2025. The ten highest years are highlighted; seven of
+them are from 2000 onwards, led by 2009 (719) and 2019
 (603).](figures/stations-adl-chart-1.png)
 
-The years from 2000 make up 37% of the record but 7 of its ten worst
+The years from 2000 make up 37% of the record but seven of its ten worst
 heatwave years. The two worst stand well clear of the rest. In late
-January 2009 the airport passed 40°C on 4 days running, peaking at
+January 2009 the airport passed 40°C on four days running, peaking at
 44.0°C; a week later came the Black Saturday fires in Victoria. In 2019
 Adelaide had two heatwaves: on 24 January the airport reached 45.8°C,
 its hottest day since records began there in 1955, and in December came
-3 days above 42°C during the Black Summer fires. `stat = "n_positive"`
-counts heatwave days instead, and `stat = "max"` returns each year’s
-single most intense day.
+three days above 42°C during the Black Summer fires.
+`stat = "n_positive"` counts heatwave days instead, and `stat = "max"`
+returns each year’s single most intense day.
 
 ## 5. Melbourne’s Millennium Drought
 
@@ -258,16 +263,18 @@ spei[which.min(spei$value), c("period", "value")]
 ```
 
 ![Bar chart of the 12-month SPEI drought index at Melbourne, monthly
-from 1856 to 2011, red below zero and blue above. The Millennium Drought
+from 1856 to 2011, red below zero and blue above, with the Federation,
+World War II and Millennium droughts shaded. The Millennium Drought
 stands out: the index stayed below zero for 60 months from October 2005
 to September 2010, the longest run in the record, and reached its lowest
 value, -2.53, in May 2007.](figures/stations-mel-chart-1.png)
 
-From October 2005 to September 2010 the twelve-month SPEI never once
-rose above zero: 60 months in a row, the longest dry run in more than
-150 years of record. The next longest, 44 months, ran from February 1997
-to September 2000, earlier in the same drought. The lowest value of all,
-−2.53, came in May 2007.
+The Millennium Drought ran from about 1997 until the rains of 2010, and
+its last five years were the worst. From October 2005 to September 2010
+the twelve-month SPEI never once rose above zero: 60 months in a row,
+the longest dry run in more than 150 years of record. The next longest,
+44 months, ran from February 1997 to September 2000, earlier in the same
+drought. The lowest value of all, −2.53, came in May 2007.
 
 [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
 uses a month only when every one of its days has a reading, because a
