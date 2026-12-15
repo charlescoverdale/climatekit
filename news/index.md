@@ -2,6 +2,8 @@
 
 ## climatekit 0.2.4
 
+CRAN release: 2026-12-13
+
 These changes follow an outside review: the climate_indices project read
 climatekit 0.2.3 as one of fifteen SPI/SPEI implementations in its
 comparator study and recorded four departures from the reference
