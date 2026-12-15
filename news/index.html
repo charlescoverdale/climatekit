@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">climatekit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,15 @@
       <small>Source: <a href="https://github.com/charlescoverdale/climatekit/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="climatekit-development-version">climatekit (development version)<a class="anchor" aria-label="anchor" href="#climatekit-development-version"></a></h2>
+<div class="section level3">
+<h3 id="changes-to-results-development-version">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-development-version"></a></h3>
+<ul><li><p><code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code> now follows the ETCCDI Southern Hemisphere GSL year. With a negative <code>lat</code> it used calendar years and searched for the season’s end from 1 January, so a season running from spring into autumn was cut off at the first cold spell of the new year (a synthetic Southern Hemisphere climate gave 116 days where the season ran about 260). The GSL year now runs from 1 July to 30 June in the south, with the start searched from 1 July and the end from 1 January of the following year, and <code>period</code> gives the first day of the GSL year (1 July). Northern Hemisphere results are unchanged on complete records.</p></li>
+<li><p><code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code> no longer fails with “missing value where TRUE/FALSE needed” when an <code>NA</code> falls inside a 6-day window. A missing day now counts as neither warm nor cold, so it breaks a spell, as in climdex.pcic. A GSL year with more than 15 missing days is <code>NA</code>, the ETCCDI annual completeness rule. Days absent from <code>dates</code> count as missing too, so a gap no longer joins the days either side of it into one spell and partial years at the ends of a record are <code>NA</code>. Duplicated dates are now an error.</p></li>
+<li><p><code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code> ends the season at 6 days with mean temperature below 5 degrees C, as defined. A day at exactly 5 degrees C was counted as cold.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.4" id="climatekit-024">climatekit 0.2.4<a class="anchor" aria-label="anchor" href="#climatekit-024"></a></h2><p class="text-muted">CRAN release: 2026-12-13</p>
 <p>These changes follow an outside review: the climate_indices project read climatekit 0.2.3 as one of fifteen SPI/SPEI implementations in its comparator study and recorded four departures from the reference definitions. Two changed results and two were documentation.</p>
