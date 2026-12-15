@@ -1,10 +1,10 @@
 # climatekit
 
-> Compute 54 standard climate indices from daily weather observations: the 'ETCCDI' 27, the 'ET-SCI' heatwave and cold-wave families, the Excess Heat Factor, and the agroclimatic, drought and human-comfort groups. Vectors in, tidy data frames out, no API calls. Install with `install.packages("climatekit")`.
+> Compute the standard suite of climate indices from daily weather observations. Install with `install.packages("climatekit")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/climatekit/main/llms-full.txt
 
-Version: 0.2.1. Licence: MIT. 64 exported functions, 54 catalogued indices.
+Version: 0.2.4.9000. License: MIT.
 
 ## ETCCDI canonical 27
 
