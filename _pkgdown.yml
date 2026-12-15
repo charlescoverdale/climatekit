@@ -8,6 +8,14 @@ navbar:
     left:  [intro, reference, articles, news]
     right: [search, github]
 
+articles:
+  - title: "Showcase"
+    contents:
+      - articles/stations
+  - title: "Guides"
+    contents:
+      - climdex-migration
+
 reference:
   - title: "Temperature"
     desc: "Daily temperature indices"
