@@ -366,71 +366,131 @@ ck_tn90p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Growing Season Length
 #'
-#' Compute the growing season length following the ETCCDI definition: the
-#' number of days between the first occurrence of at least 6 consecutive days
-#' with daily mean temperature above 5 degrees C and the first span of 6
-#' consecutive days with Tmean below 5 degrees C after July 1 (Northern
-#' Hemisphere) or January 1 (Southern Hemisphere). Calculated per year.
+#' Compute the growing season length (GSL) following the ETCCDI definition:
+#' the number of days between the first span of at least 6 consecutive days
+#' with daily mean temperature above 5 degrees C and the first span after
+#' mid-year of at least 6 consecutive days with daily mean temperature below
+#' 5 degrees C.
+#'
+#' In the Northern Hemisphere (`lat >= 0`) the GSL year is the calendar year:
+#' the start is searched from 1 January and the end from 1 July. In the
+#' Southern Hemisphere (`lat < 0`) the GSL year runs from 1 July to 30 June:
+#' the start is searched from 1 July and the end from 1 January of the
+#' following year. The `period` column gives the first day of each GSL year
+#' (1 January in the north, 1 July in the south), so a Southern Hemisphere
+#' period of 2001-07-01 is the season from 1 July 2001 to 30 June 2002. If
+#' no cold spell ends the season, it runs to the end of the GSL year.
+#'
+#' @section Missing data:
+#' A missing day (an `NA` in `tavg`, or a day absent from `dates`) counts as
+#' neither warm nor cold, so it breaks any spell it falls in, as in
+#' climdex.pcic. A GSL year with more than 15 missing days returns `NA`,
+#' the ETCCDI annual completeness rule. Days of the GSL year outside the
+#' record count as missing, so partial years at either end of a record
+#' return `NA`.
 #'
 #' @param tavg Numeric vector of daily mean temperatures (degrees C).
 #' @param dates Date vector of the same length as `tavg`.
-#' @param lat Numeric. Latitude in decimal degrees (used to determine
-#'   hemisphere for end-of-season rule). Default 50 (Northern Hemisphere).
+#' @param lat Numeric. Latitude in decimal degrees, used to determine the
+#'   hemisphere and so the GSL year. Default 50 (Northern Hemisphere).
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
+#'
+#' @references
+#' Zhang, X. et al. (2011). Indices for monitoring changes in extremes based
+#' on daily temperature and precipitation data. *WIREs Climate Change*,
+#' 2(6), 851-870. \doi{10.1002/wcc.147}
 #'
 #' @export
 #' @examples
 #' dates <- as.Date("2024-01-01") + 0:364
-#' set.seed(42)
 #' tavg <- sin(seq(0, 2 * pi, length.out = 365)) * 15 + 5
 #' ck_growing_season(tavg, dates)
+#'
+#' # Southern Hemisphere: the GSL year runs from 1 July to 30 June
+#' dates_sh <- seq(as.Date("2001-07-01"), as.Date("2002-06-30"), by = "day")
+#' doy <- as.integer(format(dates_sh, "%j"))
+#' tavg_sh <- 12 + 10 * cos(2 * pi * (doy - 15) / 365)
+#' ck_growing_season(tavg_sh, dates_sh, lat = -35)
 ck_growing_season <- function(tavg, dates, lat = 50) {
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
-  if (!is.numeric(lat) || length(lat) != 1) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
+  if (!is.numeric(lat) || length(lat) != 1 || is.na(lat)) {
+    cli::cli_abort("{.arg lat} must be a single non-missing numeric value.")
+  }
+  if (anyDuplicated(dates)) {
+    cli::cli_abort("{.arg dates} must not contain duplicated dates.")
   }
 
-  years <- as.integer(format(dates, "%Y"))
-  unique_years <- unique(years)
+  northern <- lat >= 0
+  min_spell <- 6L
+  max_missing <- 15L
 
-  # Day-of-year after which to look for end of season
-  # NH: after July 1 (doy 182); SH: after Jan 1 (doy 1)
-  mid_doy <- if (lat >= 0) 182L else 1L
+  # GSL year of each date: calendar year in the NH, July to June in the SH
+  # (identified by the calendar year in which it starts).
+  cal_year <- as.integer(format(dates, "%Y"))
+  gsl_year <- if (northern) {
+    cal_year
+  } else {
+    cal_year - (as.integer(format(dates, "%m")) < 7L)
+  }
+  unique_years <- sort(unique(gsl_year))
 
   values <- vapply(unique_years, function(yr) {
-    idx <- which(years == yr)
-    temps <- tavg[idx]
-    doy <- as.integer(format(dates[idx], "%j"))
-    n <- length(temps)
-    if (n < 6) return(NA_real_)
-
-    above5 <- temps > 5
-
-    # Find first 6-day spell above 5C
-    first_start <- NA_integer_
-    for (i in seq_len(n - 5)) {
-      if (all(above5[i:(i + 5)])) {
-        first_start <- i
-        break
-      }
-    }
-    if (is.na(first_start)) return(0)
-
-    # Find end of season: first 6-day spell below 5C after mid-year
-    season_end <- n  # default: end of data
-    for (i in seq_len(n - 5)) {
-      if (doy[i] >= mid_doy && all(!above5[i:(i + 5)])) {
-        season_end <- i - 1L
-        break
-      }
+    if (northern) {
+      first <- as.Date(sprintf("%d-01-01", yr))
+      last  <- as.Date(sprintf("%d-12-31", yr))
+      mid   <- as.Date(sprintf("%d-07-01", yr))
+    } else {
+      first <- as.Date(sprintf("%d-07-01", yr))
+      last  <- as.Date(sprintf("%d-06-30", yr + 1L))
+      mid   <- as.Date(sprintf("%d-01-01", yr + 1L))
     }
 
-    as.double(max(season_end - first_start + 1, 0))
+    # Lay the year on a complete daily grid so absent days are missing and
+    # cannot join the days either side of a gap into one spell.
+    grid <- seq(first, last, by = "day")
+    temps <- tavg[match(grid, dates)]
+    if (sum(is.na(temps)) > max_missing) return(NA_real_)
+
+    warm <- !is.na(temps) & temps > 5
+    cold <- !is.na(temps) & temps < 5
+
+    start <- .first_spell_start(warm, min_spell, from = 1L)
+    if (is.na(start)) return(0)
+
+    mid_idx <- as.integer(mid - first) + 1L
+    cold_start <- .first_spell_start(cold, min_spell,
+                                     from = max(mid_idx, start))
+    season_end <- if (is.na(cold_start)) length(grid) else cold_start - 1L
+
+    as.double(max(season_end - start + 1L, 0L))
   }, numeric(1))
 
-  build_result(as.character(unique_years), values, "growing_season", "days", "annual")
+  start_month <- if (northern) "01" else "07"
+  data.frame(
+    period = as.Date(sprintf("%d-%s-01", unique_years, start_month)),
+    value = values,
+    index = "growing_season",
+    unit = "days",
+    stringsAsFactors = FALSE
+  )
+}
+
+#' Index of the first day of the first run of at least `min_spell`
+#' consecutive TRUE values at or after position `from`, or NA if none.
+#' A run that straddles `from` counts only its part from `from` onwards.
+#' @noRd
+.first_spell_start <- function(condition, min_spell, from = 1L) {
+  n <- length(condition)
+  if (from > n) return(NA_integer_)
+  x <- condition[from:n]
+  r <- rle(x)
+  ends <- cumsum(r$lengths)
+  starts <- ends - r$lengths + 1L
+  hit <- which(r$values & r$lengths >= min_spell)
+  if (length(hit) == 0L) return(NA_integer_)
+  as.integer(starts[hit[1L]] + from - 1L)
 }
 
 #' Heating Degree Days

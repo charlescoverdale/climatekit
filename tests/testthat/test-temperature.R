@@ -57,8 +57,8 @@ test_that("ck_growing_season returns days using 6-day spells and tavg", {
 })
 
 test_that("ck_growing_season returns 0 when no 6-day spell", {
-  dates <- as.Date("2024-01-01") + 0:29
-  tavg <- rep(-10, 30)
+  dates <- as.Date("2023-01-01") + 0:364
+  tavg <- rep(-10, 365)
   result <- ck_growing_season(tavg, dates)
   expect_equal(result$value, 0)
 })

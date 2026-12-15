@@ -11,22 +11,52 @@ ck_growing_season(tavg, dates, lat = 50)
 
 \item{dates}{Date vector of the same length as \code{tavg}.}
 
-\item{lat}{Numeric. Latitude in decimal degrees (used to determine
-hemisphere for end-of-season rule). Default 50 (Northern Hemisphere).}
+\item{lat}{Numeric. Latitude in decimal degrees, used to determine the
+hemisphere and so the GSL year. Default 50 (Northern Hemisphere).}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-Compute the growing season length following the ETCCDI definition: the
-number of days between the first occurrence of at least 6 consecutive days
-with daily mean temperature above 5 degrees C and the first span of 6
-consecutive days with Tmean below 5 degrees C after July 1 (Northern
-Hemisphere) or January 1 (Southern Hemisphere). Calculated per year.
+Compute the growing season length (GSL) following the ETCCDI definition:
+the number of days between the first span of at least 6 consecutive days
+with daily mean temperature above 5 degrees C and the first span after
+mid-year of at least 6 consecutive days with daily mean temperature below
+5 degrees C.
 }
+\details{
+In the Northern Hemisphere (\code{lat >= 0}) the GSL year is the calendar year:
+the start is searched from 1 January and the end from 1 July. In the
+Southern Hemisphere (\code{lat < 0}) the GSL year runs from 1 July to 30 June:
+the start is searched from 1 July and the end from 1 January of the
+following year. The \code{period} column gives the first day of each GSL year
+(1 January in the north, 1 July in the south), so a Southern Hemisphere
+period of 2001-07-01 is the season from 1 July 2001 to 30 June 2002. If
+no cold spell ends the season, it runs to the end of the GSL year.
+}
+\section{Missing data}{
+
+A missing day (an \code{NA} in \code{tavg}, or a day absent from \code{dates}) counts as
+neither warm nor cold, so it breaks any spell it falls in, as in
+climdex.pcic. A GSL year with more than 15 missing days returns \code{NA},
+the ETCCDI annual completeness rule. Days of the GSL year outside the
+record count as missing, so partial years at either end of a record
+return \code{NA}.
+}
+
 \examples{
 dates <- as.Date("2024-01-01") + 0:364
-set.seed(42)
 tavg <- sin(seq(0, 2 * pi, length.out = 365)) * 15 + 5
 ck_growing_season(tavg, dates)
+
+# Southern Hemisphere: the GSL year runs from 1 July to 30 June
+dates_sh <- seq(as.Date("2001-07-01"), as.Date("2002-06-30"), by = "day")
+doy <- as.integer(format(dates_sh, "\%j"))
+tavg_sh <- 12 + 10 * cos(2 * pi * (doy - 15) / 365)
+ck_growing_season(tavg_sh, dates_sh, lat = -35)
+}
+\references{
+Zhang, X. et al. (2011). Indices for monitoring changes in extremes based
+on daily temperature and precipitation data. \emph{WIREs Climate Change},
+2(6), 851-870. \doi{10.1002/wcc.147}
 }

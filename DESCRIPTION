@@ -1,6 +1,6 @@
 Package: climatekit
 Title: Unified Climate Indices for Temperature, Precipitation, and Drought
-Version: 0.2.4
+Version: 0.2.4.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))

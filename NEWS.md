@@ -1,3 +1,30 @@
+# climatekit (development version)
+
+## Changes to results
+
+* `ck_growing_season()` now follows the ETCCDI Southern Hemisphere GSL
+  year. With a negative `lat` it used calendar years and searched for the
+  season's end from 1 January, so a season running from spring into
+  autumn was cut off at the first cold spell of the new year (a synthetic
+  Southern Hemisphere climate gave 116 days where the season ran about
+  260). The GSL year now runs from 1 July to 30 June in the south, with
+  the start searched from 1 July and the end from 1 January of the
+  following year, and `period` gives the first day of the GSL year
+  (1 July). Northern Hemisphere results are unchanged on complete records.
+
+* `ck_growing_season()` no longer fails with "missing value where
+  TRUE/FALSE needed" when an `NA` falls inside a 6-day window. A missing
+  day now counts as neither warm nor cold, so it breaks a spell, as in
+  climdex.pcic. A GSL year with more than 15 missing days is `NA`, the
+  ETCCDI annual completeness rule. Days absent from `dates` count as
+  missing too, so a gap no longer joins the days either side of it into
+  one spell and partial years at the ends of a record are `NA`.
+  Duplicated dates are now an error.
+
+* `ck_growing_season()` ends the season at 6 days with mean temperature
+  below 5 degrees C, as defined. A day at exactly 5 degrees C was counted
+  as cold.
+
 # climatekit 0.2.4
 
 These changes follow an outside review: the climate_indices project read
