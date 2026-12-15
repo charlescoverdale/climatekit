@@ -4,7 +4,7 @@ pkgdown_sha: ~
 articles:
   climdex-migration: climdex-migration.html
   articles/stations: stations.html
-last_built: 2026-12-15T20:03Z
+last_built: 2026-12-15T20:06Z
 urls:
   reference: https://charlescoverdale.github.io/climatekit/reference
   article: https://charlescoverdale.github.io/climatekit/articles
