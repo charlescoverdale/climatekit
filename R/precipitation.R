@@ -90,6 +90,12 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
 #' `wet_day_threshold = 0` to recover the previous behaviour of
 #' summing all daily values.
 #'
+#' A missing day is not a dry day. A year with more than 15 missing days,
+#' or a month with more than 3, is `NA`: the ETCCDI completeness rule
+#' (Zhang et al. 2011), as in climdex.pcic. A day is missing when its value
+#' is `NA` or its date is absent from `dates`, so a partial first or last
+#' year of a record is `NA` too.
+#'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`.
 #' @param period Character. Aggregation period: `"annual"` (default) or
@@ -101,8 +107,13 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
 #'
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 5, 3, 0, 8, 2, 0, 1, 4, 0)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' precip <- rgamma(length(dates), shape = 0.5, rate = 0.2)
+#' ck_total_precip(precip, dates)
+#'
+#' # A year with more than 15 missing days has no total
+#' precip[1:20] <- NA
 #' ck_total_precip(precip, dates)
 ck_total_precip <- function(precip, dates, period = "annual",
                             wet_day_threshold = 1) {
@@ -115,11 +126,14 @@ ck_total_precip <- function(precip, dates, period = "annual",
   }
 
   # Apply ETCCDI wet-day filter: sum only days with precip >= threshold.
-  is_wet <- !is.na(precip) & precip >= wet_day_threshold
-  contribution <- ifelse(is_wet, precip, 0)
+  # A missing day stays NA rather than counting as a dry day, and periods
+  # with too many missing days are NA.
+  contribution <- ifelse(precip >= wet_day_threshold, precip, 0)
 
   result <- aggregate_by_period(contribution, dates, period, sum)
-  build_result(result$periods, result$values, "total_precip", "mm", period)
+  values <- .mask_incomplete_periods(result$values, !is.na(precip), dates,
+                                     period)
+  build_result(result$periods, values, "total_precip", "mm", period)
 }
 
 #' Heavy Precipitation Days
@@ -285,6 +299,9 @@ ck_precip_intensity <- function(precip, dates, period = "annual") {
 #' precipitation at or above 1 mm. The threshold is a single value derived
 #' from all wet days in the reference period (not calendar-day specific).
 #'
+#' A year with more than 15 missing days, or a month with more than 3, is
+#' `NA`, as for [ck_total_precip()].
+#'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`. Must contain
 #'   data covering the reference period.
@@ -311,7 +328,7 @@ ck_r95p <- function(precip, dates, ref_start = 1961L, ref_end = 1990L,
 #' ETCCDI canonical index R99p. Annual total precipitation on days where
 #' daily precipitation exceeds the 99th percentile of wet-day precipitation
 #' in a reference period (default 1961 to 1990). Same convention as
-#' [ck_r95p()].
+#' [ck_r95p()], including its missing-data rule.
 #'
 #' @inheritParams ck_r95p
 #'
@@ -354,12 +371,14 @@ ck_r99p <- function(precip, dates, ref_start = 1961L, ref_end = 1990L,
   threshold <- stats::quantile(ref_wet, percentile, names = FALSE,
                                na.rm = TRUE, type = 8L)
 
-  is_wet <- !is.na(precip) & precip >= 1
-  exceeds <- is_wet & precip > threshold
+  # NA on missing days, so they are not counted as days without rain.
+  exceeds <- precip >= 1 & precip > threshold
 
   contribution <- ifelse(exceeds, precip, 0)
   result <- aggregate_by_period(contribution, dates, period, sum)
-  build_result(result$periods, result$values, index_name, "mm", period)
+  values <- .mask_incomplete_periods(result$values, !is.na(precip), dates,
+                                     period)
+  build_result(result$periods, values, index_name, "mm", period)
 }
 
 #' Max consecutive TRUE values in a logical vector

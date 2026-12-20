@@ -145,6 +145,42 @@ count_by_period <- function(condition, dates, period) {
   list(periods = unique_periods, values = values)
 }
 
+#' Missing days in each period
+#'
+#' For each period, in the order of `unique(get_periods(dates, period))`,
+#' the number of calendar days without a usable value: `ok` is FALSE, or
+#' the date is absent from `dates`. A date that appears more than once
+#' counts once.
+#' @noRd
+.missing_days_by_period <- function(ok, dates, period) {
+  periods <- get_periods(dates, period)
+  unique_periods <- unique(periods)
+  if (period == "annual") {
+    yr <- as.integer(unique_periods)
+    leap <- (yr %% 4L == 0L & yr %% 100L != 0L) | yr %% 400L == 0L
+    n_days <- ifelse(leap, 366, 365)
+  } else {
+    first <- as.Date(paste0(unique_periods, "-01"))
+    n_days <- as.numeric(as.Date(format(first + 31, "%Y-%m-01")) - first)
+  }
+  keep <- ok & !duplicated(dates)
+  observed <- as.numeric(table(factor(periods[keep], levels = unique_periods)))
+  n_days - observed
+}
+
+#' Set periods with too many missing days to NA
+#'
+#' The ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
+#' climdex.pcic): a month with more than 3 missing days, or a year with
+#' more than 15, has no value. `ok` is TRUE where the day has a usable
+#' value.
+#' @noRd
+.mask_incomplete_periods <- function(values, ok, dates, period) {
+  limit <- if (period == "annual") 15 else 3
+  values[.missing_days_by_period(ok, dates, period) > limit] <- NA_real_
+  values
+}
+
 #' Calendar-day percentile thresholds for a daily series
 #'
 #' Returns a length-366 vector of thresholds, one per day of year, computed

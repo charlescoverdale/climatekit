@@ -28,6 +28,10 @@ in a reference period (default 1961 to 1990). A wet day is one with
 precipitation at or above 1 mm. The threshold is a single value derived
 from all wet days in the reference period (not calendar-day specific).
 }
+\details{
+A year with more than 15 missing days, or a month with more than 3, is
+\code{NA}, as for \code{\link[=ck_total_precip]{ck_total_precip()}}.
+}
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")

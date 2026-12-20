@@ -47,8 +47,8 @@ test_that("ck_compute dispatches comfort indices", {
 
 test_that("ck_compute dispatches precipitation indices", {
   d <- data.frame(
-    dates = as.Date("2024-01-01") + 0:4,
-    precip = c(0, 5, 12, 0, 15)
+    dates = seq(as.Date("2023-01-01"), as.Date("2023-12-31"), by = "day"),
+    precip = c(0, 5, 12, 0, 15, rep(0, 360))
   )
   result <- ck_compute(d, "total_precip")
   expect_equal(result$value, 32)

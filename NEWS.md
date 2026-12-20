@@ -2,6 +2,15 @@
 
 ## Changes to results
 
+* `ck_total_precip()` (PRCPTOT), `ck_r95p()` and `ck_r99p()` no longer
+  count a missing day as a day without rain. A missing day added 0 mm, so
+  a year with gaps got a total biased low and a year with no data at all
+  got 0 mm. A year with more than 15 missing days, or a month with more
+  than 3, is now `NA`, the ETCCDI completeness rule that
+  `ck_growing_season()` already follows. Days absent from `dates` count as
+  missing too, so a partial first or last year of a record is `NA`.
+  Results on a complete record are unchanged.
+
 * `ck_growing_season()` now follows the ETCCDI Southern Hemisphere GSL
   year. With a negative `lat` it used calendar years and searched for the
   season's end from 1 January, so a season running from spring into

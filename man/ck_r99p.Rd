@@ -25,7 +25,7 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 ETCCDI canonical index R99p. Annual total precipitation on days where
 daily precipitation exceeds the 99th percentile of wet-day precipitation
 in a reference period (default 1961 to 1990). Same convention as
-\code{\link[=ck_r95p]{ck_r95p()}}.
+\code{\link[=ck_r95p]{ck_r95p()}}, including its missing-data rule.
 }
 \examples{
 set.seed(1)

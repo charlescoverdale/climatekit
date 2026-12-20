@@ -21,8 +21,9 @@ test_that("ck_dry_days with custom threshold", {
 })
 
 test_that("ck_total_precip sums correctly", {
-  dates <- as.Date("2024-01-01") + 0:4
-  precip <- c(0, 5, 3, 0, 8)
+  dates <- seq(as.Date("2023-01-01"), as.Date("2023-12-31"), by = "day")
+  precip <- rep(0, length(dates))
+  precip[c(2, 3, 5)] <- c(5, 3, 8)
   result <- ck_total_precip(precip, dates)
   expect_equal(result$value, 16)
   expect_equal(result$unit, "mm")
@@ -82,8 +83,10 @@ test_that("ck_precip_intensity returns 0 when no wet days", {
 })
 
 test_that("monthly aggregation works for precipitation", {
-  dates <- c(as.Date("2024-01-01") + 0:4, as.Date("2024-02-01") + 0:4)
-  precip <- c(0, 5, 3, 0, 8, 10, 0, 0, 2, 1)
+  dates <- seq(as.Date("2024-01-01"), as.Date("2024-02-29"), by = "day")
+  precip <- rep(0, length(dates))
+  precip[c(2, 3, 5)] <- c(5, 3, 8)
+  precip[31 + c(1, 4, 5)] <- c(10, 2, 1)
   result <- ck_total_precip(precip, dates, period = "monthly")
   expect_equal(nrow(result), 2)
   expect_equal(result$value, c(16, 13))
@@ -185,15 +188,17 @@ test_that("ck_r95p errors on dry reference period", {
 # Bug fixes ------------------------------------------------------------------
 
 test_that("ck_total_precip applies ETCCDI wet-day filter (PRCPTOT)", {
-  dates <- as.Date("2024-01-01") + 0:5
+  dates <- seq(as.Date("2023-01-01"), as.Date("2023-12-31"), by = "day")
   # Three trace days (<1mm) and three wet days; ETCCDI excludes the trace days.
-  precip <- c(0.5, 0.3, 0.7, 5, 10, 15)
+  precip <- rep(0, length(dates))
+  precip[1:6] <- c(0.5, 0.3, 0.7, 5, 10, 15)
   expect_equal(ck_total_precip(precip, dates)$value, 30)
 })
 
 test_that("ck_total_precip wet_day_threshold = 0 recovers raw sum", {
-  dates <- as.Date("2024-01-01") + 0:5
-  precip <- c(0.5, 0.3, 0.7, 5, 10, 15)
+  dates <- seq(as.Date("2023-01-01"), as.Date("2023-12-31"), by = "day")
+  precip <- rep(0, length(dates))
+  precip[1:6] <- c(0.5, 0.3, 0.7, 5, 10, 15)
   expect_equal(
     ck_total_precip(precip, dates, wet_day_threshold = 0)$value,
     sum(precip)
@@ -218,4 +223,80 @@ test_that("ck_precip_intensity ignores NAs in mixed period", {
   precip <- c(NA, 5, NA, 15, NA)
   result <- ck_precip_intensity(precip, dates)
   expect_equal(result$value, 10)
+})
+
+# Missing data: the ETCCDI completeness rule ---------------------------------
+
+test_that("PRCPTOT does not count missing days as dry days", {
+  dates <- seq(as.Date("2021-01-01"), as.Date("2022-12-31"), by = "day")
+  precip <- rep(2, length(dates))
+  precip[format(dates, "%Y") == "2022"] <- NA
+  r <- ck_total_precip(precip, dates)
+  expect_equal(r$value[1], 730)
+  expect_true(is.na(r$value[2])) # was 0 mm
+})
+
+test_that("PRCPTOT allows 15 missing days a year and 3 a month", {
+  dates <- seq(as.Date("2021-01-01"), as.Date("2021-12-31"), by = "day")
+  precip <- rep(1, length(dates))
+  precip[1:15] <- NA
+  expect_equal(ck_total_precip(precip, dates)$value, 350)
+  precip[16] <- NA
+  expect_true(is.na(ck_total_precip(precip, dates)$value))
+
+  precip <- rep(1, length(dates))
+  precip[32:34] <- NA # three days of February
+  m <- ck_total_precip(precip, dates, period = "monthly")
+  expect_equal(m$value[2], 25)
+  precip[35] <- NA
+  m <- ck_total_precip(precip, dates, period = "monthly")
+  expect_true(is.na(m$value[2]))
+  expect_equal(m$value[c(1, 3)], c(31, 31))
+})
+
+test_that("absent dates are missing days, so partial years are NA", {
+  dates <- seq(as.Date("2020-07-01"), as.Date("2022-06-30"), by = "day")
+  r <- ck_total_precip(rep(1, length(dates)), dates)
+  expect_true(is.na(r$value[1]))
+  expect_equal(r$value[2], 365)
+  expect_true(is.na(r$value[3]))
+
+  # a gap in the dates is missing data, not a dry spell
+  full <- seq(as.Date("2021-01-01"), as.Date("2021-12-31"), by = "day")
+  keep <- !(full >= as.Date("2021-03-01") & full <= as.Date("2021-03-31"))
+  expect_true(is.na(ck_total_precip(rep(1, sum(keep)), full[keep])$value))
+})
+
+test_that("duplicated dates are not counted as observed days twice", {
+  dates <- seq(as.Date("2021-01-01"), as.Date("2021-12-31"), by = "day")
+  keep <- seq_along(dates) > 20
+  d <- c(dates[keep], dates[keep][1:20])
+  expect_true(is.na(ck_total_precip(rep(1, length(d)), d)$value))
+})
+
+test_that("R95p and R99p follow the same completeness rule", {
+  set.seed(21)
+  dates <- seq(as.Date("1961-01-01"), as.Date("1965-12-31"), by = "day")
+  precip <- pmax(rgamma(length(dates), shape = 0.4, scale = 8) - 1, 0)
+  complete95 <- ck_r95p(precip, dates, ref_start = 1961L, ref_end = 1965L)
+  complete99 <- ck_r99p(precip, dates, ref_start = 1961L, ref_end = 1965L)
+
+  precip[format(dates, "%Y") == "1963"] <- NA
+  r95 <- ck_r95p(precip, dates, ref_start = 1961L, ref_end = 1965L)
+  r99 <- ck_r99p(precip, dates, ref_start = 1961L, ref_end = 1965L)
+  expect_true(is.na(r95$value[3])) # was 0 mm
+  expect_true(is.na(r99$value[3]))
+  expect_false(anyNA(r95$value[-3]))
+  expect_true(all(complete95$value >= 0) && !anyNA(complete95$value))
+  expect_true(!anyNA(complete99$value))
+})
+
+test_that("a complete record gives the same PRCPTOT as before", {
+  set.seed(22)
+  dates <- seq(as.Date("2001-01-01"), as.Date("2004-12-31"), by = "day")
+  precip <- rgamma(length(dates), shape = 0.5, rate = 0.2)
+  r <- ck_total_precip(precip, dates)
+  yr <- format(dates, "%Y")
+  expect_equal(r$value,
+               as.numeric(tapply(ifelse(precip >= 1, precip, 0), yr, sum)))
 })

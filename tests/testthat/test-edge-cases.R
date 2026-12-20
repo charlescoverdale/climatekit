@@ -44,8 +44,8 @@ test_that("ck_dry_days with empty-like input (all wet)", {
 })
 
 test_that("ck_total_precip handles all-zero", {
-  dates <- as.Date("2024-01-01") + 0:4
-  precip <- rep(0, 5)
+  dates <- seq(as.Date("2023-01-01"), as.Date("2023-12-31"), by = "day")
+  precip <- rep(0, length(dates))
   result <- ck_total_precip(precip, dates)
   expect_equal(result$value, 0)
 })
