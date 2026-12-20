@@ -1,4 +1,5 @@
 test_that("ck_compute dispatches frost_days", {
+  local_ignore_missing()
   d <- data.frame(
     dates = as.Date("2024-01-01") + 0:9,
     tmin = c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
@@ -28,6 +29,7 @@ test_that("ck_compute rejects missing columns", {
 })
 
 test_that("ck_compute works with list input", {
+  local_ignore_missing()
   d <- list(
     dates = as.Date("2024-01-01") + 0:4,
     tmin = c(-2, 3, -1, 5, -3)
@@ -141,6 +143,7 @@ test_that("ck_etccdi_27 missing entries have NA ck_function", {
 # Dispatch for new extreme-value indices --------------------------------------
 
 test_that("ck_compute dispatches txx/tnx/txn/tnn", {
+  local_ignore_missing()
   d <- data.frame(
     dates = as.Date("2024-01-01") + 0:9,
     tmax = c(5, 10, 18, 12, 4, 8, 22, 3, 7, 6),

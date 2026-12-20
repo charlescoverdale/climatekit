@@ -1,4 +1,5 @@
 test_that("ck_frost_days counts days below 0", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   tmin <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
   result <- ck_frost_days(tmin, dates)
@@ -9,6 +10,7 @@ test_that("ck_frost_days counts days below 0", {
 })
 
 test_that("ck_frost_days monthly aggregation works", {
+  local_ignore_missing()
   dates <- c(as.Date("2024-01-01") + 0:4, as.Date("2024-02-01") + 0:4)
   tmin <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
   result <- ck_frost_days(tmin, dates, period = "monthly")
@@ -26,6 +28,7 @@ test_that("ck_frost_days rejects mismatched lengths", {
 })
 
 test_that("ck_ice_days counts days where tmax < 0", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   tmax <- c(-2, 3, -1, 5, -3)
   result <- ck_ice_days(tmax, dates)
@@ -33,6 +36,7 @@ test_that("ck_ice_days counts days where tmax < 0", {
 })
 
 test_that("ck_summer_days counts days where tmax > 25", {
+  local_ignore_missing()
   dates <- as.Date("2024-07-01") + 0:4
   tmax <- c(22, 26, 28, 24, 30)
   result <- ck_summer_days(tmax, dates)
@@ -40,6 +44,7 @@ test_that("ck_summer_days counts days where tmax > 25", {
 })
 
 test_that("ck_tropical_nights counts days where tmin > 20", {
+  local_ignore_missing()
   dates <- as.Date("2024-07-01") + 0:4
   tmin <- c(18, 21, 22, 19, 25)
   result <- ck_tropical_nights(tmin, dates)
@@ -90,6 +95,7 @@ test_that("ck_growing_season ends at first cold spell after July 1", {
 })
 
 test_that("ck_heating_degree_days sums correctly", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   tavg <- c(10, 15, 20, 5, 18)
   result <- ck_heating_degree_days(tavg, dates, base = 18)
@@ -98,6 +104,7 @@ test_that("ck_heating_degree_days sums correctly", {
 })
 
 test_that("ck_cooling_degree_days sums correctly", {
+  local_ignore_missing()
   dates <- as.Date("2024-07-01") + 0:4
   tavg <- c(20, 25, 15, 30, 18)
   result <- ck_cooling_degree_days(tavg, dates, base = 18)
@@ -106,6 +113,7 @@ test_that("ck_cooling_degree_days sums correctly", {
 })
 
 test_that("ck_growing_degree_days sums correctly", {
+  local_ignore_missing()
   dates <- as.Date("2024-07-01") + 0:4
   tavg <- c(15, 20, 8, 12, 25)
   result <- ck_growing_degree_days(tavg, dates, base = 10)
@@ -114,6 +122,7 @@ test_that("ck_growing_degree_days sums correctly", {
 })
 
 test_that("ck_diurnal_range computes mean range", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   tmin <- c(0, 5, 2, 3, 1)
   tmax <- c(10, 15, 12, 13, 11)
@@ -128,6 +137,7 @@ test_that("ck_diurnal_range rejects mismatched lengths", {
 })
 
 test_that("ck_warm_spell detects spells >= 6 days", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:19
   # 90th percentile will be high; create a clear 7-day spell above it
   tmax <- c(rep(10, 13), rep(50, 7))
@@ -136,6 +146,7 @@ test_that("ck_warm_spell detects spells >= 6 days", {
 })
 
 test_that("ck_warm_spell returns 0 with no long spells", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   tmax <- c(30, 10, 30, 10, 30, 10, 30, 10, 30, 10)
   result <- ck_warm_spell(tmax, dates)
@@ -156,12 +167,14 @@ test_that("temperature functions reject non-Date dates", {
 # --- Reference value tests ---
 
 test_that("frost days at exactly 0C returns 0 (strict < 0)", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01")
   result <- ck_frost_days(c(0), dates)
   expect_equal(result$value, 0)
 })
 
 test_that("HDD with base=0 returns 0 when all temps >= 0", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   tavg <- c(0, 5, 10, 15, 20)
   result <- ck_heating_degree_days(tavg, dates, base = 0)
@@ -169,6 +182,7 @@ test_that("HDD with base=0 returns 0 when all temps >= 0", {
 })
 
 test_that("CDD with base=0 returns sum of all temps", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   tavg <- c(5, 10, 15, 20, 25)
   result <- ck_cooling_degree_days(tavg, dates, base = 0)
@@ -178,6 +192,7 @@ test_that("CDD with base=0 returns sum of all temps", {
 # ETCCDI extreme-value indices (TXx / TNx / TXn / TNn) ------------------------
 
 test_that("ck_txx returns max of daily Tmax", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   tmax <- c(5, 10, 18, 12, 4, 8, 22, 3, 7, 6)
   result <- ck_txx(tmax, dates)
@@ -188,6 +203,7 @@ test_that("ck_txx returns max of daily Tmax", {
 })
 
 test_that("ck_txx monthly aggregation works", {
+  local_ignore_missing()
   dates <- c(as.Date("2024-01-01") + 0:4, as.Date("2024-02-01") + 0:4)
   tmax <- c(5, 10, 18, 12, 4, 8, 22, 3, 7, 6)
   result <- ck_txx(tmax, dates, period = "monthly")
@@ -196,6 +212,7 @@ test_that("ck_txx monthly aggregation works", {
 })
 
 test_that("ck_tnx returns max of daily Tmin (warmest night)", {
+  local_ignore_missing()
   dates <- as.Date("2024-07-01") + 0:9
   tmin <- c(15, 18, 22, 19, 14, 21, 23, 17, 20, 19)
   result <- ck_tnx(tmin, dates)
@@ -204,6 +221,7 @@ test_that("ck_tnx returns max of daily Tmin (warmest night)", {
 })
 
 test_that("ck_txn returns min of daily Tmax (coldest day)", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   tmax <- c(5, 10, -3, 12, 4, 8, 22, -8, 7, 6)
   result <- ck_txn(tmax, dates)
@@ -212,6 +230,7 @@ test_that("ck_txn returns min of daily Tmax (coldest day)", {
 })
 
 test_that("ck_tnn returns min of daily Tmin (coldest night)", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   tmin <- c(-2, 3, -1, 5, -8, 0, 2, -12, 1, -1)
   result <- ck_tnn(tmin, dates)

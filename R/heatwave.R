@@ -19,88 +19,101 @@
 # (Consecutive Wet Days) is a different index and lives in
 # precipitation.R as `ck_wet_days`.
 
-#' Per-year heatwave / cold-wave family statistics
+#' Per-season heatwave / cold-wave family statistics
 #'
-#' Returns one row per analysis year with columns:
-#'   year, n (count), f (total days in events), d (longest event),
-#'   m_excess, a_excess, m_value, a_extreme.
+#' Returns one row per season year with columns:
+#'   year, period (first day of the season), n (events), f (days in
+#'   events), d (longest event), m_excess, a_excess, m_value, a_extreme.
 #'
-#' `m_excess` and `a_excess` are mean and peak of (value - threshold)
-#' for `op = ">"` heatwave or (threshold - value) for `op = "<"` cold
-#' wave (always non-negative). `m_value` is the mean of raw values on
-#' event days. `a_extreme` is the max raw value on event days for `op
-#' = ">"` and the min raw value for `op = "<"`. NA for years with no
-#' qualifying events.
+#' The series is laid on a complete daily grid, so a gap in `dates` breaks
+#' a spell rather than joining the days either side of it. Each event
+#' belongs to the season in which it starts and keeps its full length, so
+#' a spell running across 31 December (or 30 June) is counted once. With
+#' `season = "summer"` or `"winter"`, days outside the season cannot be
+#' part of an event.
+#'
+#' `m_excess` and `a_excess` are the mean and peak of (value - threshold)
+#' for `op = ">"` heatwaves, or (threshold - value) for `op = "<"` cold
+#' waves (always non-negative). `m_value` is the mean of raw values on
+#' event days. `a_extreme` is the max raw value on event days for `op =
+#' ">"` and the min raw value for `op = "<"`. Magnitudes are NA for seasons
+#' with no events; everything is NA for seasons with more than 15 missing
+#' days.
 #' @noRd
 .spell_family_stats <- function(values, dates, ref_start, ref_end,
-                                percentile, op, min_spell) {
+                                percentile, op, min_spell,
+                                season = "calendar", lat = NULL) {
+  .validate_season_lat(season, lat)
+  if (anyDuplicated(dates)) {
+    cli::cli_abort("{.arg dates} must not contain duplicated dates.")
+  }
   thresholds <- .calendar_day_percentile(values, dates, percentile,
                                          ref_start, ref_end, window = 5L)
-  doy <- as.integer(format(dates, "%j"))
-  threshold_per_day <- thresholds[doy]
+
+  grid <- seq(min(dates), max(dates), by = "day")
+  v <- rep(NA_real_, length(grid))
+  v[match(dates, grid)] <- values
+  thr <- thresholds[as.integer(format(grid, "%j"))]
+  sy <- .season_years(grid, season, lat)
 
   if (identical(op, ">")) {
-    matches <- !is.na(values) & values > threshold_per_day
-    excess <- values - threshold_per_day
+    matches <- !is.na(v) & !is.na(thr) & v > thr
+    excess <- v - thr
   } else if (identical(op, "<")) {
-    matches <- !is.na(values) & values < threshold_per_day
-    excess <- threshold_per_day - values
+    matches <- !is.na(v) & !is.na(thr) & v < thr
+    excess <- thr - v
   } else {
     cli::cli_abort("Internal: unsupported {.arg op}.")
   }
-
+  matches <- matches & !is.na(sy)
   in_spell <- .find_spells(matches, as.integer(min_spell))
 
-  years <- as.integer(format(dates, "%Y"))
-  unique_years <- unique(years)
+  r <- rle(in_spell)
+  ends <- cumsum(r$lengths)
+  starts <- ends - r$lengths + 1L
+  ev_start <- starts[r$values]
+  ev_end <- ends[r$values]
+  ev_label <- sy[ev_start]
 
-  rows <- lapply(unique_years, function(yr) {
-    sel <- years == yr
-    in_y <- in_spell[sel]
-    ex_y <- excess[sel]
-    val_y <- values[sel]
-
-    if (!any(in_y, na.rm = TRUE)) {
-      return(c(yr, 0L, 0L, 0L,
-               NA_real_, NA_real_, NA_real_, NA_real_))
+  labels <- sort(unique(sy[!is.na(sy)]))
+  rows <- lapply(labels, function(lab) {
+    k <- which(ev_label == lab)
+    if (length(k) == 0L) {
+      return(c(0, 0, 0, NA_real_, NA_real_, NA_real_, NA_real_))
     }
-
-    r <- rle(in_y)
-    seg_lens <- r$lengths[!is.na(r$values) & r$values]
-    n_events <- length(seg_lens)
-    f_total  <- sum(seg_lens)
-    d_max    <- max(seg_lens)
-
-    keep <- in_y & !is.na(in_y) & !is.na(ex_y) & !is.na(val_y)
-    ex_in  <- ex_y[keep]
-    val_in <- val_y[keep]
-
-    if (length(ex_in) > 0L) {
-      m_excess  <- mean(ex_in)
-      a_excess  <- max(ex_in)
-      m_value   <- mean(val_in)
-      a_extreme <- if (identical(op, ">")) max(val_in) else min(val_in)
-    } else {
-      m_excess  <- NA_real_
-      a_excess  <- NA_real_
-      m_value   <- NA_real_
-      a_extreme <- NA_real_
-    }
-
-    c(yr, n_events, f_total, d_max,
-      m_excess, a_excess, m_value, a_extreme)
+    lens <- ev_end[k] - ev_start[k] + 1L
+    days <- unlist(Map(seq.int, ev_start[k], ev_end[k]))
+    ex <- excess[days]
+    val <- v[days]
+    c(length(k), sum(lens), max(lens), mean(ex), max(ex), mean(val),
+      if (identical(op, ">")) max(val) else min(val))
   })
+  m <- matrix(unlist(rows), ncol = 7L, byrow = TRUE)
+  incomplete <- .incomplete_seasons(labels, !is.na(v), grid, sy, season, lat)
+  m[incomplete, ] <- NA_real_
 
-  m <- do.call(rbind, rows)
   data.frame(
-    year      = as.integer(m[, 1]),
-    n         = as.integer(m[, 2]),
-    f         = as.integer(m[, 3]),
-    d         = as.integer(m[, 4]),
-    m_excess  = m[, 5],
-    a_excess  = m[, 6],
-    m_value   = m[, 7],
-    a_extreme = m[, 8],
+    year      = as.integer(labels),
+    period    = .season_bounds(labels, season, lat)$start,
+    n         = m[, 1],
+    f         = m[, 2],
+    d         = m[, 3],
+    m_excess  = m[, 4],
+    a_excess  = m[, 5],
+    m_value   = m[, 6],
+    a_extreme = m[, 7],
+    stringsAsFactors = FALSE
+  )
+}
+
+#' Build a spell-family result from `.spell_family_stats()` output
+#' @noRd
+.spell_result <- function(stats, values, index_name, unit) {
+  data.frame(
+    period = stats$period,
+    value = as.numeric(values),
+    index = index_name,
+    unit = unit,
     stringsAsFactors = FALSE
   )
 }
@@ -127,8 +140,29 @@
 #' @inheritParams ck_tx10p
 #' @param min_spell Integer. Minimum spell length in days (default 3,
 #'   the ET-SCI standard).
+#' @param season Character. The period each value covers.
+#'   `"calendar"` (default) is the calendar year. `"july_june"` is the year
+#'   starting 1 July, which keeps a Southern Hemisphere summer in one
+#'   period. `"summer"` is the extended summer of Perkins and Alexander
+#'   (2013) and climpact, May to September in the north and November to
+#'   March in the south: only days in it can be part of a heatwave, as in
+#'   climpact. Seasons are labelled by their first day, so the 2019-20
+#'   southern summer is `period` 2019-11-01.
+#' @param lat Numeric latitude, needed for `season = "summer"`: its sign
+#'   picks the hemisphere.
+#'
+#' @details
+#' Each heatwave belongs to the season in which it starts and keeps its
+#' full length, so a heatwave running across the end of a season is counted
+#' once. A gap in `dates` breaks a heatwave. A season with more than 15
+#' missing days is `NA` (see [ck_completeness()]).
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
+#'
+#' @references
+#' Perkins, S. E., & Alexander, L. V. (2013). On the measurement of
+#' heatwaves. *Journal of Climate*, 26(13), 4500-4517.
+#' \doi{10.1175/JCLI-D-12-00383.1}
 #'
 #' @export
 #' @examples
@@ -137,15 +171,21 @@
 #' tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
 #'         rnorm(length(dates))
 #' tail(ck_hwn(tmax, dates))
+#'
+#' # Southern Hemisphere extended summers (November to March)
+#' tail(ck_hwn(tmax, dates, season = "summer", lat = -34))
 ck_hwn <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L) {
+                   min_spell = 3L,
+                   season = c("calendar", "july_june", "summer"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   stats <- .spell_family_stats(tmax, dates, ref_start, ref_end,
                                percentile = 0.90, op = ">",
-                               min_spell = min_spell)
-  build_result(as.character(stats$year), as.numeric(stats$n),
-               "hwn", "events", "annual")
+                               min_spell = min_spell,
+                               season = season, lat = lat)
+  .spell_result(stats, as.numeric(stats$n), "hwn", "events")
 }
 
 #' Heatwave Frequency (HWF)
@@ -165,14 +205,17 @@ ck_hwn <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_hwf(tmax, dates))
 ck_hwf <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L) {
+                   min_spell = 3L,
+                   season = c("calendar", "july_june", "summer"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   stats <- .spell_family_stats(tmax, dates, ref_start, ref_end,
                                percentile = 0.90, op = ">",
-                               min_spell = min_spell)
-  build_result(as.character(stats$year), as.numeric(stats$f),
-               "hwf", "days", "annual")
+                               min_spell = min_spell,
+                               season = season, lat = lat)
+  .spell_result(stats, as.numeric(stats$f), "hwf", "days")
 }
 
 #' Heatwave Duration (HWD)
@@ -192,14 +235,17 @@ ck_hwf <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_hwd(tmax, dates))
 ck_hwd <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L) {
+                   min_spell = 3L,
+                   season = c("calendar", "july_june", "summer"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   stats <- .spell_family_stats(tmax, dates, ref_start, ref_end,
                                percentile = 0.90, op = ">",
-                               min_spell = min_spell)
-  build_result(as.character(stats$year), as.numeric(stats$d),
-               "hwd", "days", "annual")
+                               min_spell = min_spell,
+                               season = season, lat = lat)
+  .spell_result(stats, as.numeric(stats$d), "hwd", "days")
 }
 
 #' Heatwave Magnitude (HWM)
@@ -224,16 +270,19 @@ ck_hwd <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_hwm(tmax, dates))
 ck_hwm <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L, mode = c("excess", "absolute")) {
+                   min_spell = 3L, mode = c("excess", "absolute"),
+                   season = c("calendar", "july_june", "summer"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   mode <- .validate_spell_mode(mode)
   stats <- .spell_family_stats(tmax, dates, ref_start, ref_end,
                                percentile = 0.90, op = ">",
-                               min_spell = min_spell)
+                               min_spell = min_spell,
+                               season = season, lat = lat)
   vals <- if (mode == "excess") stats$m_excess else stats$m_value
-  build_result(as.character(stats$year), vals,
-               "hwm", "\u00b0C", "annual")
+  .spell_result(stats, vals, "hwm", "\u00b0C")
 }
 
 #' Heatwave Amplitude (HWA)
@@ -258,16 +307,19 @@ ck_hwm <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_hwa(tmax, dates))
 ck_hwa <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L, mode = c("excess", "absolute")) {
+                   min_spell = 3L, mode = c("excess", "absolute"),
+                   season = c("calendar", "july_june", "summer"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   mode <- .validate_spell_mode(mode)
   stats <- .spell_family_stats(tmax, dates, ref_start, ref_end,
                                percentile = 0.90, op = ">",
-                               min_spell = min_spell)
+                               min_spell = min_spell,
+                               season = season, lat = lat)
   vals <- if (mode == "excess") stats$a_excess else stats$a_extreme
-  build_result(as.character(stats$year), vals,
-               "hwa", "\u00b0C", "annual")
+  .spell_result(stats, vals, "hwa", "\u00b0C")
 }
 
 # Cold-wave family (TN < 10th percentile, calendar-day base) ----------------
@@ -282,6 +334,22 @@ ck_hwa <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' @inheritParams ck_tn10p
 #' @param min_spell Integer. Minimum spell length in days (default 3,
 #'   the ET-SCI standard).
+#' @param season Character. The period each value covers.
+#'   `"calendar"` (default) is the calendar year. `"july_june"` is the year
+#'   starting 1 July. `"winter"` is the extended winter, November to March
+#'   in the north and May to September in the south (the mirror of the
+#'   heatwave extended summer): only days in it can be part of a cold wave.
+#'   It keeps a Northern Hemisphere winter in one period. Seasons are
+#'   labelled by their first day, so the 2009-10 northern winter is
+#'   `period` 2009-11-01.
+#' @param lat Numeric latitude, needed for `season = "winter"`: its sign
+#'   picks the hemisphere.
+#'
+#' @details
+#' Each cold wave belongs to the season in which it starts and keeps its
+#' full length, so a cold wave running across the end of a season is
+#' counted once. A gap in `dates` breaks a cold wave. A season with more
+#' than 15 missing days is `NA` (see [ck_completeness()]).
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -293,14 +361,17 @@ ck_hwa <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_cwn(tmin, dates))
 ck_cwn <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L) {
+                   min_spell = 3L,
+                   season = c("calendar", "july_june", "winter"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   stats <- .spell_family_stats(tmin, dates, ref_start, ref_end,
                                percentile = 0.10, op = "<",
-                               min_spell = min_spell)
-  build_result(as.character(stats$year), as.numeric(stats$n),
-               "cwn", "events", "annual")
+                               min_spell = min_spell,
+                               season = season, lat = lat)
+  .spell_result(stats, as.numeric(stats$n), "cwn", "events")
 }
 
 #' Cold-Wave Frequency (CWF)
@@ -320,14 +391,17 @@ ck_cwn <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_cwf(tmin, dates))
 ck_cwf <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L) {
+                   min_spell = 3L,
+                   season = c("calendar", "july_june", "winter"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   stats <- .spell_family_stats(tmin, dates, ref_start, ref_end,
                                percentile = 0.10, op = "<",
-                               min_spell = min_spell)
-  build_result(as.character(stats$year), as.numeric(stats$f),
-               "cwf", "days", "annual")
+                               min_spell = min_spell,
+                               season = season, lat = lat)
+  .spell_result(stats, as.numeric(stats$f), "cwf", "days")
 }
 
 #' Cold-Wave Duration (CWD, ET-SCI)
@@ -353,14 +427,17 @@ ck_cwf <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_cwd(tmin, dates))
 ck_cwd <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L) {
+                   min_spell = 3L,
+                   season = c("calendar", "july_june", "winter"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   stats <- .spell_family_stats(tmin, dates, ref_start, ref_end,
                                percentile = 0.10, op = "<",
-                               min_spell = min_spell)
-  build_result(as.character(stats$year), as.numeric(stats$d),
-               "cwd", "days", "annual")
+                               min_spell = min_spell,
+                               season = season, lat = lat)
+  .spell_result(stats, as.numeric(stats$d), "cwd", "days")
 }
 
 #' Cold-Wave Magnitude (CWM)
@@ -384,16 +461,19 @@ ck_cwd <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_cwm(tmin, dates))
 ck_cwm <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L, mode = c("excess", "absolute")) {
+                   min_spell = 3L, mode = c("excess", "absolute"),
+                   season = c("calendar", "july_june", "winter"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   mode <- .validate_spell_mode(mode)
   stats <- .spell_family_stats(tmin, dates, ref_start, ref_end,
                                percentile = 0.10, op = "<",
-                               min_spell = min_spell)
+                               min_spell = min_spell,
+                               season = season, lat = lat)
   vals <- if (mode == "excess") stats$m_excess else stats$m_value
-  build_result(as.character(stats$year), vals,
-               "cwm", "\u00b0C", "annual")
+  .spell_result(stats, vals, "cwm", "\u00b0C")
 }
 
 #' Cold-Wave Amplitude (CWA)
@@ -417,14 +497,17 @@ ck_cwm <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_cwa(tmin, dates))
 ck_cwa <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
-                   min_spell = 3L, mode = c("excess", "absolute")) {
+                   min_spell = 3L, mode = c("excess", "absolute"),
+                   season = c("calendar", "july_june", "winter"),
+                   lat = NULL) {
+  season <- match.arg(season)
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   mode <- .validate_spell_mode(mode)
   stats <- .spell_family_stats(tmin, dates, ref_start, ref_end,
                                percentile = 0.10, op = "<",
-                               min_spell = min_spell)
+                               min_spell = min_spell,
+                               season = season, lat = lat)
   vals <- if (mode == "excess") stats$a_excess else stats$a_extreme
-  build_result(as.character(stats$year), vals,
-               "cwa", "\u00b0C", "annual")
+  .spell_result(stats, vals, "cwa", "\u00b0C")
 }

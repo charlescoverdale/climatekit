@@ -105,6 +105,14 @@
 #' @param ref_start,ref_end Integer. Reference period boundary years
 #'   (inclusive). Defaults to 1961 and 1990.
 #' @param stat One of `"max"`, `"n_positive"`, or `"sum_positive"`.
+#' @param season Character. `"calendar"` (default) summarises calendar
+#'   years. `"july_june"` summarises years starting 1 July, the Australian
+#'   heatwave season, so a southern summer is not split at 31 December;
+#'   `period` is then the 1 July on which the year starts.
+#'
+#' @details
+#' A year with more than 15 days of missing EHF is `NA`. EHF needs the 32
+#' preceding days, so the first year of a record is usually `NA`.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -127,14 +135,16 @@
 #' tail(ck_ehf(tmax, tmin, dates))
 ck_ehf <- function(tmax, tmin, dates,
                    ref_start = 1961L, ref_end = 1990L,
-                   stat = c("max", "n_positive", "sum_positive")) {
+                   stat = c("max", "n_positive", "sum_positive"),
+                   season = c("calendar", "july_june")) {
   stat <- match.arg(stat)
+  season <- match.arg(season)
 
   daily <- .ck_ehf_daily(tmax, tmin, dates, ref_start, ref_end)
   ehf <- daily$ehf
 
-  years <- as.integer(format(dates, "%Y"))
-  unique_years <- unique(years)
+  years <- .season_years(dates, season)
+  unique_years <- sort(unique(years))
 
   values <- vapply(unique_years, function(yr) {
     sel <- years == yr
@@ -147,6 +157,9 @@ ck_ehf <- function(tmax, tmin, dates,
       "sum_positive" = sum(e[e > 0])
     )
   }, numeric(1))
+  incomplete <- .incomplete_seasons(unique_years, !is.na(ehf), dates, years,
+                                    season)
+  values[incomplete] <- NA_real_
 
   unit <- switch(stat,
     "max"          = "\u00b0C^2",
@@ -154,6 +167,11 @@ ck_ehf <- function(tmax, tmin, dates,
     "sum_positive" = "\u00b0C^2"
   )
 
-  build_result(as.character(unique_years), values,
-               paste0("ehf_", stat), unit, "annual")
+  data.frame(
+    period = .season_bounds(unique_years, season)$start,
+    value = values,
+    index = paste0("ehf_", stat),
+    unit = unit,
+    stringsAsFactors = FALSE
+  )
 }

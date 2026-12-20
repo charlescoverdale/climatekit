@@ -27,6 +27,22 @@ six consecutive days where daily Tmin falls below the 10th percentile of
 the calendar-day distribution from a reference period (default 1961 to
 1990). Cold-side counterpart to \code{\link[=ck_wsdi]{ck_wsdi()}}.
 }
+\section{Missing data}{
+
+A missing day is not a dry, frost-free or average day. Every index that
+aggregates daily data over a period follows the ETCCDI completeness rule
+(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+more than 3 missing days, or a year with more than 15, is \code{NA}. Seasonal
+indices need every month of their season to pass the monthly rule. A
+day is missing when its value is \code{NA} or its date is absent from
+\code{dates}, so the partial first and last years of a record are \code{NA} too.
+Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
+\code{options(climatekit.missing = "ignore")} to compute over whatever days
+are present, as \code{climatekit} did before 0.3.0. \code{\link[=ck_spi]{ck_spi()}} and
+\code{\link[=ck_spei]{ck_spei()}} always need complete months, because a partial monthly total
+cannot be fitted.
+}
+
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")

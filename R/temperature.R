@@ -9,11 +9,15 @@
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tmin <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmin <- 4 + 7 * season + rnorm(length(dates), sd = 3)
 #' ck_frost_days(tmin, dates)
+#' head(ck_frost_days(tmin, dates, period = "monthly"))
 ck_frost_days <- function(tmin, dates, period = "annual") {
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
@@ -34,10 +38,13 @@ ck_frost_days <- function(tmin, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tmax <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmax <- 6 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_ice_days(tmax, dates)
 ck_ice_days <- function(tmax, dates, period = "annual") {
   validate_temperature(tmax, "tmax")
@@ -59,10 +66,13 @@ ck_ice_days <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-07-01") + 0:9
-#' tmax <- c(22, 26, 28, 24, 30, 25, 27, 23, 31, 29)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmax <- 18 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_summer_days(tmax, dates)
 ck_summer_days <- function(tmax, dates, period = "annual") {
   validate_temperature(tmax, "tmax")
@@ -84,10 +94,13 @@ ck_summer_days <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-07-01") + 0:9
-#' tmin <- c(18, 21, 22, 19, 25, 20, 23, 17, 24, 21)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmin <- 15 + 7 * season + rnorm(length(dates), sd = 3)
 #' ck_tropical_nights(tmin, dates)
 ck_tropical_nights <- function(tmin, dates, period = "annual") {
   validate_temperature(tmin, "tmin")
@@ -110,10 +123,13 @@ ck_tropical_nights <- function(tmin, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tmax <- c(5, 10, 18, 12, 4, 8, 22, 3, 7, 6)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmax <- 15 + 10 * season + rnorm(length(dates), sd = 3)
 #' ck_txx(tmax, dates)
 ck_txx <- function(tmax, dates, period = "annual") {
   validate_temperature(tmax, "tmax")
@@ -136,10 +152,13 @@ ck_txx <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-07-01") + 0:9
-#' tmin <- c(15, 18, 22, 19, 14, 21, 23, 17, 20, 19)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmin <- 5 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_tnx(tmin, dates)
 ck_tnx <- function(tmin, dates, period = "annual") {
   validate_temperature(tmin, "tmin")
@@ -162,10 +181,13 @@ ck_tnx <- function(tmin, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tmax <- c(5, 10, -3, 12, 4, 8, 22, -8, 7, 6)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmax <- 15 + 10 * season + rnorm(length(dates), sd = 3)
 #' ck_txn(tmax, dates)
 ck_txn <- function(tmax, dates, period = "annual") {
   validate_temperature(tmax, "tmax")
@@ -188,10 +210,13 @@ ck_txn <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tmin <- c(-2, 3, -1, 5, -8, 0, 2, -12, 1, -1)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmin <- 5 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_tnn(tmin, dates)
 ck_tnn <- function(tmin, dates, period = "annual") {
   validate_temperature(tmin, "tmin")
@@ -235,6 +260,7 @@ ck_tnn <- function(tmin, dates, period = "annual") {
 #'   temperature extremes. *Journal of Climate*, 18(11), 1641-1651.
 #'   \doi{10.1175/JCLI3366.1}.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' set.seed(1)
@@ -271,6 +297,7 @@ ck_tx10p <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' set.seed(1)
@@ -306,6 +333,7 @@ ck_tn10p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' set.seed(1)
@@ -341,6 +369,7 @@ ck_tx90p <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' set.seed(1)
@@ -401,6 +430,7 @@ ck_tn90p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #' on daily temperature and precipitation data. *WIREs Climate Change*,
 #' 2(6), 851-870. \doi{10.1002/wcc.147}
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' dates <- as.Date("2024-01-01") + 0:364
@@ -451,7 +481,9 @@ ck_growing_season <- function(tavg, dates, lat = 50) {
     # cannot join the days either side of a gap into one spell.
     grid <- seq(first, last, by = "day")
     temps <- tavg[match(grid, dates)]
-    if (sum(is.na(temps)) > max_missing) return(NA_real_)
+    if (sum(is.na(temps)) > max_missing && !.ignore_missing()) {
+      return(NA_real_)
+    }
 
     warm <- !is.na(temps) & temps > 5
     cold <- !is.na(temps) & temps < 5
@@ -506,10 +538,13 @@ ck_growing_season <- function(tavg, dates, lat = 50) {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tavg <- c(5, 10, 15, 20, 8, 12, 18, 3, 25, 7)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_heating_degree_days(tavg, dates)
 ck_heating_degree_days <- function(tavg, dates, base = 18, period = "annual") {
   validate_temperature(tavg, "tavg")
@@ -534,10 +569,13 @@ ck_heating_degree_days <- function(tavg, dates, base = 18, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-07-01") + 0:9
-#' tavg <- c(25, 30, 22, 20, 28, 19, 32, 17, 35, 27)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_cooling_degree_days(tavg, dates)
 ck_cooling_degree_days <- function(tavg, dates, base = 18, period = "annual") {
   validate_temperature(tavg, "tavg")
@@ -562,10 +600,13 @@ ck_cooling_degree_days <- function(tavg, dates, base = 18, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-07-01") + 0:9
-#' tavg <- c(15, 20, 8, 12, 25, 9, 30, 11, 22, 18)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_growing_degree_days(tavg, dates)
 ck_growing_degree_days <- function(tavg, dates, base = 10, period = "annual") {
   validate_temperature(tavg, "tavg")
@@ -589,11 +630,14 @@ ck_growing_degree_days <- function(tavg, dates, base = 10, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' tmin <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
-#' tmax <- c(5, 10, 6, 12, 4, 8, 9, 3, 7, 6)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmax <- 15 + 10 * season + rnorm(length(dates), sd = 3)
+#' tmin <- tmax - 8 - abs(rnorm(length(dates)))
 #' ck_diurnal_range(tmin, tmax, dates)
 ck_diurnal_range <- function(tmin, tmax, dates, period = "annual") {
   validate_temperature(tmin, "tmin")
@@ -627,6 +671,7 @@ ck_diurnal_range <- function(tmin, tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' set.seed(1)
@@ -645,7 +690,7 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
   above <- !is.na(tmax) & tmax > thresholds[doy]
   in_spell <- .find_spells(above, as.integer(min_spell))
 
-  result <- count_by_period(in_spell, dates, "annual")
+  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(tmax))
   build_result(result$periods, result$values, "wsdi", "days", "annual")
 }
 
@@ -662,6 +707,7 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' set.seed(1)
@@ -680,7 +726,7 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
   below <- !is.na(tmin) & tmin < thresholds[doy]
   in_spell <- .find_spells(below, as.integer(min_spell))
 
-  result <- count_by_period(in_spell, dates, "annual")
+  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(tmin))
   build_result(result$periods, result$values, "csdi", "days", "annual")
 }
 
@@ -709,6 +755,7 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' dates <- as.Date("2024-01-01") + 0:364
@@ -726,6 +773,6 @@ ck_warm_spell <- function(tmax, dates, threshold = 0.9, period = "annual") {
 
   in_spell <- .find_spells(above, 6L)
 
-  result <- count_by_period(in_spell, dates, period)
+  result <- count_by_period(in_spell, dates, period, ok = !is.na(tmax))
   build_result(result$periods, result$values, "warm_spell", "days", period)
 }

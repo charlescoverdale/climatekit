@@ -124,24 +124,39 @@ build_result <- function(period_labels, values, index_name, unit, period) {
 }
 
 #' Aggregate by period applying a function
+#'
+#' Periods that fail the completeness rule are NA (see
+#' `.mask_incomplete_periods()`). `ok` is TRUE where the day has a usable
+#' value; it defaults to the non-missingness of `x`.
 #' @noRd
-aggregate_by_period <- function(x, dates, period, fun, na.rm = TRUE) {
+aggregate_by_period <- function(x, dates, period, fun, na.rm = TRUE,
+                                ok = !is.na(x)) {
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
   values <- vapply(unique_periods, function(p) {
-    fun(x[periods == p], na.rm = na.rm)
+    v <- x[periods == p]
+    if (na.rm && all(is.na(v))) return(NA_real_)
+    fun(v, na.rm = na.rm)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, ok, dates, period)
   list(periods = unique_periods, values = values)
 }
 
 #' Count by period where condition is TRUE
+#'
+#' `condition` is NA wherever the input was NA, so by default its
+#' missingness is the input's. Pass `ok` when the condition has already
+#' had its NAs replaced (spell indicators, for example). Periods that fail
+#' the completeness rule are NA.
 #' @noRd
-count_by_period <- function(condition, dates, period) {
+count_by_period <- function(condition, dates, period,
+                            ok = !is.na(condition)) {
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
   values <- vapply(unique_periods, function(p) {
     sum(condition[periods == p], na.rm = TRUE)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, ok, dates, period)
   list(periods = unique_periods, values = values)
 }
 
@@ -168,17 +183,136 @@ count_by_period <- function(condition, dates, period) {
   n_days - observed
 }
 
-#' Set periods with too many missing days to NA
+#' The most missing days a complete period may have
 #'
 #' The ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
 #' climdex.pcic): a month with more than 3 missing days, or a year with
-#' more than 15, has no value. `ok` is TRUE where the day has a usable
-#' value.
+#' more than 15, has no value.
+#' @noRd
+.max_missing_days <- function(period) {
+  if (period == "annual") 15 else 3
+}
+
+#' Is the completeness rule switched off?
+#'
+#' `options(climatekit.missing = "ignore")` computes every index over
+#' whatever days are present, as climatekit did before 0.3.0.
+#' @noRd
+.ignore_missing <- function() {
+  policy <- getOption("climatekit.missing", "climdex")
+  if (!is.character(policy) || length(policy) != 1L ||
+      !policy %in% c("climdex", "ignore")) {
+    cli::cli_abort(
+      "{.code options(climatekit.missing)} must be {.val climdex} or {.val ignore}."
+    )
+  }
+  identical(policy, "ignore")
+}
+
+#' Set periods with too many missing days to NA
+#'
+#' Applies `.max_missing_days()` unless the rule is switched off. `ok` is
+#' TRUE where the day has a usable value.
 #' @noRd
 .mask_incomplete_periods <- function(values, ok, dates, period) {
-  limit <- if (period == "annual") 15 else 3
-  values[.missing_days_by_period(ok, dates, period) > limit] <- NA_real_
+  if (.ignore_missing()) {
+    return(values)
+  }
+  too_many <- .missing_days_by_period(ok, dates, period) >
+    .max_missing_days(period)
+  values[too_many] <- NA_real_
   values
+}
+
+#' Which calendar months pass the completeness rule
+#'
+#' A named logical vector, one element per `"YYYY-MM"` label present in
+#' `dates`, TRUE when the month has no more than `.max_missing_days()`
+#' missing days.
+#' @noRd
+.complete_months <- function(ok, dates) {
+  labels <- unique(get_periods(dates, "monthly"))
+  missing <- .missing_days_by_period(ok, dates, "monthly")
+  stats::setNames(missing <= .max_missing_days("monthly"), labels)
+}
+
+#' Does every month of a season pass the completeness rule?
+#'
+#' `months` are `"YYYY-MM"` labels; a month absent from the record fails.
+#' Always TRUE when the rule is switched off.
+#' @noRd
+.season_complete <- function(months, complete) {
+  if (.ignore_missing()) {
+    return(TRUE)
+  }
+  ok <- complete[months]
+  all(!is.na(ok) & ok)
+}
+
+#' Season year of each date
+#'
+#' `"calendar"`: calendar year. `"july_june"`: the year starting 1 July.
+#' `"summer"`: the extended summer of Perkins and Alexander (2013) and
+#' climpact, May-September in the north and November-March in the south.
+#' `"winter"`: the mirror, November-March in the north and May-September in
+#' the south. Seasons are labelled by the year in which they start; days
+#' outside a summer or winter season are NA. `lat` picks the hemisphere.
+#' @noRd
+.season_years <- function(dates, season, lat = NULL) {
+  yr <- as.integer(format(dates, "%Y"))
+  mo <- as.integer(format(dates, "%m"))
+  nov_mar <- ifelse(mo >= 11L, yr, ifelse(mo <= 3L, yr - 1L, NA_integer_))
+  may_sep <- ifelse(mo >= 5L & mo <= 9L, yr, NA_integer_)
+  switch(season,
+    calendar  = yr,
+    july_june = yr - as.integer(mo < 7L),
+    summer    = if (lat >= 0) may_sep else nov_mar,
+    winter    = if (lat >= 0) nov_mar else may_sep
+  )
+}
+
+#' First and last day of each labelled season
+#' @noRd
+.season_bounds <- function(labels, season, lat = NULL) {
+  d <- function(y, md) as.Date(sprintf("%d-%s", as.integer(y), md))
+  nov_mar <- list(start = d(labels, "11-01"), end = d(labels + 1L, "03-31"))
+  may_sep <- list(start = d(labels, "05-01"), end = d(labels, "09-30"))
+  switch(season,
+    calendar  = list(start = d(labels, "01-01"), end = d(labels, "12-31")),
+    july_june = list(start = d(labels, "07-01"), end = d(labels + 1L, "06-30")),
+    summer    = if (lat >= 0) may_sep else nov_mar,
+    winter    = if (lat >= 0) nov_mar else may_sep
+  )
+}
+
+#' Check that a summer or winter season has a latitude to work from
+#' @noRd
+.validate_season_lat <- function(season, lat) {
+  if (season %in% c("summer", "winter") &&
+      (is.null(lat) || !is.numeric(lat) || length(lat) != 1L || is.na(lat))) {
+    cli::cli_abort(c(
+      "{.arg lat} is needed when {.code season = \"{season}\"}.",
+      "i" = "Its sign picks the hemisphere: May-September or November-March."
+    ))
+  }
+  invisible(TRUE)
+}
+
+#' Seasons with more than 15 missing days
+#'
+#' `sy` is the season year of each day (NA outside the season), `ok` TRUE
+#' where the day has a usable value. A day absent from `dates` is missing,
+#' so a season the record only partly covers is incomplete.
+#' @noRd
+.incomplete_seasons <- function(labels, ok, dates, sy, season, lat = NULL) {
+  if (.ignore_missing()) {
+    return(rep(FALSE, length(labels)))
+  }
+  b <- .season_bounds(labels, season, lat)
+  expected <- as.numeric(b$end - b$start) + 1
+  keep <- ok & !is.na(sy) & !duplicated(dates)
+  observed <- tabulate(match(sy[keep], labels), nbins = length(labels))
+  expected - observed > .max_missing_days("annual")
 }
 
 #' Calendar-day percentile thresholds for a daily series

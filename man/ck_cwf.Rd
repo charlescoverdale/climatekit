@@ -4,7 +4,15 @@
 \alias{ck_cwf}
 \title{Cold-Wave Frequency (CWF)}
 \usage{
-ck_cwf(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_cwf(
+  tmin,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
+)
 }
 \arguments{
 \item{tmin}{Numeric vector of daily minimum temperatures (degrees C).}
@@ -17,6 +25,18 @@ data covering the reference period.}
 
 \item{min_spell}{Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).}
+
+\item{season}{Character. The period each value covers.
+\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
+starting 1 July. \code{"winter"} is the extended winter, November to March
+in the north and May to September in the south (the mirror of the
+heatwave extended summer): only days in it can be part of a cold wave.
+It keeps a Northern Hemisphere winter in one period. Seasons are
+labelled by their first day, so the 2009-10 northern winter is
+\code{period} 2009-11-01.}
+
+\item{lat}{Numeric latitude, needed for \code{season = "winter"}: its sign
+picks the hemisphere.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.

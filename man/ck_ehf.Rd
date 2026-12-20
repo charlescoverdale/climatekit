@@ -10,7 +10,8 @@ ck_ehf(
   dates,
   ref_start = 1961L,
   ref_end = 1990L,
-  stat = c("max", "n_positive", "sum_positive")
+  stat = c("max", "n_positive", "sum_positive"),
+  season = c("calendar", "july_june")
 )
 }
 \arguments{
@@ -25,6 +26,11 @@ data covering the reference period.}
 (inclusive). Defaults to 1961 and 1990.}
 
 \item{stat}{One of \code{"max"}, \code{"n_positive"}, or \code{"sum_positive"}.}
+
+\item{season}{Character. \code{"calendar"} (default) summarises calendar
+years. \code{"july_june"} summarises years starting 1 July, the Australian
+heatwave season, so a southern summer is not split at 31 December;
+\code{period} is then the 1 July on which the year starts.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -48,6 +54,9 @@ frequency-of-heatwave-conditions measure.
 \item \code{"sum_positive"}: sum of EHF on days with \code{EHF > 0}.
 A severity-weighted total.
 }
+
+A year with more than 15 days of missing EHF is \code{NA}. EHF needs the 32
+preceding days, so the first year of a record is usually \code{NA}.
 }
 \examples{
 set.seed(1)

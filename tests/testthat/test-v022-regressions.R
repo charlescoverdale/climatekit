@@ -56,7 +56,8 @@ test_that("EHF follows Nairn & Fawcett (2013), not the swapped operands", {
 
   # And a heatwave metric should flag a small minority of days
   n_pos <- ck_ehf(tmax, tmin, dates, stat = "n_positive")$value
-  expect_lt(mean(n_pos), 60)
+  expect_true(is.na(n_pos[1])) # 1961 lacks the 32 days of history EHF needs
+  expect_lt(mean(n_pos, na.rm = TRUE), 60)
 })
 
 test_that("extraterrestrial radiation is correct at the poles and in FAO-56", {
@@ -102,6 +103,7 @@ test_that("physically impossible input is rejected rather than computed on", {
 })
 
 test_that("Rx5day is NA when the period is shorter than five days", {
+  local_ignore_missing()
   expect_true(is.na(
     ck_max_5day_precip(c(1, 2, 3), as.Date("2024-01-01") + 0:2)$value))
   # and unchanged where five days exist

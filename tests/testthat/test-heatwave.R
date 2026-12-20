@@ -168,3 +168,89 @@ test_that("invalid mode is rejected", {
     "should be one of"
   )
 })
+
+# Seasons and spells across season boundaries (0.3.0) -----------------------
+
+flat_series <- function(level = 20, from = "1961-01-01", to = "2002-12-31") {
+  dates <- seq(as.Date(from), as.Date(to), by = "day")
+  list(dates = dates, x = rep(level, length(dates)))
+}
+
+inject <- function(d, from, to, value) {
+  d$x[d$dates >= as.Date(from) & d$dates <= as.Date(to)] <- value
+  d
+}
+
+row_of <- function(res, period) res$value[res$period == as.Date(period)]
+
+test_that("a heatwave across 31 December is one event in the year it starts", {
+  d <- inject(flat_series(), "1975-12-29", "1976-01-03", 30)
+  expect_equal(row_of(ck_hwn(d$x, d$dates), "1975-01-01"), 1)
+  expect_equal(row_of(ck_hwn(d$x, d$dates), "1976-01-01"), 0) # was 1
+  expect_equal(row_of(ck_hwd(d$x, d$dates), "1975-01-01"), 6) # was 3
+  expect_equal(row_of(ck_hwf(d$x, d$dates), "1975-01-01"), 6)
+  expect_equal(row_of(ck_hwm(d$x, d$dates, mode = "absolute"), "1975-01-01"), 30)
+})
+
+test_that("july_june seasons start on 1 July", {
+  d <- inject(flat_series(), "1975-12-29", "1976-01-03", 30)
+  r <- ck_hwd(d$x, d$dates, season = "july_june")
+  expect_true(all(format(r$period, "%m-%d") == "07-01"))
+  expect_equal(row_of(r, "1975-07-01"), 6)
+  expect_true(is.na(row_of(r, "1960-07-01"))) # only half covered
+})
+
+test_that("southern extended summer runs November to March", {
+  d <- inject(flat_series(), "1975-12-29", "1976-01-03", 30)
+  d <- inject(d, "1980-06-10", "1980-06-20", 30) # southern winter: excluded
+  r <- ck_hwn(d$x, d$dates, season = "summer", lat = -34)
+  expect_true(all(format(r$period, "%m-%d") == "11-01"))
+  expect_equal(row_of(r, "1975-11-01"), 1)
+  expect_equal(sum(r$value, na.rm = TRUE), 1)
+  expect_true(is.na(row_of(r, "1960-11-01"))) # Nov 1960 is before the record
+  expect_true(is.na(row_of(r, "2002-11-01"))) # Mar 2003 is after it
+
+  # the northern extended summer is May to September: the June spell
+  # counts and the December one does not
+  n <- ck_hwd(d$x, d$dates, season = "summer", lat = 51)
+  expect_true(all(format(n$period, "%m-%d") == "05-01"))
+  expect_equal(row_of(n, "1980-05-01"), 11)
+  expect_equal(sum(n$value, na.rm = TRUE), 11)
+})
+
+test_that("summer and winter seasons need a latitude", {
+  d <- flat_series()
+  expect_error(ck_hwn(d$x, d$dates, season = "summer"), "lat")
+  expect_error(ck_cwn(d$x, d$dates, season = "winter"), "lat")
+  expect_error(ck_hwn(d$x, d$dates, season = "winter"), "should be one of")
+})
+
+test_that("a gap in the dates breaks a heatwave", {
+  d <- inject(flat_series(), "1975-12-29", "1976-01-03", 30)
+  keep <- d$dates != as.Date("1976-01-01")
+  r <- ck_hwd(d$x[keep], d$dates[keep])
+  expect_equal(row_of(r, "1975-01-01"), 3) # 29-31 Dec; 2-3 Jan is too short
+  expect_equal(row_of(r, "1976-01-01"), 0)
+  expect_error(ck_hwn(c(d$x, 20), c(d$dates, d$dates[1])), "duplicated")
+})
+
+test_that("a season with more than 15 missing days is NA", {
+  d <- inject(flat_series(), "1975-12-29", "1976-01-03", 30)
+  d$x[d$dates >= as.Date("1985-12-01") & d$dates <= as.Date("1985-12-16")] <- NA
+  r <- ck_hwn(d$x, d$dates, season = "summer", lat = -34)
+  expect_true(is.na(row_of(r, "1985-11-01")))
+  expect_equal(row_of(r, "1984-11-01"), 0)
+  expect_true(is.na(row_of(ck_hwn(d$x, d$dates), "1985-01-01")))
+})
+
+test_that("northern winter cold waves are not split at New Year", {
+  d <- inject(flat_series(5), "2000-12-30", "2001-01-04", -10)
+  cal <- ck_cwn(d$x, d$dates)
+  expect_equal(row_of(cal, "2000-01-01"), 1)
+  expect_equal(row_of(cal, "2001-01-01"), 0)
+  w <- ck_cwd(d$x, d$dates, season = "winter", lat = 51)
+  expect_true(all(format(w$period, "%m-%d") == "11-01"))
+  expect_equal(row_of(w, "2000-11-01"), 6)
+  expect_equal(row_of(ck_cwa(d$x, d$dates, season = "winter", lat = 51,
+                             mode = "absolute"), "2000-11-01"), -10)
+})

@@ -2,14 +2,64 @@
 
 ## Changes to results
 
-* `ck_total_precip()` (PRCPTOT), `ck_r95p()` and `ck_r99p()` no longer
-  count a missing day as a day without rain. A missing day added 0 mm, so
-  a year with gaps got a total biased low and a year with no data at all
-  got 0 mm. A year with more than 15 missing days, or a month with more
-  than 3, is now `NA`, the ETCCDI completeness rule that
-  `ck_growing_season()` already follows. Days absent from `dates` count as
-  missing too, so a partial first or last year of a record is `NA`.
-  Results on a complete record are unchanged.
+* A missing day is no longer counted as a dry, frost-free or average day.
+  Every index that aggregates daily data over a period now follows the
+  ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
+  climdex.pcic): a year with more than 15 missing days, or a month with
+  more than 3, is `NA`. Before, a year with no data returned 0 frost days
+  or 0 mm of rain, and a year with gaps returned a count or total biased
+  low. Days absent from `dates` count as missing, so the partial first and
+  last years of a record are `NA`. The viticulture indices (`ck_huglin()`,
+  `ck_winkler()`, `ck_branas()`) need every month of their season to pass
+  the monthly rule, and the heatwave and cold-wave families, `ck_ehf()`
+  and the spell indices need no more than 15 missing days in the year or
+  season. Results on a complete record are unchanged. Set
+  `options(climatekit.missing = "ignore")` to get the old behaviour.
+
+* `ck_total_precip()` (PRCPTOT), `ck_r95p()` and `ck_r99p()` also stop
+  turning a missing day into 0 mm before summing.
+
+* `ck_max_5day_precip()` skips five-day windows that contain a missing day.
+  It summed them with the missing day as 0 mm.
+
+* Heatwaves and cold waves (`ck_hwn()` to `ck_hwa()`, `ck_cwn()` to
+  `ck_cwa()`) now belong to the year in which they start and keep their
+  full length. A spell running across 31 December was counted in both
+  years and cut in two, so HWN was too high and HWD too short, worst for
+  Southern Hemisphere summers and Northern Hemisphere winters. A gap in
+  `dates` now breaks a spell instead of joining the days either side of
+  it, and duplicated dates are an error.
+
+* `ck_ehf()` now returns years in date order, with `NA` for a year with
+  more than 15 days of missing EHF. EHF needs the 32 preceding days, so the
+  first year of a record is usually `NA`.
+
+## New features
+
+* `ck_trend()` tests any index series for a monotonic trend: the
+  Mann-Kendall test with Sen's slope and its Gilbert (1987) confidence
+  interval, per decade or per year. It takes the output of any `ck_*`
+  function, several stacked with `rbind()`, or several stations through
+  `by`. Three corrections for serial correlation are offered: pre-whitening
+  (`"pw"`, von Storch 1995), trend-free pre-whitening (`"tfpw"`, Yue et al.
+  2002) and the Hamed and Rao (1998) variance correction. The
+  documentation reports their false-positive rates: on autocorrelated
+  noise, trend-free pre-whitening rejects more often than no correction,
+  as Bayazit and Onoz (2007) found, and plain pre-whitening holds 5 per
+  cent.
+
+* `ck_completeness()` reports the missing days in each year or month and
+  whether the period passes the completeness rule.
+
+* The heatwave and cold-wave families take `season`. `"july_june"` uses
+  years starting 1 July. `"summer"` (heatwaves) is the extended summer of
+  Perkins and Alexander (2013) and climpact, May to September in the north
+  and November to March in the south, and `"winter"` (cold waves) its
+  mirror; both need `lat` to pick the hemisphere. Seasons are labelled by
+  their first day.
+
+* `ck_ehf()` takes `season = "july_june"`, the Australian heatwave season,
+  so a southern summer is not split at 31 December.
 
 * `ck_growing_season()` now follows the ETCCDI Southern Hemisphere GSL
   year. With a negative `lat` it used calendar years and searched for the

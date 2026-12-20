@@ -129,7 +129,7 @@ The full ETCCDI core set (Alexander et al. 2006; Zhang et al. 2011) is implement
 
 ### ET-SCI heatwave family
 
-Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, plus cold-wave duals (TN below 10th percentile).
+Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, plus cold-wave duals (TN below 10th percentile). Each function takes `season = "calendar"`, `"july_june"` or climpact's extended `"summer"` (`"winter"` for cold waves, both with `lat`), and counts a spell once, in the season it starts.
 
 | Code | Function | Description |
 |---|---|---|
@@ -171,6 +171,15 @@ Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, 
 | `ck_heat_index()` | Heat index (Rothfusz / NWS) |
 | `ck_humidex()` | Canadian humidex |
 | `ck_fire_danger()` | Simplified fire-danger proxy (use `cffdrs` for full FWI) |
+
+### Trends and data quality
+
+| Function | Description |
+|---|---|
+| `ck_trend(x, correction = "none" / "pw" / "tfpw" / "hamed_rao")` | Mann-Kendall test and Sen's slope for any index series |
+| `ck_completeness()` | Missing days per year or month, against the ETCCDI completeness rule |
+
+A missing day is not a dry or frost-free day: a year with more than 15 missing days, or a month with more than 3, is `NA` in every index (the ETCCDI rule). `options(climatekit.missing = "ignore")` turns this off.
 
 ### Discovery, dispatch, gridded
 
@@ -330,6 +339,27 @@ ck_fire_danger(tavg = 35, humidity = 15, wind_speed = 30, precip = 0)
 
 ---
 
+### Is it getting warmer?
+
+```r
+# Sixty years of synthetic data with 0.3 degrees C of warming a decade
+set.seed(1)
+dates <- seq(as.Date("1961-01-01"), as.Date("2020-12-31"), by = "day")
+warming <- 0.03 * (as.integer(format(dates, "%Y")) - 1961)
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 4 + 7 * season + warming + rnorm(length(dates), sd = 3)
+tmax <- tmin + 9
+
+# Any index series goes straight into a Mann-Kendall test with Sen's slope.
+# "pw" pre-whitening keeps serial correlation from faking a trend.
+x <- rbind(ck_frost_days(tmin, dates), ck_txx(tmax, dates))
+ck_trend(x, correction = "pw")[, c("index", "n", "p_value", "slope",
+                                   "slope_lower", "slope_upper", "unit")]
+#>       index  n  p_value  slope slope_lower slope_upper            unit
+#>  frost_days 60 0.004824 -6.542      -7.436      -5.714 days per decade
+#>         txx 60 0.000776  0.275       0.135       0.425   °C per decade
+```
+
 ### Removing the in-base bias with the Zhang (2005) bootstrap
 
 ```r
@@ -346,6 +376,7 @@ ck_tx10p(tmax, dates, ref_start = 1961L, ref_end = 1990L, bootstrap = TRUE)
 ck_ehf(tmax, tmin, dates, ref_start = 1961L, ref_end = 1990L, stat = "max")
 ck_ehf(tmax, tmin, dates, stat = "n_positive")    # heatwave-condition day count
 ck_ehf(tmax, tmin, dates, stat = "sum_positive")  # severity-weighted total
+ck_ehf(tmax, tmin, dates, stat = "max", season = "july_june") # southern summers whole
 ```
 
 ### FAO-56 Penman-Monteith reference evapotranspiration

@@ -192,5 +192,6 @@
     if (length(e) == 0L) return(NA_real_)
     100 * mean(e)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, !is.na(soft_ex), dates, period)
   list(periods = unique_periods, values = values)
 }

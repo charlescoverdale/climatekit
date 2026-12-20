@@ -89,6 +89,12 @@ reference:
       - ck_wind_chill
       - ck_fire_danger
 
+  - title: "Trends and data quality"
+    desc: "Test index series for trend; check record completeness"
+    contents:
+      - ck_trend
+      - ck_completeness
+
   - title: "Gridded / netCDF"
     desc: "Apply any climatekit index over a SpatRaster or read netCDF input"
     contents:

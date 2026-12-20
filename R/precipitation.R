@@ -16,10 +16,14 @@
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 0, 5, 0, 0, 0, 2, 0, 0, 0)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_dry_days(precip, dates)
 ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
   validate_precip(precip, "precip")
@@ -34,6 +38,7 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
     dry <- precip[idx] < threshold
     max_consecutive(dry)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
   build_result(unique_periods, values, "dry_days", "days", period)
 }
@@ -57,10 +62,14 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(5, 3, 0, 2, 8, 1, 0, 0, 4, 6)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_wet_days(precip, dates)
 ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
   validate_precip(precip, "precip")
@@ -75,6 +84,7 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
     wet <- precip[idx] >= threshold
     max_consecutive(wet)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
   build_result(unique_periods, values, "wet_days", "days", period)
 }
@@ -131,9 +141,7 @@ ck_total_precip <- function(precip, dates, period = "annual",
   contribution <- ifelse(precip >= wet_day_threshold, precip, 0)
 
   result <- aggregate_by_period(contribution, dates, period, sum)
-  values <- .mask_incomplete_periods(result$values, !is.na(precip), dates,
-                                     period)
-  build_result(result$periods, values, "total_precip", "mm", period)
+  build_result(result$periods, result$values, "total_precip", "mm", period)
 }
 
 #' Heavy Precipitation Days
@@ -148,10 +156,14 @@ ck_total_precip <- function(precip, dates, period = "annual",
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 5, 12, 0, 15, 2, 0, 11, 4, 0)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_heavy_precip(precip, dates)
 ck_heavy_precip <- function(precip, dates, threshold = 10, period = "annual") {
   validate_precip(precip, "precip")
@@ -174,10 +186,14 @@ ck_heavy_precip <- function(precip, dates, threshold = 10, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 5, 22, 0, 15, 25, 0, 11, 4, 30)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_very_heavy_precip(precip, dates)
 ck_very_heavy_precip <- function(precip, dates, threshold = 20, period = "annual") {
   validate_precip(precip, "precip")
@@ -199,10 +215,14 @@ ck_very_heavy_precip <- function(precip, dates, threshold = 20, period = "annual
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 5, 22, 0, 15, 25, 0, 11, 4, 30)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_max_1day_precip(precip, dates)
 ck_max_1day_precip <- function(precip, dates, period = "annual") {
   validate_precip(precip, "precip")
@@ -224,10 +244,14 @@ ck_max_1day_precip <- function(precip, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 5, 22, 0, 15, 25, 0, 11, 4, 30)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_max_5day_precip(precip, dates)
 ck_max_5day_precip <- function(precip, dates, period = "annual") {
   validate_precip(precip, "precip")
@@ -245,11 +269,14 @@ ck_max_5day_precip <- function(precip, dates, period = "annual") {
     # the short-window sum here reported, for example, a three-day total as
     # if it were an Rx5day value.
     if (n < 5) return(NA_real_)
+    # A window with a missing day is not a five-day total.
     rolling5 <- vapply(seq_len(n - 4), function(i) {
-      sum(x[i:(i + 4)], na.rm = TRUE)
+      sum(x[i:(i + 4)])
     }, numeric(1))
+    if (all(is.na(rolling5))) return(NA_real_)
     max(rolling5, na.rm = TRUE)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
   build_result(unique_periods, values, "max_5day_precip", "mm", period)
 }
@@ -266,10 +293,14 @@ ck_max_5day_precip <- function(precip, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- as.Date("2024-01-01") + 0:9
-#' precip <- c(0, 5, 12, 0, 15, 2, 0, 11, 4, 0)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' precip <- ifelse(runif(length(dates)) < 0.4,
+#'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_precip_intensity(precip, dates)
 ck_precip_intensity <- function(precip, dates, period = "annual") {
   validate_precip(precip, "precip")
@@ -287,6 +318,7 @@ ck_precip_intensity <- function(precip, dates, period = "annual") {
     if (length(wet) == 0L) return(0)
     mean(wet)
   }, numeric(1))
+  values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
   build_result(unique_periods, values, "precip_intensity", "mm/day", period)
 }
@@ -376,9 +408,7 @@ ck_r99p <- function(precip, dates, ref_start = 1961L, ref_end = 1990L,
 
   contribution <- ifelse(exceeds, precip, 0)
   result <- aggregate_by_period(contribution, dates, period, sum)
-  values <- .mask_incomplete_periods(result$values, !is.na(precip), dates,
-                                     period)
-  build_result(result$periods, values, index_name, "mm", period)
+  build_result(result$periods, result$values, index_name, "mm", period)
 }
 
 #' Max consecutive TRUE values in a logical vector

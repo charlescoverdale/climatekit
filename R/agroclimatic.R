@@ -17,6 +17,7 @@
 #'   heliothermiques d'un milieu viticole. *Comptes Rendus de l'Academie
 #'   d'Agriculture de France*, 64, 1117-1126.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' dates <- seq(as.Date("2024-04-01"), as.Date("2024-09-30"), by = "day")
@@ -49,17 +50,22 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
   years <- as.integer(format(dates, "%Y"))
   unique_years <- unique(years)
   months <- as.integer(format(dates, "%m"))
+  complete <- .complete_months(!is.na(tmin) & !is.na(tmax), dates)
 
   values <- vapply(unique_years, function(yr) {
     # Growing season months
     if (lat >= 0) {
       gs_mask <- years == yr & months >= 4 & months <= 9
+      gs_months <- sprintf("%d-%02d", yr, 4:9)
     } else {
       # Southern hemisphere: Oct-Mar spans two calendar years
       gs_mask <- (years == yr & months >= 10) | (years == (yr + 1L) & months <= 3)
+      gs_months <- c(sprintf("%d-%02d", yr, 10:12),
+                     sprintf("%d-%02d", yr + 1L, 1:3))
     }
 
     if (!any(gs_mask)) return(NA_real_)
+    if (!.season_complete(gs_months, complete)) return(NA_real_)
 
     tavg_gs <- (tmin[gs_mask] + tmax[gs_mask]) / 2
     tmax_gs <- tmax[gs_mask]
@@ -85,6 +91,7 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 #' @references Amerine, M. A., & Winkler, A. J. (1944). Composition and
 #'   quality of musts and wines of California grapes.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' dates <- seq(as.Date("2024-04-01"), as.Date("2024-10-31"), by = "day")
@@ -99,9 +106,14 @@ ck_winkler <- function(tavg, dates) {
   months <- as.integer(format(dates, "%m"))
   unique_years <- unique(years)
 
+  complete <- .complete_months(!is.na(tavg), dates)
+
   values <- vapply(unique_years, function(yr) {
     gs_mask <- years == yr & months >= 4 & months <= 10
     if (!any(gs_mask)) return(NA_real_)
+    if (!.season_complete(sprintf("%d-%02d", yr, 4:10), complete)) {
+      return(NA_real_)
+    }
     sum(pmax(tavg[gs_mask] - 10, 0), na.rm = TRUE)
   }, numeric(1))
 
@@ -130,6 +142,7 @@ ck_winkler <- function(tavg, dates) {
 #' @references Branas, J., Bernon, G., & Levadoux, L. (1946).
 #'   Elements de viticulture generale.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
 #' dates <- seq(as.Date("2024-04-01"), as.Date("2024-08-31"), by = "day")
@@ -165,7 +178,10 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
     }
   }
 
+  complete <- .complete_months(!is.na(precip) & !is.na(tavg), dates)
+
   values <- vapply(unique_years, function(yr) {
+    if (!.season_complete(season_months(yr), complete)) return(NA_real_)
     total <- 0
     for (m in season_months(yr)) {
       idx <- which(month_labels == m)
@@ -197,11 +213,13 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
 #' @return A data frame with columns `period`, `value` (day of year),
 #'   `date` (the frost date), `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- seq(as.Date("2024-07-01"), as.Date("2024-12-31"), by = "day")
-#' set.seed(42)
-#' tmin <- 15 - seq_along(dates) * 0.15 + rnorm(length(dates), sd = 3)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmin <- 4 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_first_frost(tmin, dates)
 ck_first_frost <- function(tmin, dates, lat = 50) {
   validate_temperature(tmin, "tmin")
@@ -218,9 +236,13 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
   # SH autumn: search after March 1 (DOY 60).
   cutoff <- if (lat >= 0) 183L else 60L
 
-  rows <- lapply(unique_years, function(yr) {
+  incomplete <- is.na(.mask_incomplete_periods(
+    rep(0, length(unique_years)), !is.na(tmin), dates, "annual"))
+
+  rows <- lapply(seq_along(unique_years), function(i) {
+    yr <- unique_years[i]
     mask <- years == yr & doy >= cutoff & !is.na(tmin) & tmin < 0
-    if (!any(mask)) {
+    if (incomplete[i] || !any(mask)) {
       data.frame(period = as.Date(paste0(yr, "-01-01")),
                  value = NA_real_, date = as.Date(NA),
                  index = "first_frost", unit = "day of year",
@@ -252,11 +274,13 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
 #' @return A data frame with columns `period`, `value` (day of year),
 #'   `date` (the frost date), `index`, and `unit`.
 #'
+#' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
-#' dates <- seq(as.Date("2024-01-01"), as.Date("2024-06-30"), by = "day")
-#' set.seed(42)
-#' tmin <- -10 + seq_along(dates) * 0.12 + rnorm(length(dates), sd = 3)
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+#' season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+#' tmin <- 4 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_last_frost(tmin, dates)
 ck_last_frost <- function(tmin, dates, lat = 50) {
   validate_temperature(tmin, "tmin")
@@ -273,9 +297,13 @@ ck_last_frost <- function(tmin, dates, lat = 50) {
   # SH spring: search up to October 1 (DOY 274).
   cutoff <- if (lat >= 0) 183L else 274L
 
-  rows <- lapply(unique_years, function(yr) {
+  incomplete <- is.na(.mask_incomplete_periods(
+    rep(0, length(unique_years)), !is.na(tmin), dates, "annual"))
+
+  rows <- lapply(seq_along(unique_years), function(i) {
+    yr <- unique_years[i]
     mask <- years == yr & doy < cutoff & !is.na(tmin) & tmin < 0
-    if (!any(mask)) {
+    if (incomplete[i] || !any(mask)) {
       data.frame(period = as.Date(paste0(yr, "-01-01")),
                  value = NA_real_, date = as.Date(NA),
                  index = "last_frost", unit = "day of year",

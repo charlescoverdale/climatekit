@@ -23,9 +23,12 @@
 #'
 #' @export
 #' @examples
+#' set.seed(1)
+#' dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
 #' d <- data.frame(
-#'   dates = as.Date("2024-01-01") + 0:9,
-#'   tmin = c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+#'   dates = dates,
+#'   tmin = 4 - 7 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+#'     rnorm(length(dates), sd = 3)
 #' )
 #' ck_compute(d, "frost_days")
 ck_compute <- function(data, index, ...) {

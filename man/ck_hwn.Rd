@@ -4,7 +4,15 @@
 \alias{ck_hwn}
 \title{Heatwave Number (HWN)}
 \usage{
-ck_hwn(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwn(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 }
 \arguments{
 \item{tmax}{Numeric vector of daily maximum temperatures (degrees C).}
@@ -17,6 +25,18 @@ data covering the reference period.}
 
 \item{min_spell}{Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).}
+
+\item{season}{Character. The period each value covers.
+\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
+starting 1 July, which keeps a Southern Hemisphere summer in one
+period. \code{"summer"} is the extended summer of Perkins and Alexander
+(2013) and climpact, May to September in the north and November to
+March in the south: only days in it can be part of a heatwave, as in
+climpact. Seasons are labelled by their first day, so the 2019-20
+southern summer is \code{period} 2019-11-01.}
+
+\item{lat}{Numeric latitude, needed for \code{season = "summer"}: its sign
+picks the hemisphere.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -31,6 +51,11 @@ from a reference period (default 1961 to 1990).
 Single-threshold definition (TX-only). For the dual-threshold
 Perkins-Alexander variant (TX and TN both above 90th percentile) see
 \code{climpact}.
+
+Each heatwave belongs to the season in which it starts and keeps its
+full length, so a heatwave running across the end of a season is counted
+once. A gap in \code{dates} breaks a heatwave. A season with more than 15
+missing days is \code{NA} (see \code{\link[=ck_completeness]{ck_completeness()}}).
 }
 \examples{
 set.seed(1)
@@ -38,4 +63,12 @@ dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
         rnorm(length(dates))
 tail(ck_hwn(tmax, dates))
+
+# Southern Hemisphere extended summers (November to March)
+tail(ck_hwn(tmax, dates, season = "summer", lat = -34))
+}
+\references{
+Perkins, S. E., & Alexander, L. V. (2013). On the measurement of
+heatwaves. \emph{Journal of Climate}, 26(13), 4500-4517.
+\doi{10.1175/JCLI-D-12-00383.1}
 }

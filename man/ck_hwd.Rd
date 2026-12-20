@@ -4,7 +4,15 @@
 \alias{ck_hwd}
 \title{Heatwave Duration (HWD)}
 \usage{
-ck_hwd(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwd(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 }
 \arguments{
 \item{tmax}{Numeric vector of daily maximum temperatures (degrees C).}
@@ -17,6 +25,18 @@ data covering the reference period.}
 
 \item{min_spell}{Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).}
+
+\item{season}{Character. The period each value covers.
+\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
+starting 1 July, which keeps a Southern Hemisphere summer in one
+period. \code{"summer"} is the extended summer of Perkins and Alexander
+(2013) and climpact, May to September in the north and November to
+March in the south: only days in it can be part of a heatwave, as in
+climpact. Seasons are labelled by their first day, so the 2019-20
+southern summer is \code{period} 2019-11-01.}
+
+\item{lat}{Numeric latitude, needed for \code{season = "summer"}: its sign
+picks the hemisphere.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.

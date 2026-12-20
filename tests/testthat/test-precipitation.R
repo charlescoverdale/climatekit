@@ -1,4 +1,5 @@
 test_that("ck_dry_days finds max consecutive dry days", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   precip <- c(0, 0, 5, 0, 0, 0, 2, 0, 0, 0)
   result <- ck_dry_days(precip, dates)
@@ -7,6 +8,7 @@ test_that("ck_dry_days finds max consecutive dry days", {
 })
 
 test_that("ck_wet_days finds max consecutive wet days", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   precip <- c(5, 3, 0, 2, 8, 1, 0, 0, 4, 6)
   result <- ck_wet_days(precip, dates)
@@ -14,6 +16,7 @@ test_that("ck_wet_days finds max consecutive wet days", {
 })
 
 test_that("ck_dry_days with custom threshold", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(0.5, 0.3, 0.8, 2, 0.1)
   result <- ck_dry_days(precip, dates, threshold = 1)
@@ -30,6 +33,7 @@ test_that("ck_total_precip sums correctly", {
 })
 
 test_that("ck_heavy_precip counts correctly", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(0, 5, 12, 0, 15)
   result <- ck_heavy_precip(precip, dates, threshold = 10)
@@ -37,6 +41,7 @@ test_that("ck_heavy_precip counts correctly", {
 })
 
 test_that("ck_very_heavy_precip counts correctly", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(0, 5, 22, 0, 25)
   result <- ck_very_heavy_precip(precip, dates, threshold = 20)
@@ -44,6 +49,7 @@ test_that("ck_very_heavy_precip counts correctly", {
 })
 
 test_that("ck_max_1day_precip returns max", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(0, 5, 22, 0, 15)
   result <- ck_max_1day_precip(precip, dates)
@@ -51,6 +57,7 @@ test_that("ck_max_1day_precip returns max", {
 })
 
 test_that("ck_max_5day_precip returns max rolling sum", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   precip <- c(0, 1, 2, 3, 4, 10, 0, 0, 0, 0)
   result <- ck_max_5day_precip(precip, dates)
@@ -68,6 +75,7 @@ test_that("ck_max_5day_precip with fewer than 5 days", {
 })
 
 test_that("ck_precip_intensity computes mean of wet days", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(0, 5, 0, 15, 0)
   result <- ck_precip_intensity(precip, dates)
@@ -76,6 +84,7 @@ test_that("ck_precip_intensity computes mean of wet days", {
 })
 
 test_that("ck_precip_intensity returns 0 when no wet days", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(0, 0.5, 0, 0.3, 0)
   result <- ck_precip_intensity(precip, dates)
@@ -111,6 +120,7 @@ test_that("max_consecutive handles NA", {
 # --- Reference value tests ---
 
 test_that("dry days with all-zero precip returns full length", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   precip <- rep(0, 10)
   result <- ck_dry_days(precip, dates)
@@ -118,6 +128,7 @@ test_that("dry days with all-zero precip returns full length", {
 })
 
 test_that("wet days with all precip >= 1 returns full length", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:9
   precip <- rep(5, 10)
   result <- ck_wet_days(precip, dates)
@@ -125,6 +136,7 @@ test_that("wet days with all precip >= 1 returns full length", {
 })
 
 test_that("max 5-day precip with exactly 5 days", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(1, 2, 3, 4, 5)
   result <- ck_max_5day_precip(precip, dates)
@@ -132,6 +144,7 @@ test_that("max 5-day precip with exactly 5 days", {
 })
 
 test_that("precip = exactly 1.0 mm counts as wet, not dry", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(1.0, 1.0, 1.0, 1.0, 1.0)
   result_wet <- ck_wet_days(precip, dates)
@@ -219,6 +232,7 @@ test_that("ck_precip_intensity returns NA for all-NA period", {
 })
 
 test_that("ck_precip_intensity ignores NAs in mixed period", {
+  local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4
   precip <- c(NA, 5, NA, 15, NA)
   result <- ck_precip_intensity(precip, dates)

@@ -29,8 +29,27 @@ unrelated and is implemented in \code{\link[=ck_cooling_degree_days]{ck_cooling_
 \code{\link[=ck_compute]{ck_compute()}} the name \code{"cdd"} resolves here, to consecutive dry days;
 \code{"consecutive_dry_days"} is accepted as an unambiguous alias.
 }
+\section{Missing data}{
+
+A missing day is not a dry, frost-free or average day. Every index that
+aggregates daily data over a period follows the ETCCDI completeness rule
+(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+more than 3 missing days, or a year with more than 15, is \code{NA}. Seasonal
+indices need every month of their season to pass the monthly rule. A
+day is missing when its value is \code{NA} or its date is absent from
+\code{dates}, so the partial first and last years of a record are \code{NA} too.
+Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
+\code{options(climatekit.missing = "ignore")} to compute over whatever days
+are present, as \code{climatekit} did before 0.3.0. \code{\link[=ck_spi]{ck_spi()}} and
+\code{\link[=ck_spei]{ck_spei()}} always need complete months, because a partial monthly total
+cannot be fitted.
+}
+
 \examples{
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 0, 5, 0, 0, 0, 2, 0, 0, 0)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "\%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_dry_days(precip, dates)
 }

@@ -10,7 +10,9 @@ ck_hwa(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute")
+  mode = c("excess", "absolute"),
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
 )
 }
 \arguments{
@@ -26,6 +28,18 @@ data covering the reference period.}
 the ET-SCI standard).}
 
 \item{mode}{One of \code{"excess"} (default) or \code{"absolute"}. See details.}
+
+\item{season}{Character. The period each value covers.
+\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
+starting 1 July, which keeps a Southern Hemisphere summer in one
+period. \code{"summer"} is the extended summer of Perkins and Alexander
+(2013) and climpact, May to September in the north and November to
+March in the south: only days in it can be part of a heatwave, as in
+climpact. Seasons are labelled by their first day, so the 2019-20
+southern summer is \code{period} 2019-11-01.}
+
+\item{lat}{Numeric latitude, needed for \code{season = "summer"}: its sign
+picks the hemisphere.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.

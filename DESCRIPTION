@@ -35,7 +35,8 @@ Suggests:
     terra,
     ncdf4,
     knitr,
-    rmarkdown
+    rmarkdown,
+    withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://charlescoverdale.github.io/climatekit/, https://github.com/charlescoverdale/climatekit

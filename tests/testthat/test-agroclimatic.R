@@ -30,6 +30,7 @@ test_that("ck_winkler returns annual GDD", {
 })
 
 test_that("ck_winkler ignores temps below 10", {
+  local_ignore_missing()
   dates <- as.Date("2024-04-01") + 0:4
   tavg <- c(5, 8, 15, 20, 9)
   result <- ck_winkler(tavg, dates)
@@ -53,6 +54,7 @@ test_that("ck_branas rejects mismatched lengths", {
 })
 
 test_that("ck_first_frost finds first frost after July 1", {
+  local_ignore_missing()
   dates <- seq(as.Date("2024-07-01"), as.Date("2024-12-31"), by = "day")
   tmin <- rep(10, length(dates))
   # Set frost on Oct 15 (day index for Oct 15 from Jul 1 = 106)
@@ -71,6 +73,7 @@ test_that("ck_first_frost returns NA when no frost", {
 })
 
 test_that("ck_last_frost finds last frost before July 1", {
+  local_ignore_missing()
   dates <- seq(as.Date("2024-01-01"), as.Date("2024-06-30"), by = "day")
   tmin <- rep(10, length(dates))
   frost_date <- as.Date("2024-04-10")
@@ -112,6 +115,7 @@ test_that("Winkler with all temps exactly 10C returns 0", {
 })
 
 test_that("Branas with known monthly means and precip", {
+  local_ignore_missing()
   # April only: mean temp = 15, total precip = 100
   # HI = 15 * 100 = 1500
   dates <- seq(as.Date("2024-04-01"), as.Date("2024-04-30"), by = "day")

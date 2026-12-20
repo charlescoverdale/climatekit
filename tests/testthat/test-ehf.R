@@ -71,3 +71,21 @@ test_that("ck_compute dispatches ehf", {
   result <- ck_compute(df, "ehf", ref_start = 1961L, ref_end = 1961L)
   expect_s3_class(result, "data.frame")
 })
+
+test_that("EHF July-June years keep a southern summer together", {
+  set.seed(7)
+  dates <- seq(as.Date("1961-01-01"), as.Date("1995-12-31"), by = "day")
+  s <- 2 * pi * (as.integer(format(dates, "%j")) - 15) / 365
+  tmax <- 25 + 8 * cos(s) + rnorm(length(dates), sd = 3)
+  tmin <- tmax - 10
+  jj <- ck_ehf(tmax, tmin, dates, stat = "n_positive", season = "july_june")
+  expect_true(all(format(jj$period, "%m-%d") == "07-01"))
+  expect_true(is.na(jj$value[1]))            # 1960-61 only half covered
+  expect_true(is.na(utils::tail(jj$value, 1))) # 1995-96 likewise
+
+  # every positive EHF day lands in exactly one year either way
+  withr::local_options(climatekit.missing = "ignore")
+  cal <- ck_ehf(tmax, tmin, dates, stat = "n_positive")
+  jj <- ck_ehf(tmax, tmin, dates, stat = "n_positive", season = "july_june")
+  expect_equal(sum(cal$value), sum(jj$value))
+})
