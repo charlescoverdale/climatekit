@@ -39,12 +39,27 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 Sub-threshold trace amounts are excluded. Pass `wet_day_threshold = 0`
 to recover the previous behaviour of summing all daily values.
 
+A missing day is not a dry day. A year with more than 15 missing days,
+or a month with more than 3, is `NA`: the ETCCDI completeness rule
+(Zhang et al. 2011), as in climdex.pcic. A day is missing when its value
+is `NA` or its date is absent from `dates`, so a partial first or last
+year of a record is `NA` too.
+
 ## Examples
 
 ``` r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 3, 0, 8, 2, 0, 1, 4, 0)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+precip <- rgamma(length(dates), shape = 0.5, rate = 0.2)
 ck_total_precip(precip, dates)
-#>       period value        index unit
-#> 1 2024-01-01    23 total_precip   mm
+#>       period    value        index unit
+#> 1 2023-01-01 859.5446 total_precip   mm
+#> 2 2024-01-01 896.4499 total_precip   mm
+
+# A year with more than 15 missing days has no total
+precip[1:20] <- NA
+ck_total_precip(precip, dates)
+#>       period    value        index unit
+#> 1 2023-01-01       NA total_precip   mm
+#> 2 2024-01-01 896.4499 total_precip   mm
 ```

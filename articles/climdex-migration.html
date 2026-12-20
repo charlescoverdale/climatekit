@@ -332,9 +332,13 @@ Differences typically come from:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Default missing-day handling.</strong>
-<code>climdex.pcic</code> has more elaborate rules (e.g. min number of
-valid days per month) that <code>climatekit</code> does not enforce in
-v0.2.0.</li>
+<code>climdex.pcic</code> makes a month <code>NA</code> when more than 3
+days are missing and a year <code>NA</code> when more than 15 are.
+<code>climatekit</code> applies that rule to
+<code><a href="../reference/ck_total_precip.html">ck_total_precip()</a></code>, <code><a href="../reference/ck_r95p.html">ck_r95p()</a></code>,
+<code><a href="../reference/ck_r99p.html">ck_r99p()</a></code> and <code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code>; the other
+indices do not enforce it yet, so check completeness before comparing
+them on records with gaps.</li>
 <li>
 <strong>In-base bootstrap.</strong> Percentile indices differ inside
 the base period unless you ask for the correction. Pass

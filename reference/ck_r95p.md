@@ -36,6 +36,12 @@ ck_r95p(precip, dates, ref_start = 1961L, ref_end = 1990L, period = "annual")
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
 
+## Details
+
+A year with more than 15 missing days, or a month with more than 3, is
+`NA`, as for
+[`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md).
+
 ## Examples
 
 ``` r

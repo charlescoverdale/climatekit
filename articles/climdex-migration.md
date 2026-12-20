@@ -166,9 +166,16 @@ all.equal(old_txx, new_txx$value)
 Most ETCCDI indices are NA-handling-tolerant by construction.
 Differences typically come from:
 
-1.  **Default missing-day handling.** `climdex.pcic` has more elaborate
-    rules (e.g. min number of valid days per month) that `climatekit`
-    does not enforce in v0.2.0.
+1.  **Default missing-day handling.** `climdex.pcic` makes a month `NA`
+    when more than 3 days are missing and a year `NA` when more than 15
+    are. `climatekit` applies that rule to
+    [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md),
+    [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md),
+    [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md)
+    and
+    [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md);
+    the other indices do not enforce it yet, so check completeness
+    before comparing them on records with gaps.
 2.  **In-base bootstrap.** Percentile indices differ inside the base
     period unless you ask for the correction. Pass `bootstrap = TRUE` to
     [`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md),

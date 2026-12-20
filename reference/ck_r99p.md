@@ -3,7 +3,8 @@
 ETCCDI canonical index R99p. Annual total precipitation on days where
 daily precipitation exceeds the 99th percentile of wet-day precipitation
 in a reference period (default 1961 to 1990). Same convention as
-[`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md).
+[`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md),
+including its missing-data rule.
 
 ## Usage
 
