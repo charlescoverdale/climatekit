@@ -18,7 +18,16 @@ ck_max_5day_precip(precip, dates, period = "annual")
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-Maximum precipitation total over any 5 consecutive days per period.
+Maximum precipitation total over any 5 consecutive days per period. This
+is the ETCCDI \strong{Rx5day} index.
+}
+\details{
+A five-day total belongs to the period that holds its last day, the
+ETCCDI definition (Zhang et al. 2011), so a storm that crosses a month or
+year end counts in full in the later period. Totals that include a
+missing day are left out. By default \code{climdex.rx5day()} in climdex.pcic
+assigns each total to its middle day instead; it agrees with this
+function when called with \code{center.mean.on.last.day = TRUE}.
 }
 \section{Missing data}{
 

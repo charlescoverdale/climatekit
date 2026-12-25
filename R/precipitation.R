@@ -13,8 +13,20 @@
 #' @param threshold Numeric. Dry day threshold in mm (default 1).
 #' @param period Character. Aggregation period: `"annual"` (default) or
 #'   `"monthly"`.
+#' @param span_years Logical. If `TRUE` (default), an annual value counts
+#'   the whole of a spell that began in an earlier year. If `FALSE`, spells
+#'   are cut at 31 December.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
+#'
+#' @section Spells across the year end:
+#' A dry spell belongs to the year in which it ends and keeps its full
+#' length, as in climdex.pcic (`spells.can.span.years = TRUE`), so a value
+#' can exceed 366 days. A spell still running on the last day of the record
+#' counts as ending there. A year that is dry throughout, inside a longer
+#' spell, is `NA` because no spell ends in it. Use `span_years = FALSE` to
+#' count only days within the year, as `climatekit` did before 0.3.0.
+#' Monthly values always count days within the month.
 #'
 #' @inheritSection ck_completeness Missing data
 #' @export
@@ -25,25 +37,24 @@
 #' precip <- ifelse(runif(length(dates)) < 0.4,
 #'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_dry_days(precip, dates)
-ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
+ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
+                        span_years = TRUE) {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
+  if (!is.logical(span_years) || length(span_years) != 1L ||
+      is.na(span_years)) {
+    cli::cli_abort("{.arg span_years} must be {.val TRUE} or {.val FALSE}.")
+  }
   d <- .daily_calendar(dates, precip = precip)
   dates <- d$dates
   precip <- d$precip
 
-  periods <- get_periods(dates, period)
-  unique_periods <- unique(periods)
-
-  values <- vapply(unique_periods, function(p) {
-    idx <- which(periods == p)
-    dry <- precip[idx] < threshold
-    max_consecutive(dry)
-  }, numeric(1))
+  values <- .longest_spell(precip < threshold, dates, period, span_years)
   values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
-  build_result(unique_periods, values, "dry_days", "days", period)
+  build_result(unique(get_periods(dates, period)), values, "dry_days", "days",
+               period)
 }
 
 #' Maximum Consecutive Wet Days
@@ -62,8 +73,20 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
 #' @param threshold Numeric. Wet day threshold in mm (default 1).
 #' @param period Character. Aggregation period: `"annual"` (default) or
 #'   `"monthly"`.
+#' @param span_years Logical. If `TRUE` (default), an annual value counts
+#'   the whole of a spell that began in an earlier year. If `FALSE`, spells
+#'   are cut at 31 December.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
+#'
+#' @section Spells across the year end:
+#' A wet spell belongs to the year in which it ends and keeps its full
+#' length, as in climdex.pcic (`spells.can.span.years = TRUE`), so a value
+#' can exceed 366 days. A spell still running on the last day of the record
+#' counts as ending there. A year that is wet throughout, inside a longer
+#' spell, is `NA` because no spell ends in it. Use `span_years = FALSE` to
+#' count only days within the year, as `climatekit` did before 0.3.0.
+#' Monthly values always count days within the month.
 #'
 #' @inheritSection ck_completeness Missing data
 #' @export
@@ -74,25 +97,24 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
 #' precip <- ifelse(runif(length(dates)) < 0.4,
 #'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_wet_days(precip, dates)
-ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
+ck_wet_days <- function(precip, dates, threshold = 1, period = "annual",
+                        span_years = TRUE) {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
+  if (!is.logical(span_years) || length(span_years) != 1L ||
+      is.na(span_years)) {
+    cli::cli_abort("{.arg span_years} must be {.val TRUE} or {.val FALSE}.")
+  }
   d <- .daily_calendar(dates, precip = precip)
   dates <- d$dates
   precip <- d$precip
 
-  periods <- get_periods(dates, period)
-  unique_periods <- unique(periods)
-
-  values <- vapply(unique_periods, function(p) {
-    idx <- which(periods == p)
-    wet <- precip[idx] >= threshold
-    max_consecutive(wet)
-  }, numeric(1))
+  values <- .longest_spell(precip >= threshold, dates, period, span_years)
   values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
-  build_result(unique_periods, values, "wet_days", "days", period)
+  build_result(unique(get_periods(dates, period)), values, "wet_days", "days",
+               period)
 }
 
 #' Total Wet-Day Precipitation (PRCPTOT)
@@ -241,7 +263,15 @@ ck_max_1day_precip <- function(precip, dates, period = "annual") {
 
 #' Maximum 5-Day Precipitation
 #'
-#' Maximum precipitation total over any 5 consecutive days per period.
+#' Maximum precipitation total over any 5 consecutive days per period. This
+#' is the ETCCDI **Rx5day** index.
+#'
+#' A five-day total belongs to the period that holds its last day, the
+#' ETCCDI definition (Zhang et al. 2011), so a storm that crosses a month or
+#' year end counts in full in the later period. Totals that include a
+#' missing day are left out. By default `climdex.rx5day()` in climdex.pcic
+#' assigns each total to its middle day instead; it agrees with this
+#' function when called with `center.mean.on.last.day = TRUE`.
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`.
@@ -270,20 +300,19 @@ ck_max_5day_precip <- function(precip, dates, period = "annual") {
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
 
+  # Total of the five days ending on each day, over the whole record. It is
+  # NA for the first four days and wherever a day is missing.
+  n <- length(precip)
+  rolling5 <- rep(NA_real_, n)
+  if (n >= 5L) {
+    rolling5[5:n] <- precip[1:(n - 4L)] + precip[2:(n - 3L)] +
+      precip[3:(n - 2L)] + precip[4:(n - 1L)] + precip[5:n]
+  }
+
   values <- vapply(unique_periods, function(p) {
-    idx <- which(periods == p)
-    x <- precip[idx]
-    n <- length(x)
-    # A five-day maximum is undefined on fewer than five days. Returning
-    # the short-window sum here reported, for example, a three-day total as
-    # if it were an Rx5day value.
-    if (n < 5) return(NA_real_)
-    # A window with a missing day is not a five-day total.
-    rolling5 <- vapply(seq_len(n - 4), function(i) {
-      sum(x[i:(i + 4)])
-    }, numeric(1))
-    if (all(is.na(rolling5))) return(NA_real_)
-    max(rolling5, na.rm = TRUE)
+    x <- rolling5[periods == p]
+    if (all(is.na(x))) return(NA_real_)
+    max(x, na.rm = TRUE)
   }, numeric(1))
   values <- .mask_incomplete_periods(values, !is.na(precip), dates, period)
 
@@ -431,4 +460,32 @@ max_consecutive <- function(x) {
   if (!any(x)) return(0)
   r <- rle(x)
   max(r$lengths[r$values])
+}
+
+#' Longest spell in each period
+#'
+#' `dates` must be a complete calendar (`.daily_calendar()`). Annual spells
+#' that cross 31 December go to the year in which they end, as in
+#' climdex.pcic: a year in which none ends gives 0, or NA when no day of it
+#' is known to be outside a spell. Otherwise spells are cut at the end of
+#' each period.
+#' @noRd
+.longest_spell <- function(condition, dates, period, span_years = TRUE) {
+  periods <- get_periods(dates, period)
+  unique_periods <- unique(periods)
+  if (period != "annual" || !span_years) {
+    return(vapply(unique_periods, function(p) {
+      max_consecutive(condition[periods == p])
+    }, numeric(1)))
+  }
+  runs <- rle(condition %in% TRUE)
+  ended <- numeric(length(condition))
+  ended[cumsum(runs$lengths)] <- ifelse(runs$values, runs$lengths, 0)
+  vapply(unique_periods, function(p) {
+    longest <- max(ended[periods == p])
+    if (longest == 0 && !any(condition[periods == p] %in% FALSE)) {
+      return(NA_real_)
+    }
+    longest
+  }, numeric(1))
 }

@@ -37,6 +37,21 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   `complete` in `ck_completeness()`. The heatwave and cold-wave families
   and `ck_ehf()` keep the 15-day rule alone.
 
+### Precipitation
+
+* `ck_dry_days()` (CDD) and `ck_wet_days()` (CWD) keep a spell whole across
+  31 December and count it in the year it ends, as in climdex.pcic.
+  **Results change**: a dry season from 1 October to 31 May gave 151 days
+  and now gives 243. A year inside one longer spell is `NA`. The new last
+  argument `span_years = FALSE` gives the old annual values; monthly values
+  still count days within the month.
+
+* `ck_max_5day_precip()` (Rx5day) gives a five-day total to the month or
+  year that holds its last day, the ETCCDI definition. Totals that crossed
+  a month or year end were left out. **Results change**: 400 mm from 29
+  December to 2 January gave 240 mm for the old year and 160 mm for the
+  new one; the new year now gets 400 mm.
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.

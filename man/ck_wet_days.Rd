@@ -4,7 +4,7 @@
 \alias{ck_wet_days}
 \title{Maximum Consecutive Wet Days}
 \usage{
-ck_wet_days(precip, dates, threshold = 1, period = "annual")
+ck_wet_days(precip, dates, threshold = 1, period = "annual", span_years = TRUE)
 }
 \arguments{
 \item{precip}{Numeric vector of daily precipitation (mm).}
@@ -15,6 +15,10 @@ ck_wet_days(precip, dates, threshold = 1, period = "annual")
 
 \item{period}{Character. Aggregation period: \code{"annual"} (default) or
 \code{"monthly"}.}
+
+\item{span_years}{Logical. If \code{TRUE} (default), an annual value counts
+the whole of a spell that began in an earlier year. If \code{FALSE}, spells
+are cut at 31 December.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -30,6 +34,17 @@ index, which is unrelated and is implemented in \code{\link[=ck_cwd]{ck_cwd()}}.
 this function; use \code{"wet_days"} or the unambiguous alias
 \code{"consecutive_wet_days"} for consecutive wet days.
 }
+\section{Spells across the year end}{
+
+A wet spell belongs to the year in which it ends and keeps its full
+length, as in climdex.pcic (\code{spells.can.span.years = TRUE}), so a value
+can exceed 366 days. A spell still running on the last day of the record
+counts as ending there. A year that is wet throughout, inside a longer
+spell, is \code{NA} because no spell ends in it. Use \code{span_years = FALSE} to
+count only days within the year, as \code{climatekit} did before 0.3.0.
+Monthly values always count days within the month.
+}
+
 \section{Missing data}{
 
 A missing day is not a dry, frost-free or average day. Every index that

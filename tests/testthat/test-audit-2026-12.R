@@ -198,3 +198,80 @@ test_that("a duplicated date is an error that names the date", {
   }
   expect_error(ck_frost_days(numeric(0), as.Date(character(0))), "empty")
 })
+
+# Spells and windows that cross a period end ---------------------------------
+
+test_that("Rx5day counts the five days ending in the period", {
+  dates <- audit_dates("2001-01-01", "2004-12-31")
+  storm <- function(from, mm) ifelse(dates %in% (as.Date(from) + 0:4), mm, 0)
+  # 250 mm from 28 June to 2 July and 400 mm from 29 December to 2 January
+  p <- storm("2002-06-28", 50) + storm("2003-12-29", 80)
+  expect_equal(ck_max_5day_precip(p, dates)$value, c(0, 250, 240, 400)) # was 160
+  m <- ck_max_5day_precip(p, dates, "monthly")
+  at <- function(x) m$value[m$period == as.Date(x)]
+  expect_equal(at("2002-06-01"), 150)
+  expect_equal(at("2002-07-01"), 250) # was 100
+  expect_equal(at("2004-01-01"), 400) # was 160
+
+  # RR(k) = sum of days k-4 to k, by stats::filter
+  x <- audit_climate()
+  five <- as.numeric(stats::filter(x$precip, rep(1, 5), sides = 1))
+  by_month <- tapply(five, format(x$dates, "%Y-%m"), max, na.rm = TRUE)
+  expect_equal(ck_max_5day_precip(x$precip, x$dates, "monthly")$value,
+               as.numeric(by_month))
+})
+
+test_that("dry and wet spells keep their length across 31 December", {
+  dates <- audit_dates("2001-01-01", "2004-12-31")
+  month <- as.integer(format(dates, "%m"))
+  # Rain from June to September only: dry from 1 October to 31 May
+  p <- ifelse(month %in% 6:9, 10, 0)
+  oct_to_may <- as.integer(diff(as.Date(c("2001-10-01", "2002-06-01"))))
+  expect_equal(oct_to_may, 243)
+  expect_equal(ck_dry_days(p, dates)$value, c(151, 243, 243, 244)) # was 151
+  expect_equal(ck_dry_days(p, dates, span_years = FALSE)$value,
+               c(151, 151, 151, 152))
+  # Rain from November to March only
+  w <- ifelse(month %in% c(11, 12, 1:3), 5, 0)
+  expect_equal(ck_wet_days(w, dates)$value, c(90, 151, 151, 152)) # was 90
+  expect_equal(ck_wet_days(w, dates, span_years = FALSE)$value,
+               c(90, 90, 90, 91))
+  # Months are always counted on their own
+  expect_equal(ck_dry_days(p, dates, period = "monthly")$value[1:6],
+               c(31, 28, 31, 30, 31, 0))
+  expect_error(ck_dry_days(p, dates, span_years = NA), "span_years")
+})
+
+test_that("a spell counts in the year it ends, or on the last day of the record", {
+  dates <- audit_dates("2001-01-01", "2004-12-31")
+  dry_from <- function(from, to) {
+    ifelse(dates >= as.Date(from) & dates <= as.Date(to), 0, 5)
+  }
+  # Dry from 1 July 2001 to 31 March 2003: no spell ends in 2002
+  p <- dry_from("2001-07-01", "2003-03-31")
+  expect_equal(ck_dry_days(p, dates)$value, c(0, NA, 184 + 365 + 90, 0))
+  expect_equal(ck_dry_days(p, dates, span_years = FALSE)$value,
+               c(184, 365, 90, 0))
+  # Still dry when the record stops
+  p <- dry_from("2003-12-01", "2004-12-31")
+  expect_equal(ck_dry_days(p, dates)$value, c(0, 0, 0, 31 + 366))
+})
+
+test_that("spells and five-day totals match climdex.pcic", {
+  skip_if_not_installed("climdex.pcic")
+  x <- audit_climate()
+  x$precip[x$dates >= as.Date("1962-11-20") & x$dates <= as.Date("1964-02-10")] <- 0
+  ci <- climdex_input(x, base = c(1961, 1964))
+  for (span in c(TRUE, FALSE)) {
+    expect_equal(ck_dry_days(x$precip, x$dates, span_years = span)$value,
+                 as.numeric(climdex("climdex.cdd")(ci, span)))
+    expect_equal(ck_wet_days(x$precip, x$dates, span_years = span)$value,
+                 as.numeric(climdex("climdex.cwd")(ci, span)))
+  }
+  for (freq in c("annual", "monthly")) {
+    expect_equal(
+      ck_max_5day_precip(x$precip, x$dates, freq)$value,
+      as.numeric(climdex("climdex.rx5day")(ci, freq, center.mean.on.last.day = TRUE))
+    )
+  }
+})

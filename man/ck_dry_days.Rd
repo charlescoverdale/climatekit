@@ -4,7 +4,7 @@
 \alias{ck_dry_days}
 \title{Maximum Consecutive Dry Days}
 \usage{
-ck_dry_days(precip, dates, threshold = 1, period = "annual")
+ck_dry_days(precip, dates, threshold = 1, period = "annual", span_years = TRUE)
 }
 \arguments{
 \item{precip}{Numeric vector of daily precipitation (mm).}
@@ -15,6 +15,10 @@ ck_dry_days(precip, dates, threshold = 1, period = "annual")
 
 \item{period}{Character. Aggregation period: \code{"annual"} (default) or
 \code{"monthly"}.}
+
+\item{span_years}{Logical. If \code{TRUE} (default), an annual value counts
+the whole of a spell that began in an earlier year. If \code{FALSE}, spells
+are cut at 31 December.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -29,6 +33,17 @@ unrelated and is implemented in \code{\link[=ck_cooling_degree_days]{ck_cooling_
 \code{\link[=ck_compute]{ck_compute()}} the name \code{"cdd"} resolves here, to consecutive dry days;
 \code{"consecutive_dry_days"} is accepted as an unambiguous alias.
 }
+\section{Spells across the year end}{
+
+A dry spell belongs to the year in which it ends and keeps its full
+length, as in climdex.pcic (\code{spells.can.span.years = TRUE}), so a value
+can exceed 366 days. A spell still running on the last day of the record
+counts as ending there. A year that is dry throughout, inside a longer
+spell, is \code{NA} because no spell ends in it. Use \code{span_years = FALSE} to
+count only days within the year, as \code{climatekit} did before 0.3.0.
+Monthly values always count days within the month.
+}
+
 \section{Missing data}{
 
 A missing day is not a dry, frost-free or average day. Every index that
