@@ -44,15 +44,12 @@
                                 percentile, op, min_spell,
                                 season = "calendar", lat = NULL) {
   .validate_season_lat(season, lat)
-  if (anyDuplicated(dates)) {
-    cli::cli_abort("{.arg dates} must not contain duplicated dates.")
-  }
-  thresholds <- .calendar_day_percentile(values, dates, percentile,
+  d <- .daily_calendar(dates, v = values)
+  grid <- d$dates
+  v <- d$v
+  thresholds <- .calendar_day_percentile(v, grid, percentile,
                                          ref_start, ref_end, window = 5L)
 
-  grid <- seq(min(dates), max(dates), by = "day")
-  v <- rep(NA_real_, length(grid))
-  v[match(dates, grid)] <- values
   thr <- thresholds[as.integer(format(grid, "%j"))]
   sy <- .season_years(grid, season, lat)
 

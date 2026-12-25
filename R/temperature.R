@@ -413,10 +413,10 @@ ck_tn90p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #' @section Missing data:
 #' A missing day (an `NA` in `tavg`, or a day absent from `dates`) counts as
 #' neither warm nor cold, so it breaks any spell it falls in, as in
-#' climdex.pcic. A GSL year with more than 15 missing days returns `NA`,
-#' the ETCCDI annual completeness rule. Days of the GSL year outside the
-#' record count as missing, so partial years at either end of a record
-#' return `NA`.
+#' climdex.pcic. A GSL year with more than 15 missing days, or with a month
+#' missing more than 3, returns `NA`, the ETCCDI annual completeness rule.
+#' Days of the GSL year outside the record count as missing, so partial
+#' years at either end of a record return `NA`.
 #'
 #' @param tavg Numeric vector of daily mean temperatures (degrees C).
 #' @param dates Date vector of the same length as `tavg`.
@@ -448,13 +448,12 @@ ck_growing_season <- function(tavg, dates, lat = 50) {
   if (!is.numeric(lat) || length(lat) != 1 || is.na(lat)) {
     cli::cli_abort("{.arg lat} must be a single non-missing numeric value.")
   }
-  if (anyDuplicated(dates)) {
-    cli::cli_abort("{.arg dates} must not contain duplicated dates.")
-  }
+  d <- .daily_calendar(dates, tavg = tavg)
+  dates <- d$dates
+  tavg <- d$tavg
 
   northern <- lat >= 0
   min_spell <- 6L
-  max_missing <- 15L
 
   # GSL year of each date: calendar year in the NH, July to June in the SH
   # (identified by the calendar year in which it starts).
@@ -477,12 +476,16 @@ ck_growing_season <- function(tavg, dates, lat = 50) {
       mid   <- as.Date(sprintf("%d-01-01", yr + 1L))
     }
 
-    # Lay the year on a complete daily grid so absent days are missing and
-    # cannot join the days either side of a gap into one spell.
+    # The whole GSL year, so that days outside the record are missing too
     grid <- seq(first, last, by = "day")
     temps <- tavg[match(grid, dates)]
-    if (sum(is.na(temps)) > max_missing && !.ignore_missing()) {
-      return(NA_real_)
+    if (all(is.na(temps))) return(NA_real_)
+    if (!.ignore_missing()) {
+      by_month <- tapply(is.na(temps), format(grid, "%Y-%m"), sum)
+      if (sum(by_month) > .max_missing_days("annual") ||
+          any(by_month > .max_missing_days("monthly"))) {
+        return(NA_real_)
+      }
     }
 
     warm <- !is.na(temps) & temps > 5
@@ -643,6 +646,7 @@ ck_diurnal_range <- function(tmin, tmax, dates, period = "annual") {
   validate_temperature(tmin, "tmin")
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmin))
+  period <- validate_period(period)
   if (length(tmin) != length(tmax)) {
     cli::cli_abort("{.arg tmin} and {.arg tmax} must have the same length.")
   }
@@ -683,6 +687,9 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
                     min_spell = 6L) {
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
+  d <- .daily_calendar(dates, tmax = tmax)
+  dates <- d$dates
+  tmax <- d$tmax
 
   thresholds <- .calendar_day_percentile(tmax, dates, 0.90,
                                          ref_start, ref_end, window = 5L)
@@ -719,6 +726,9 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
                     min_spell = 6L) {
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
+  d <- .daily_calendar(dates, tmin = tmin)
+  dates <- d$dates
+  tmin <- d$tmin
 
   thresholds <- .calendar_day_percentile(tmin, dates, 0.10,
                                          ref_start, ref_end, window = 5L)
@@ -766,6 +776,9 @@ ck_warm_spell <- function(tmax, dates, threshold = 0.9, period = "annual") {
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   period <- validate_period(period)
+  d <- .daily_calendar(dates, tmax = tmax)
+  dates <- d$dates
+  tmax <- d$tmax
 
   thresh_val <- stats::quantile(tmax, threshold, na.rm = TRUE,
                                 names = FALSE, type = 8L)

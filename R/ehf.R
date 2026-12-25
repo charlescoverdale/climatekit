@@ -34,6 +34,10 @@
     cli::cli_abort("{.arg tmax} and {.arg tmin} must have the same length.")
   }
   validate_tmin_tmax(tmin, tmax)
+  d <- .daily_calendar(dates, tmax = tmax, tmin = tmin)
+  dates <- d$dates
+  tmax <- d$tmax
+  tmin <- d$tmin
 
   dmt <- (tmax + tmin) / 2
   n <- length(dmt)
@@ -142,6 +146,7 @@ ck_ehf <- function(tmax, tmin, dates,
 
   daily <- .ck_ehf_daily(tmax, tmin, dates, ref_start, ref_end)
   ehf <- daily$ehf
+  dates <- daily$dates
 
   years <- .season_years(dates, season)
   unique_years <- sort(unique(years))

@@ -1,0 +1,200 @@
+# Regression tests for faults found by an audit against independent
+# calculations. Expected values come from dates counted by hand, published
+# definitions, or a reference package where one is installed. climdex.pcic
+# is not on CRAN, so it is looked up by name and its tests skip without it.
+
+audit_dates <- function(from = "1961-01-01", to = "1966-12-31") {
+  seq(as.Date(from), as.Date(to), by = "day")
+}
+
+audit_climate <- function(dates = audit_dates(), seed = 1) {
+  set.seed(seed)
+  season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365.25)
+  noise <- 2 * as.numeric(stats::arima.sim(list(ar = 0.75), length(dates)))
+  tmax <- round(16 + 10 * season + noise, 1)
+  list(
+    dates = dates,
+    tmax = tmax,
+    tmin = round(tmax - 9 - abs(stats::rnorm(length(dates))), 1),
+    precip = round(ifelse(stats::runif(length(dates)) < 0.4,
+                          stats::rgamma(length(dates), 0.7, scale = 9), 0), 1)
+  )
+}
+
+climdex <- function(name) getExportedValue("climdex.pcic", name)
+
+climdex_input <- function(x, base = c(1961, 1990), ...) {
+  px <- getExportedValue("PCICt", "as.PCICt")(as.character(x$dates),
+                                              cal = "gregorian")
+  climdex("climdexInput.raw")(x$tmax, x$tmin, x$precip, px, px, px,
+                              base.range = base, ...)
+}
+
+# Every index that aggregates or looks across days, as a function of the
+# rows it is given
+audit_indices <- function() {
+  ref <- function(f, ...) {
+    force(f)
+    function(x, v) f(x[[v]], x$dates, ref_start = 1961L, ref_end = 1964L, ...)
+  }
+  one <- function(f, ...) {
+    force(f)
+    function(x, v) f(x[[v]], x$dates, ...)
+  }
+  tmin <- list(frost_days = one(ck_frost_days), tropical = one(ck_tropical_nights),
+               tnn = one(ck_tnn, period = "monthly"), tn10p = ref(ck_tn10p),
+               csdi = ref(ck_csdi), cwf = ref(ck_cwf), cwm = ref(ck_cwm),
+               first_frost = one(ck_first_frost), last_frost = one(ck_last_frost),
+               completeness = one(ck_completeness))
+  tmax <- list(ice_days = one(ck_ice_days), txx = one(ck_txx),
+               tx90p = ref(ck_tx90p), wsdi = ref(ck_wsdi), hwn = ref(ck_hwn),
+               hwd = ref(ck_hwd, season = "july_june"),
+               warm_spell = one(ck_warm_spell), hdd = one(ck_heating_degree_days),
+               growing_season = one(ck_growing_season), winkler = one(ck_winkler))
+  precip <- list(cdd = one(ck_dry_days), cwd = one(ck_wet_days),
+                 rx5day = one(ck_max_5day_precip, period = "monthly"),
+                 sdii = one(ck_precip_intensity), prcptot = one(ck_total_precip),
+                 r10mm = one(ck_heavy_precip), r95p = ref(ck_r95p),
+                 spi = one(ck_spi, scale = 3))
+  fix <- function(fs, v) lapply(fs, function(f) function(x) f(x, v))
+  c(fix(tmin, "tmin"), fix(tmax, "tmax"), fix(precip, "precip"), list(
+    dtr = function(x) ck_diurnal_range(x$tmin, x$tmax, x$dates),
+    ehf = function(x) ck_ehf(x$tmax, x$tmin, x$dates, 1961L, 1964L),
+    huglin = function(x) ck_huglin(x$tmin, x$tmax, x$dates, lat = 45),
+    branas = function(x) ck_branas(x$precip, x$tmax, x$dates),
+    spei = function(x) ck_spei(x$precip, x$precip / 2 + 1, x$dates)
+  ))
+}
+
+rows <- function(x, i) lapply(x, `[`, i)
+
+# Dates ----------------------------------------------------------------------
+
+test_that("days absent from dates break spells and five-day windows", {
+  dates <- audit_dates("1961-01-01", "1964-12-31")
+  day <- function(from, n) dates %in% (as.Date(from) + 0:(n - 1))
+  keep <- !day("1963-07-05", 3)
+  value <- function(f, x) f(x[keep], dates[keep])$value[3]
+
+  # Ten days either side of the gap: 25 June to 4 July, 8 to 17 July
+  run <- day("1963-06-25", 10) | day("1963-07-05", 3) | day("1963-07-08", 10)
+  expect_equal(value(ck_dry_days, ifelse(run, 0, 5)), 10) # was 20
+  expect_equal(value(ck_wet_days, ifelse(run, 5, 0)), 10) # was 20
+
+  # 40 mm on 3, 4, 8 and 9 July: no five days hold more than two of them
+  storm <- ifelse(day("1963-07-03", 2) | day("1963-07-08", 2), 40, 0)
+  expect_equal(value(ck_max_5day_precip, storm), 80) # was 160
+
+  # Two four-day hot spells three days apart are not a six-day spell
+  hot <- ifelse(day("1963-07-01", 4) | day("1963-07-08", 4), 40, 20)
+  ref <- function(f, sign = 1) {
+    f(sign * hot[keep], dates[keep], ref_start = 1961L, ref_end = 1964L)$value[3]
+  }
+  expect_equal(ref(ck_wsdi), 0) # was 8
+  expect_equal(ref(ck_csdi, -1), 0)
+  expect_equal(value(ck_warm_spell, hot), 0)
+})
+
+test_that("absent rows and NA rows give the same result in every index", {
+  x <- audit_climate()
+  set.seed(2)
+  gone <- c(sample(2:2000, 40), which(format(x$dates, "%Y") == "1963"))
+  gone <- setdiff(gone, c(1, length(x$dates)))
+  as_na <- x
+  for (v in c("tmax", "tmin", "precip")) as_na[[v]][gone] <- NA
+  absent <- rows(x, -gone)
+  for (nm in names(audit_indices())) {
+    f <- audit_indices()[[nm]]
+    expect_identical(f(absent), f(as_na), info = nm)
+  }
+})
+
+test_that("a year fails when one of its months fails", {
+  dates <- audit_dates("1970-01-01", "1971-12-31")
+  july <- dates %in% (as.Date("1970-07-01") + 0:14)
+  t <- ifelse(july, NA, 30)
+  expect_equal(ck_txx(t, dates)$value, c(NA, 30))         # was 30, 30
+  expect_equal(ck_summer_days(t, dates)$value, c(NA, 365))
+  expect_equal(ck_total_precip(t, dates)$value, c(NA, 30 * 365))
+  expect_equal(ck_growing_season(t, dates)$value, c(NA, 365))
+  r <- ck_completeness(t, dates)
+  expect_equal(r$n_missing, c(15, 0))
+  expect_equal(r$complete, c(FALSE, TRUE))
+  # Four missing days fail a year if they share a month, not if they do not
+  four <- function(i) ck_frost_days(replace(rep(-1, 730), i, NA), dates)$value[1]
+  expect_true(is.na(four(182:185)))
+  expect_equal(four(c(1, 100, 182, 300)), 361)
+})
+
+test_that("missing days give the same NA years as climdex.pcic", {
+  skip_if_not_installed("climdex.pcic")
+  x <- audit_climate()
+  set.seed(3)
+  for (v in c("tmax", "tmin", "precip")) {
+    x[[v]][sample(length(x$dates), 60)] <- NA
+  }
+  ci <- climdex_input(x, base = c(1961, 1964))
+  same <- function(ck, name, ...) {
+    expect_equal(ck$value, as.numeric(climdex(name)(ci, ...)), info = name)
+  }
+  same(ck_txx(x$tmax, x$dates), "climdex.txx", "annual")
+  same(ck_tnn(x$tmin, x$dates, "monthly"), "climdex.tnn", "monthly")
+  same(ck_frost_days(x$tmin, x$dates), "climdex.fd")
+  same(ck_total_precip(x$precip, x$dates), "climdex.prcptot")
+  same(ck_growing_season((x$tmin + x$tmax) / 2, x$dates), "climdex.gsl")
+})
+
+test_that("a missing date is an error that says where", {
+  x <- audit_climate()
+  x$dates[c(100, 250)] <- NA
+  for (nm in names(audit_indices())) {
+    expect_error(audit_indices()[[nm]](x), "missing values: 2 found", info = nm)
+  }
+  expect_error(ck_frost_days(x$tmin, x$dates), "100, 250")
+  expect_error(ck_pet(x$tmin, x$tmax, 45, x$dates), "missing values")
+  expect_error(ck_pet_pm(x$tmin, x$tmax, 45, x$dates), "missing values")
+})
+
+test_that("row order does not change any index, and results are in date order", {
+  x <- audit_climate()
+  n <- length(x$dates)
+  set.seed(4)
+  shuffled <- rows(x, sample(n))
+  newest_first <- rows(x, n:1)
+  for (nm in names(audit_indices())) {
+    f <- audit_indices()[[nm]]
+    sorted <- f(x)
+    expect_identical(f(shuffled), sorted, info = nm)
+    expect_identical(f(newest_first), sorted, info = nm)
+    expect_false(is.unsorted(sorted$period), info = nm)
+  }
+  # Frosts on 3 April and 20 October, supplied newest first
+  dates <- audit_dates("1990-01-01", "1990-12-31")
+  t <- ifelse(dates %in% as.Date(c("1990-01-20", "1990-04-03", "1990-10-20",
+                                   "1990-12-20")), -1, 6)
+  expect_equal(ck_last_frost(rev(t), rev(dates))$date, as.Date("1990-04-03"))
+  expect_equal(ck_first_frost(rev(t), rev(dates))$date, as.Date("1990-10-20"))
+})
+
+test_that("evapotranspiration comes back in the caller's row order", {
+  x <- rows(audit_climate(), c(200, 10, 90, 10))
+  each <- function(f) {
+    vapply(1:4, function(i) f(x$tmin[i], x$tmax[i], 45, x$dates[i])$value,
+           numeric(1))
+  }
+  for (f in list(ck_pet, ck_pet_pm)) {
+    r <- f(x$tmin, x$tmax, 45, x$dates)
+    expect_equal(r$date, x$dates)
+    expect_equal(r$value, each(f))
+  }
+})
+
+test_that("a duplicated date is an error that names the date", {
+  x <- audit_climate()
+  twice <- rows(x, c(seq_along(x$dates), 60:61))
+  for (nm in names(audit_indices())) {
+    expect_error(audit_indices()[[nm]](twice), "1961-03-01, 1961-03-02",
+                 info = nm)
+  }
+  expect_error(ck_frost_days(numeric(0), as.Date(character(0))), "empty")
+})

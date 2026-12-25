@@ -31,9 +31,12 @@ test_that("an NA in the middle of the season leaves GSL unchanged", {
 test_that("a year with more than 15 missing days is NA", {
   x <- gsl_nh_year()
   y <- x$tavg
-  y[101:115] <- NA
+  # Mid-month, 3 a month, so that no month fails on its own
+  day <- as.integer(format(x$dates, "%d"))
+  mon <- as.integer(format(x$dates, "%m"))
+  y[day %in% 14:16 & mon %in% 4:8] <- NA
   expect_false(is.na(ck_growing_season(y, x$dates)$value))
-  y[116] <- NA
+  y[day == 15 & mon == 10] <- NA
   expect_true(is.na(ck_growing_season(y, x$dates)$value))
 })
 

@@ -184,6 +184,9 @@
 #' percentage. Periods with no valid days return NA.
 #' @noRd
 .aggregate_pct_exceedance <- function(soft_ex, dates, period) {
+  d <- .daily_calendar(dates, soft_ex = soft_ex)
+  dates <- d$dates
+  soft_ex <- d$soft_ex
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
   values <- vapply(unique_periods, function(p) {

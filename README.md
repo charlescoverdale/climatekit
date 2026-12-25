@@ -179,7 +179,7 @@ Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, 
 | `ck_trend(x, correction = "none" / "pw" / "tfpw" / "hamed_rao")` | Mann-Kendall test and Sen's slope for any index series |
 | `ck_completeness()` | Missing days per year or month, against the ETCCDI completeness rule |
 
-A missing day is not a dry or frost-free day: a year with more than 15 missing days, or a month with more than 3, is `NA` in every index (the ETCCDI rule). `options(climatekit.missing = "ignore")` turns this off.
+A missing day is not a dry or frost-free day: a month with more than 3 missing days is `NA`, and so is a year with more than 15 or with any month that fails (the ETCCDI rule). `options(climatekit.missing = "ignore")` turns this off.
 
 ### Discovery, dispatch, gridded
 

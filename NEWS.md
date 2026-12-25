@@ -1,19 +1,55 @@
 # climatekit (development version)
 
+## Bug fixes
+
+These came from an audit of every exported function against independent
+calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
+
+### Dates
+
+* Days absent from `dates` now break spells and five-day windows in every
+  index. `ck_dry_days()`, `ck_wet_days()`, `ck_max_5day_precip()`,
+  `ck_wsdi()`, `ck_csdi()` and `ck_warm_spell()` joined the days either
+  side of a gap. **Results change** for records with missing rows: two
+  ten-day dry spells with three absent days between them gave 20 dry days
+  and now give 10. A year or month wholly absent from the middle of a
+  record now appears as an `NA` row.
+
+* Rows can be in any order, and results come back in date order.
+  **Results change** for unsorted data: newest-first rows gave the last
+  spring frost as early January, and shuffled rows gave almost no warm
+  spells. `ck_pet()` and `ck_pet_pm()` still return one row per input row,
+  in the order given.
+
+* A missing date is an error that gives its position. One `NA` in `dates`
+  shifted the missing-day counts of later years, so a complete year became
+  `NA` and an incomplete one got a value (new since 0.2.4); 0.2.4 returned
+  a row with no period.
+
+* A repeated date is an error that names the date. Rows supplied twice
+  were counted twice: 69 frost days became 114 with January to March
+  repeated. Stacked stations now stop too, so run each one separately.
+
+* A year is `NA` when any of its months has more than 3 missing days, as
+  in climdex.pcic, as well as when it has more than 15 in all. **Results
+  change**: a year with 15 days of July missing gave a TXx, and is now
+  `NA`. This applies to every annual index, `ck_growing_season()` and
+  `complete` in `ck_completeness()`. The heatwave and cold-wave families
+  and `ck_ehf()` keep the 15-day rule alone.
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.
   Every index that aggregates daily data over a period now follows the
   ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
-  climdex.pcic): a year with more than 15 missing days, or a month with
-  more than 3, is `NA`. Before, a year with no data returned 0 frost days
+  climdex.pcic): a month with more than 3 missing days is `NA`, and so is
+  a year with more than 15 or with any month that fails. Before, a year with no data returned 0 frost days
   or 0 mm of rain, and a year with gaps returned a count or total biased
   low. Days absent from `dates` count as missing, so the partial first and
   last years of a record are `NA`. The viticulture indices (`ck_huglin()`,
   `ck_winkler()`, `ck_branas()`) need every month of their season to pass
-  the monthly rule, and the heatwave and cold-wave families, `ck_ehf()`
-  and the spell indices need no more than 15 missing days in the year or
-  season. Results on a complete record are unchanged. Set
+  the monthly rule, and the heatwave and cold-wave families and `ck_ehf()`
+  need no more than 15 missing days in the year or season. Results on a complete record are unchanged. Set
   `options(climatekit.missing = "ignore")` to get the old behaviour.
 
 * `ck_total_precip()` (PRCPTOT), `ck_r95p()` and `ck_r99p()` also stop

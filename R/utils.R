@@ -81,7 +81,53 @@ validate_dates <- function(dates, n) {
       "{.arg dates} must have the same length as the data vector ({n}), not {length(dates)}."
     )
   }
+  bad <- which(!is.finite(as.numeric(dates)))
+  if (length(bad) > 0L) {
+    cli::cli_abort(c(
+      "{.arg dates} must not contain missing values: {length(bad)} found.",
+      "i" = "At position{cli::qty(length(bad))}{?s} {(.first_few(bad))}",
+      "i" = "Drop those rows, or fill in the dates, before calling."
+    ))
+  }
   invisible(dates)
+}
+
+#' The first five elements as text, for error messages
+#' @noRd
+.first_few <- function(x) {
+  shown <- paste(x[seq_len(min(5L, length(x)))], collapse = ", ")
+  if (length(x) > 5L) paste0(shown, ", ...") else shown
+}
+
+#' Lay daily data on a complete calendar
+#'
+#' Indices that aggregate days or look across them call this first, so that
+#' none depends on how the rows were supplied: repeated dates stop, rows
+#' are put in date order, and days absent between the first and last date
+#' are added with `NA` values. `...` holds the daily vectors, named. Returns
+#' a list of those vectors plus `dates`.
+#' @noRd
+.daily_calendar <- function(dates, ...) {
+  x <- list(...)
+  day <- floor(as.numeric(dates))
+  if (length(day) == 0L) {
+    cli::cli_abort("{.arg dates} is empty: there are no days to work on.")
+  }
+  if (any(diff(day) != 1)) {
+    if (anyDuplicated(day)) {
+      dup <- format(.Date(sort(unique(day[duplicated(day)]))))
+      cli::cli_abort(c(
+        "{.arg dates} must not contain duplicates: {length(dup)} duplicated date{?s}.",
+        "x" = "{(.first_few(dup))}",
+        "i" = "Each day must appear once. Remove repeated rows, or run each station separately."
+      ))
+    }
+    grid <- seq(min(day), max(day))
+    pos <- match(grid, day)
+    x <- lapply(x, `[`, pos)
+    day <- as.numeric(grid)
+  }
+  c(list(dates = .Date(day)), x)
 }
 
 #' Validate and parse period argument
@@ -125,12 +171,18 @@ build_result <- function(period_labels, values, index_name, unit, period) {
 
 #' Aggregate by period applying a function
 #'
-#' Periods that fail the completeness rule are NA (see
-#' `.mask_incomplete_periods()`). `ok` is TRUE where the day has a usable
-#' value; it defaults to the non-missingness of `x`.
+#' Rows may be in any order and days may be absent (see
+#' `.daily_calendar()`); results are in period order. Periods that fail
+#' the completeness rule are NA (see `.mask_incomplete_periods()`). `ok` is
+#' TRUE where the day has a usable value; it defaults to the
+#' non-missingness of `x`.
 #' @noRd
 aggregate_by_period <- function(x, dates, period, fun, na.rm = TRUE,
                                 ok = !is.na(x)) {
+  d <- .daily_calendar(dates, x = x, ok = ok)
+  dates <- d$dates
+  x <- d$x
+  ok <- d$ok %in% TRUE
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
   values <- vapply(unique_periods, function(p) {
@@ -151,6 +203,10 @@ aggregate_by_period <- function(x, dates, period, fun, na.rm = TRUE,
 #' @noRd
 count_by_period <- function(condition, dates, period,
                             ok = !is.na(condition)) {
+  d <- .daily_calendar(dates, condition = condition, ok = ok)
+  dates <- d$dates
+  condition <- d$condition
+  ok <- d$ok %in% TRUE
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
   values <- vapply(unique_periods, function(p) {
@@ -160,34 +216,41 @@ count_by_period <- function(condition, dates, period,
   list(periods = unique_periods, values = values)
 }
 
+#' Is it a leap year?
+#' @noRd
+.is_leap <- function(yr) {
+  (yr %% 4L == 0L & yr %% 100L != 0L) | yr %% 400L == 0L
+}
+
+#' Calendar days in each labelled period
+#' @noRd
+.days_in_period <- function(labels, period) {
+  if (period == "annual") {
+    return(ifelse(.is_leap(as.integer(labels)), 366, 365))
+  }
+  first <- as.Date(paste0(labels, "-01"))
+  as.numeric(as.Date(format(first + 31, "%Y-%m-01")) - first)
+}
+
 #' Missing days in each period
 #'
 #' For each period, in the order of `unique(get_periods(dates, period))`,
 #' the number of calendar days without a usable value: `ok` is FALSE, or
-#' the date is absent from `dates`. A date that appears more than once
-#' counts once.
+#' the date is absent from `dates`.
 #' @noRd
 .missing_days_by_period <- function(ok, dates, period) {
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
-  if (period == "annual") {
-    yr <- as.integer(unique_periods)
-    leap <- (yr %% 4L == 0L & yr %% 100L != 0L) | yr %% 400L == 0L
-    n_days <- ifelse(leap, 366, 365)
-  } else {
-    first <- as.Date(paste0(unique_periods, "-01"))
-    n_days <- as.numeric(as.Date(format(first + 31, "%Y-%m-01")) - first)
-  }
-  keep <- ok & !duplicated(dates)
-  observed <- as.numeric(table(factor(periods[keep], levels = unique_periods)))
-  n_days - observed
+  observed <- as.numeric(table(factor(periods[ok], levels = unique_periods)))
+  .days_in_period(unique_periods, period) - observed
 }
 
 #' The most missing days a complete period may have
 #'
 #' The ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
 #' climdex.pcic): a month with more than 3 missing days, or a year with
-#' more than 15, has no value.
+#' more than 15, has no value. A year also has none if one of its months
+#' fails: see `.incomplete_periods()`.
 #' @noRd
 .max_missing_days <- function(period) {
   if (period == "annual") 15 else 3
@@ -209,18 +272,38 @@ count_by_period <- function(condition, dates, period,
   identical(policy, "ignore")
 }
 
-#' Set periods with too many missing days to NA
+#' Which periods fail the completeness rule
 #'
-#' Applies `.max_missing_days()` unless the rule is switched off. `ok` is
-#' TRUE where the day has a usable value.
+#' One logical per period, in the order of
+#' `unique(get_periods(dates, period))`. A year fails with more than 15
+#' missing days, or when any of its months has more than 3, as in
+#' climdex.pcic.
 #' @noRd
-.mask_incomplete_periods <- function(values, ok, dates, period) {
-  if (.ignore_missing()) {
-    return(values)
-  }
+.incomplete_periods <- function(ok, dates, period) {
   too_many <- .missing_days_by_period(ok, dates, period) >
     .max_missing_days(period)
-  values[too_many] <- NA_real_
+  if (period == "annual") {
+    months <- .complete_months(ok, dates)
+    failed <- as.integer(sub("-.*$", "", names(months)[!months]))
+    too_many <- too_many | unique(get_periods(dates, period)) %in% failed
+  }
+  too_many
+}
+
+#' Set periods with too many missing days to NA
+#'
+#' Applies `.incomplete_periods()` unless the rule is switched off, when
+#' only periods with no usable day at all are NA. `ok` is TRUE where the
+#' day has a usable value.
+#' @noRd
+.mask_incomplete_periods <- function(values, ok, dates, period) {
+  drop <- if (.ignore_missing()) {
+    periods <- get_periods(dates, period)
+    !unique(periods) %in% periods[ok]
+  } else {
+    .incomplete_periods(ok, dates, period)
+  }
+  values[drop] <- NA_real_
   values
 }
 
@@ -302,16 +385,17 @@ count_by_period <- function(condition, dates, period,
 #'
 #' `sy` is the season year of each day (NA outside the season), `ok` TRUE
 #' where the day has a usable value. A day absent from `dates` is missing,
-#' so a season the record only partly covers is incomplete.
+#' so a season the record only partly covers is incomplete. With the rule
+#' switched off, only a season with no usable day is.
 #' @noRd
 .incomplete_seasons <- function(labels, ok, dates, sy, season, lat = NULL) {
+  observed <- tabulate(match(sy[ok & !is.na(sy)], labels),
+                       nbins = length(labels))
   if (.ignore_missing()) {
-    return(rep(FALSE, length(labels)))
+    return(observed == 0)
   }
   b <- .season_bounds(labels, season, lat)
   expected <- as.numeric(b$end - b$start) + 1
-  keep <- ok & !is.na(sy) & !duplicated(dates)
-  observed <- tabulate(match(sy[keep], labels), nbins = length(labels))
   expected - observed > .max_missing_days("annual")
 }
 

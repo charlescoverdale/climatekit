@@ -29,6 +29,9 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual") {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
+  d <- .daily_calendar(dates, precip = precip)
+  dates <- d$dates
+  precip <- d$precip
 
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
@@ -75,6 +78,9 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
+  d <- .daily_calendar(dates, precip = precip)
+  dates <- d$dates
+  precip <- d$precip
 
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
@@ -100,11 +106,11 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual") {
 #' `wet_day_threshold = 0` to recover the previous behaviour of
 #' summing all daily values.
 #'
-#' A missing day is not a dry day. A year with more than 15 missing days,
-#' or a month with more than 3, is `NA`: the ETCCDI completeness rule
-#' (Zhang et al. 2011), as in climdex.pcic. A day is missing when its value
-#' is `NA` or its date is absent from `dates`, so a partial first or last
-#' year of a record is `NA` too.
+#' A missing day is not a dry day. A month with more than 3 missing days is
+#' `NA`, and so is a year with more than 15 or with any month that fails:
+#' the ETCCDI completeness rule (Zhang et al. 2011), as in climdex.pcic. A
+#' day is missing when its value is `NA` or its date is absent from
+#' `dates`, so a partial first or last year of a record is `NA` too.
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`.
@@ -257,6 +263,9 @@ ck_max_5day_precip <- function(precip, dates, period = "annual") {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
+  d <- .daily_calendar(dates, precip = precip)
+  dates <- d$dates
+  precip <- d$precip
 
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
@@ -306,6 +315,9 @@ ck_precip_intensity <- function(precip, dates, period = "annual") {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
+  d <- .daily_calendar(dates, precip = precip)
+  dates <- d$dates
+  precip <- d$precip
 
   periods <- get_periods(dates, period)
   unique_periods <- unique(periods)
@@ -331,8 +343,8 @@ ck_precip_intensity <- function(precip, dates, period = "annual") {
 #' precipitation at or above 1 mm. The threshold is a single value derived
 #' from all wet days in the reference period (not calendar-day specific).
 #'
-#' A year with more than 15 missing days, or a month with more than 3, is
-#' `NA`, as for [ck_total_precip()].
+#' Years and months with too many missing days are `NA`, by the same rule as
+#' [ck_total_precip()].
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`. Must contain

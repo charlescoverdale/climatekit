@@ -253,9 +253,11 @@ test_that("PRCPTOT does not count missing days as dry days", {
 test_that("PRCPTOT allows 15 missing days a year and 3 a month", {
   dates <- seq(as.Date("2021-01-01"), as.Date("2021-12-31"), by = "day")
   precip <- rep(1, length(dates))
-  precip[1:15] <- NA
+  day <- as.integer(format(dates, "%d"))
+  mon <- as.integer(format(dates, "%m"))
+  precip[day <= 3 & mon <= 5] <- NA
   expect_equal(ck_total_precip(precip, dates)$value, 350)
-  precip[16] <- NA
+  precip[day == 1 & mon == 6] <- NA
   expect_true(is.na(ck_total_precip(precip, dates)$value))
 
   precip <- rep(1, length(dates))
@@ -281,11 +283,11 @@ test_that("absent dates are missing days, so partial years are NA", {
   expect_true(is.na(ck_total_precip(rep(1, sum(keep)), full[keep])$value))
 })
 
-test_that("duplicated dates are not counted as observed days twice", {
+test_that("duplicated dates are refused, not counted twice", {
   dates <- seq(as.Date("2021-01-01"), as.Date("2021-12-31"), by = "day")
   keep <- seq_along(dates) > 20
   d <- c(dates[keep], dates[keep][1:20])
-  expect_true(is.na(ck_total_precip(rep(1, length(d)), d)$value))
+  expect_error(ck_total_precip(rep(1, length(d)), d), "duplicate")
 })
 
 test_that("R95p and R99p follow the same completeness rule", {

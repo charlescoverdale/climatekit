@@ -29,8 +29,8 @@ precipitation at or above 1 mm. The threshold is a single value derived
 from all wet days in the reference period (not calendar-day specific).
 }
 \details{
-A year with more than 15 missing days, or a month with more than 3, is
-\code{NA}, as for \code{\link[=ck_total_precip]{ck_total_precip()}}.
+Years and months with too many missing days are \code{NA}, by the same rule as
+\code{\link[=ck_total_precip]{ck_total_precip()}}.
 }
 \examples{
 set.seed(1)

@@ -41,11 +41,15 @@ test_that("an all-missing year is NA, not zero, across index families", {
 })
 
 test_that("15 missing days a year pass, 16 do not; 3 a month pass, 4 do not", {
+  # Three a month for five months: 15 in one month would fail that month,
+  # and a year fails if any of its months does
   dates <- full_year()
   t <- rep(-1, length(dates))
-  t[1:15] <- NA
+  day <- as.integer(format(dates, "%d"))
+  mon <- as.integer(format(dates, "%m"))
+  t[day <= 3 & mon <= 5] <- NA
   expect_equal(ck_frost_days(t, dates)$value, 350)
-  t[16] <- NA
+  t[day == 1 & mon == 6] <- NA
   expect_true(is.na(ck_frost_days(t, dates)$value))
 
   t <- rep(-1, length(dates))

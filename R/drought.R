@@ -452,18 +452,9 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 #' is biased low.
 #' @noRd
 .monthly_totals <- function(x, dates) {
-  keep <- !is.na(dates)
-  x <- x[keep]
-  dates <- dates[keep]
-  if (length(dates) == 0L) {
-    cli::cli_abort("{.arg dates} has no non-missing values.")
-  }
-  if (anyDuplicated(dates)) {
-    cli::cli_abort(c(
-      "{.arg dates} must not contain duplicates.",
-      "i" = "Each day must appear once so that monthly totals are not double counted."
-    ))
-  }
+  d <- .daily_calendar(dates, x = x)
+  x <- d$x
+  dates <- d$dates
   first <- as.Date(format(min(dates), "%Y-%m-01"))
   last <- as.Date(format(max(dates), "%Y-%m-01"))
   months <- seq(first, last, by = "month")

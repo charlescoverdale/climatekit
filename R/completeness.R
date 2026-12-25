@@ -8,13 +8,18 @@
 #' A missing day is not a dry, frost-free or average day. Every index that
 #' aggregates daily data over a period follows the ETCCDI completeness rule
 #' (Zhang et al. 2011; `max.missing.days` in climdex.pcic): a month with
-#' more than 3 missing days, or a year with more than 15, is `NA`. Seasonal
-#' indices need every month of their season to pass the monthly rule. A
-#' day is missing when its value is `NA` or its date is absent from
-#' `dates`, so the partial first and last years of a record are `NA` too.
+#' more than 3 missing days is `NA`, and so is a year with more than 15
+#' missing days or with any month that fails. Seasonal indices need every
+#' month of their season to pass the monthly rule; the heatwave and
+#' cold-wave families and [ck_ehf()] need no more than 15 missing days in
+#' the year or season. A day is missing when its value is `NA` or its date
+#' is absent from `dates`, so the partial first and last years of a record
+#' are `NA` too. Rows may be in any order; a missing or repeated date is an
+#' error.
 #' Use [ck_completeness()] to see which periods pass, and
 #' `options(climatekit.missing = "ignore")` to compute over whatever days
-#' are present, as `climatekit` did before 0.3.0. [ck_spi()] and
+#' are present, as `climatekit` did before 0.3.0 (a period with no data at
+#' all is still `NA`). [ck_spi()] and
 #' [ck_spei()] always need complete months, because a partial monthly total
 #' cannot be fitted.
 #'
@@ -23,7 +28,8 @@
 #' @param period Character. `"annual"` (default) or `"monthly"`.
 #'
 #' @return A data frame with columns `period`, `n_days` (days in the
-#'   calendar period), `n_missing` and `complete`.
+#'   calendar period), `n_missing` and `complete`. A year with 15 or fewer
+#'   missing days is still not complete if more than 3 fall in one month.
 #'
 #' @references
 #' Zhang, X., Alexander, L., Hegerl, G. C., Jones, P., Klein Tank, A.,
@@ -44,17 +50,15 @@ ck_completeness <- function(x, dates, period = "annual") {
   validate_dates(dates, length(x))
   period <- validate_period(period)
 
-  labels <- unique(get_periods(dates, period))
-  n_missing <- .missing_days_by_period(!is.na(x), dates, period)
-  n_days <- n_missing +
-    as.numeric(table(factor(get_periods(dates, period)[!is.na(x) & !duplicated(dates)],
-                            levels = labels)))
+  d <- .daily_calendar(dates, x = x)
+  ok <- !is.na(d$x)
+  labels <- unique(get_periods(d$dates, period))
 
   data.frame(
     period = period_to_date(labels, period),
-    n_days = n_days,
-    n_missing = n_missing,
-    complete = n_missing <= .max_missing_days(period),
+    n_days = .days_in_period(labels, period),
+    n_missing = .missing_days_by_period(ok, d$dates, period),
+    complete = !.incomplete_periods(ok, d$dates, period),
     stringsAsFactors = FALSE
   )
 }

@@ -37,6 +37,11 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
     cli::cli_abort("{.arg lat} must be a single numeric value.")
   }
 
+  d <- .daily_calendar(dates, tmin = tmin, tmax = tmax)
+  dates <- d$dates
+  tmin <- d$tmin
+  tmax <- d$tmax
+
   # Day-length coefficient (k) based on latitude (Huglin 1978)
   abs_lat <- abs(lat)
   k <- if (abs_lat <= 40) {
@@ -50,7 +55,8 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
   years <- as.integer(format(dates, "%Y"))
   unique_years <- unique(years)
   months <- as.integer(format(dates, "%m"))
-  complete <- .complete_months(!is.na(tmin) & !is.na(tmax), dates)
+  ok <- !is.na(tmin) & !is.na(tmax)
+  complete <- .complete_months(ok, dates)
 
   values <- vapply(unique_years, function(yr) {
     # Growing season months
@@ -64,7 +70,7 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
                      sprintf("%d-%02d", yr + 1L, 1:3))
     }
 
-    if (!any(gs_mask)) return(NA_real_)
+    if (!any(gs_mask & ok)) return(NA_real_)
     if (!.season_complete(gs_months, complete)) return(NA_real_)
 
     tavg_gs <- (tmin[gs_mask] + tmax[gs_mask]) / 2
@@ -101,6 +107,9 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 ck_winkler <- function(tavg, dates) {
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
+  d <- .daily_calendar(dates, tavg = tavg)
+  dates <- d$dates
+  tavg <- d$tavg
 
   years <- as.integer(format(dates, "%Y"))
   months <- as.integer(format(dates, "%m"))
@@ -110,7 +119,7 @@ ck_winkler <- function(tavg, dates) {
 
   values <- vapply(unique_years, function(yr) {
     gs_mask <- years == yr & months >= 4 & months <= 10
-    if (!any(gs_mask)) return(NA_real_)
+    if (!any(gs_mask & !is.na(tavg))) return(NA_real_)
     if (!.season_complete(sprintf("%d-%02d", yr, 4:10), complete)) {
       return(NA_real_)
     }
@@ -160,6 +169,10 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
   if (!is.numeric(lat) || length(lat) != 1L) {
     cli::cli_abort("{.arg lat} must be a single numeric value.")
   }
+  d <- .daily_calendar(dates, precip = precip, tavg = tavg)
+  dates <- d$dates
+  precip <- d$precip
+  tavg <- d$tavg
 
   years <- as.integer(format(dates, "%Y"))
   month_labels <- format(dates, "%Y-%m")
@@ -178,14 +191,16 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
     }
   }
 
-  complete <- .complete_months(!is.na(precip) & !is.na(tavg), dates)
+  ok <- !is.na(precip) & !is.na(tavg)
+  complete <- .complete_months(ok, dates)
 
   values <- vapply(unique_years, function(yr) {
+    if (!any(month_labels %in% season_months(yr) & ok)) return(NA_real_)
     if (!.season_complete(season_months(yr), complete)) return(NA_real_)
     total <- 0
     for (m in season_months(yr)) {
       idx <- which(month_labels == m)
-      if (length(idx) == 0) next
+      if (!any(ok[idx])) next
       monthly_t <- mean(tavg[idx], na.rm = TRUE)
       monthly_p <- sum(precip[idx], na.rm = TRUE)
       total <- total + monthly_t * monthly_p
@@ -227,6 +242,9 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
   if (!is.numeric(lat) || length(lat) != 1L) {
     cli::cli_abort("{.arg lat} must be a single numeric value.")
   }
+  d <- .daily_calendar(dates, tmin = tmin)
+  dates <- d$dates
+  tmin <- d$tmin
 
   years <- as.integer(format(dates, "%Y"))
   doy <- as.integer(format(dates, "%j"))
@@ -288,6 +306,9 @@ ck_last_frost <- function(tmin, dates, lat = 50) {
   if (!is.numeric(lat) || length(lat) != 1L) {
     cli::cli_abort("{.arg lat} must be a single numeric value.")
   }
+  d <- .daily_calendar(dates, tmin = tmin)
+  dates <- d$dates
+  tmin <- d$tmin
 
   years <- as.integer(format(dates, "%Y"))
   doy <- as.integer(format(dates, "%j"))
