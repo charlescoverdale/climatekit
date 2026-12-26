@@ -5,8 +5,11 @@
 #' is selected at runtime.
 #'
 #' @param data A named list or data frame containing the required input
-#'   vectors. Column names should match function argument names (e.g.
-#'   `tmin`, `tmax`, `precip`, `dates`).
+#'   vectors. Names should match function argument names (e.g. `tmin`,
+#'   `tmax`, `precip`, `dates`). Any other element that matches an argument
+#'   of the index function is passed on too, such as `lat`, `wind` or
+#'   `rh_min`; the rest are ignored. In a data frame, a column for an
+#'   argument that takes one value, such as `lat`, must be constant.
 #' @param index Character. Name of the index to compute (e.g.
 #'   `"frost_days"`). Use [ck_available()] to see valid names.
 #'
@@ -17,7 +20,8 @@
 #'   days. The unambiguous aliases `"consecutive_wet_days"`,
 #'   `"consecutive_dry_days"` and `"cold_wave_duration"` are also accepted.
 #' @param ... Additional arguments passed to the underlying function (e.g.
-#'   `period`, `threshold`, `base`).
+#'   `period`, `threshold`, `base`). These take precedence over elements of
+#'   `data` with the same name.
 #'
 #' @return A data frame as returned by the underlying `ck_*` function.
 #'
@@ -54,14 +58,40 @@ ck_compute <- function(data, index, ...) {
     data <- as.list(data)
   }
 
-  missing_cols <- setdiff(required, names(data))
+  dots <- list(...)
+  missing_cols <- setdiff(required, c(names(data), names(dots)))
   if (length(missing_cols) > 0) {
     cli::cli_abort(
       "Missing required column{?s}: {.field {missing_cols}}."
     )
   }
 
-  call_args <- data[required]
-  call_args <- c(call_args, list(...))
-  do.call(fn, call_args)
+  # Required columns first, then anything else the function has an argument for
+  use <- union(required, intersect(names(formals(fn)), names(data)))
+  use <- setdiff(use, names(dots))
+  call_args <- stats::setNames(lapply(use, function(arg) {
+    .ck_argument_value(data[[arg]], arg)
+  }), use)
+  do.call(fn, c(call_args, dots))
+}
+
+#' Reduce a constant column to one value where the argument takes one
+#'
+#' A data frame can only hold `lat` as a column, but the index functions
+#' take a single latitude. A column that varies cannot be passed on, and
+#' ignoring it would silently use the default.
+#' @noRd
+.ck_argument_value <- function(value, arg) {
+  daily <- c("dates", "tmin", "tmax", "tavg", "precip", "pet", "humidity",
+             "wind_speed", "dewpoint", "wind", "rh_min", "rh_max", "rs")
+  if (arg %in% daily || length(value) <= 1L) {
+    return(value)
+  }
+  if (length(unique(value)) > 1L) {
+    cli::cli_abort(c(
+      "{.arg {arg}} takes one value, but {.field {arg}} in {.arg data} has several.",
+      "i" = "Pass {.arg {arg}} to {.fn ck_compute} directly, or drop it from {.arg data}. Run each station separately."
+    ))
+  }
+  value[[1L]]
 }

@@ -563,3 +563,145 @@ test_that("spell indices are NA, not 0, when the reference period has no data", 
     expect_true(all(is.na(f(x$tmin, x$dates, 1961L, 1964L)$value)))
   }
 })
+
+# Grids, dispatch and trends -------------------------------------------------
+
+audit_grid <- function(values, dates) {
+  r <- terra::rast(nrows = 1, ncols = nrow(values), nlyrs = length(dates),
+                   xmin = 0, xmax = nrow(values), ymin = 0, ymax = 1)
+  terra::values(r) <- values
+  r
+}
+
+test_that("a missing day in one cell leaves the other cells of a grid alone", {
+  skip_if_not_installed("terra")
+  dates <- audit_dates("1961-01-01", "1966-12-31")
+  x <- t(vapply(1:4, function(i) audit_climate(dates, seed = i)$precip,
+                numeric(length(dates))))
+  x[1, dates == as.Date("1962-06-10")] <- NA
+  x[2, dates == as.Date("1965-02-10")] <- NA
+  got <- terra::values(ck_apply_grid(audit_grid(x, dates), ck_spi, dates, scale = 1))
+  expect_equal(rowSums(!is.na(got)), c(71, 71, 72, 72)) # was 71, 71, 0, 0
+  for (j in 1:4) {
+    own <- ck_spi(x[j, ], dates, scale = 1)
+    expect_equal(unname(got[j, as.character(own$period)]), own$value,
+                 tolerance = 1e-6)
+  }
+  expect_true(is.na(got[1, "1962-06-01"]) && is.na(got[2, "1965-02-01"]))
+})
+
+test_that("a gridded index equals the index of each cell, for every index", {
+  skip_if_not_installed("terra")
+  skip_on_cran() # slow: every index on every cell, twice
+  dates <- audit_dates("1961-01-01", "1964-12-31")
+  n <- length(dates)
+  # Which indices work on one variable, from the index table
+  tab <- as.data.frame(climatekit:::.ck_index_table())
+  tab <- tab[tab$args %in% c("tmin,dates", "tmax,dates", "tavg,dates",
+                             "precip,dates"), ]
+  expect_gt(nrow(tab), 40)
+  cells <- lapply(1:4, function(i) audit_climate(dates, seed = i))
+  set.seed(9)
+  gaps <- list(100:103, sample(n, 30), integer(0), seq_len(n))
+  for (i in seq_len(nrow(tab))) {
+    v <- sub(",dates", "", tab$args[i])
+    x <- t(vapply(cells, function(cell) {
+      if (v == "tavg") (cell$tmin + cell$tmax) / 2 else cell[[v]]
+    }, numeric(n)))
+    for (j in 1:4) x[j, gaps[[j]]] <- NA
+    f <- get(tab$ck_function[i])
+    args <- if ("ref_start" %in% names(formals(f))) {
+      list(ref_start = 1961L, ref_end = 1964L)
+    }
+    g <- suppressWarnings(do.call(
+      ck_apply_grid, c(list(audit_grid(x, dates), f, dates), args)))
+    got <- terra::values(g)
+    for (j in 1:3) {
+      own <- do.call(f, c(list(x[j, ], dates), args))
+      expected <- own$value[match(colnames(got), as.character(own$period))]
+      expect_equal(unname(got[j, ]), expected, tolerance = 1e-6,
+                   info = paste(tab$index[i], "cell", j))
+      expect_true(all(as.character(own$period) %in% colnames(got)))
+    }
+    expect_true(all(is.na(got[4, ])), info = tab$index[i])
+    expect_false(is.unsorted(colnames(got)))
+  }
+})
+
+test_that("cells keep their place in a grid of any shape", {
+  skip_if_not_installed("terra")
+  dates <- audit_dates("1961-01-01", "1963-12-31")
+  for (shape in list(c(1, 1), c(1, 4), c(3, 1), c(4, 1), c(2, 3))) {
+    n <- prod(shape)
+    r <- terra::rast(nrows = shape[1], ncols = shape[2], nlyrs = length(dates))
+    terra::values(r) <- matrix(seq_len(n), n, length(dates))
+    # Cell i has a constant value of i
+    g <- terra::values(ck_apply_grid(r, ck_txx, dates))
+    expect_equal(unname(g), matrix(as.numeric(seq_len(n)), n, 3)) # was mixed for one column
+  }
+})
+
+test_that("a cell where the index fails is NA, with one warning", {
+  skip_if_not_installed("terra")
+  dates <- audit_dates("1961-01-01", "1964-12-31")
+  x <- rbind(rep(NA_real_, length(dates)), audit_climate(dates, 1)$precip,
+             audit_climate(dates, 2)$precip)
+  x[1, 1:400] <- 5 # two Januaries only: too short to fit
+  expect_warning(g <- ck_apply_grid(audit_grid(x, dates), ck_spi, dates, scale = 1),
+                 "failed in 1 cell")
+  got <- terra::values(g)
+  expect_equal(rowSums(!is.na(got)), c(0, 48, 48))
+  expect_error(ck_apply_grid(audit_grid(x[c(1, 1), ], dates), ck_spi, dates, scale = 1),
+               "every cell")
+  # One layer per period is impossible if a period repeats
+  twice <- function(x, dates) data.frame(period = c(1, 1), value = 1:2)
+  expect_error(ck_apply_grid(audit_grid(x, dates), twice, dates), "one row per period")
+})
+
+test_that("ck_compute passes on every element that matches an argument", {
+  dates <- audit_dates("2001-07-01", "2003-06-30")
+  n <- length(dates)
+  s <- cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+  x <- list(dates = dates, tmin = 10 + 4 * s, tmax = 22 + 6 * s,
+            tavg = 8 + 8 * s, precip = rep(2, n), lat = -35,
+            wind = rep(6, n), rh_min = rep(20, n), rh_max = rep(50, n),
+            rs = 15 + 8 * s, station = "a")
+  direct <- list(
+    pet_pm = ck_pet_pm(x$tmin, x$tmax, -35, dates, wind = x$wind,
+                       rh_min = x$rh_min, rh_max = x$rh_max, rs = x$rs),
+    growing_season = ck_growing_season(x$tavg, dates, lat = -35),
+    branas = ck_branas(x$precip, x$tavg, dates, lat = -35),
+    winkler = ck_winkler(x$tavg, dates, lat = -35),
+    last_frost = ck_last_frost(x$tmin - 8, dates, lat = -35)
+  )
+  for (nm in names(direct)) {
+    y <- x
+    if (nm == "last_frost") y$tmin <- y$tmin - 8
+    expect_equal(ck_compute(y, nm), direct[[nm]], info = nm)
+    # A data frame holds lat as a constant column
+    expect_equal(ck_compute(as.data.frame(y), nm), direct[[nm]], info = nm)
+  }
+  # An argument given directly wins, and may supply a required one
+  expect_equal(ck_compute(x, "growing_season", lat = 35),
+               ck_growing_season(x$tavg, dates, lat = 35))
+  expect_equal(ck_compute(x[c("dates", "tmin", "tmax")], "pet", lat = -35),
+               ck_pet(x$tmin, x$tmax, -35, dates))
+  # Two stations in one table
+  y <- as.data.frame(x)
+  y$lat[1] <- 40
+  expect_error(ck_compute(y, "growing_season"), "lat.*takes one value")
+})
+
+test_that("ck_trend refuses two values for one period", {
+  a <- data.frame(period = as.Date(paste0(2001:2012, "-01-01")), value = 1:12,
+                  index = "txx", unit = "C", station = "a")
+  b <- a
+  b$value <- b$value + 0.5
+  b$station <- "b"
+  expect_error(ck_trend(rbind(a, b)), "same period") # S was 276 or 252
+  expect_error(ck_trend(rbind(a, b)), "by = ")
+  # Each station rises every year: S is the number of pairs
+  r <- ck_trend(rbind(a, b), by = "station")
+  expect_equal(r$s, c(choose(12, 2), choose(12, 2)))
+  expect_equal(ck_trend(rbind(a, b)[24:1, ], by = "station")$s, r$s)
+})

@@ -8,8 +8,11 @@ ck_compute(data, index, ...)
 }
 \arguments{
 \item{data}{A named list or data frame containing the required input
-vectors. Column names should match function argument names (e.g.
-\code{tmin}, \code{tmax}, \code{precip}, \code{dates}).}
+vectors. Names should match function argument names (e.g. \code{tmin},
+\code{tmax}, \code{precip}, \code{dates}). Any other element that matches an argument
+of the index function is passed on too, such as \code{lat}, \code{wind} or
+\code{rh_min}; the rest are ignored. In a data frame, a column for an
+argument that takes one value, such as \code{lat}, must be constant.}
 
 \item{index}{Character. Name of the index to compute (e.g.
 \code{"frost_days"}). Use \code{\link[=ck_available]{ck_available()}} to see valid names.
@@ -22,7 +25,8 @@ days. The unambiguous aliases \code{"consecutive_wet_days"},
 \code{"consecutive_dry_days"} and \code{"cold_wave_duration"} are also accepted.}
 
 \item{...}{Additional arguments passed to the underlying function (e.g.
-\code{period}, \code{threshold}, \code{base}).}
+\code{period}, \code{threshold}, \code{base}). These take precedence over elements of
+\code{data} with the same name.}
 }
 \value{
 A data frame as returned by the underlying \verb{ck_*} function.

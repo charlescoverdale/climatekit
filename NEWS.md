@@ -137,6 +137,27 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 * `ck_wind_chill()` returns `NA` for a day with a missing input. It stopped
   with an error, or set the value to `NA` only in some cases.
 
+### Grids, dispatch and trends
+
+* `ck_apply_grid()` matches each cell to layers by period, not by row
+  number. With `ck_spi()`, a missing day in one cell blanked the other
+  cells or put values under the wrong month. **Results change**: with one
+  day missing in cell 1 of 4, cells 2 to 4 had no values and now have all
+  360. A cell where the index stops with an error is `NA`, with one
+  warning, instead of stopping the whole grid. On a raster with one column
+  the cells also came back in the wrong places.
+
+* `ck_compute()` passes on any element of `data` that matches an argument of
+  the index function. `lat`, `wind`, `rh_min`, `rh_max` and `rs` were
+  ignored unless required, so a southern site could get a northern season.
+  **Results change** when `data` holds them: a Penman-Monteith value of
+  1.39 mm became 4.47 mm with the wind, humidity and radiation supplied.
+  In a data frame, a column such as `lat` that varies is an error.
+
+* `ck_trend()` stops when a group holds two values for one period, and
+  suggests `by`. On two stacked stations the test statistic depended on
+  which came first (new since 0.2.4).
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.

@@ -29,7 +29,8 @@ numeric vector.}
 \item{conf_level}{Confidence level for the slope interval. Default 0.95.}
 
 \item{by}{Optional character vector of extra grouping columns in \code{x},
-such as \code{"station"}. Results are always split by \code{index}.}
+such as \code{"station"}. Results are always split by \code{index}. A period that
+appears twice within a group is an error.}
 }
 \value{
 A data frame with the grouping columns and \code{n}, \code{tau}, \code{s}, \code{z},

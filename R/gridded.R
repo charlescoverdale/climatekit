@@ -66,6 +66,12 @@ ck_from_netcdf <- function(path, var = NULL) {
 #' are returned as `NA`. Run-time scales linearly with the number of
 #' cells; for very large grids consider sub-setting first.
 #'
+#' Results are placed by period. Where missing data leaves a cell without
+#' some periods, as with [ck_spi()], those layers are `NA` for that cell and
+#' the others are unaffected. A cell where `fun` stops with an error, for
+#' example because its record is too short, is `NA` with one warning for the
+#' whole grid; if it stops in every cell, so does this function.
+#'
 #' @param x A SpatRaster. Layers correspond one-to-one with `dates`.
 #' @param fun A `ck_*` function (or any function with the same
 #'   signature: numeric vector + Date vector + optional named
@@ -74,8 +80,8 @@ ck_from_netcdf <- function(path, var = NULL) {
 #' @param ... Additional named arguments forwarded to `fun` (for
 #'   example `period = "annual"`, `ref_start`, `ref_end`).
 #'
-#' @return A SpatRaster with one layer per output period (layer names
-#'   are the period labels).
+#' @return A SpatRaster with one layer for each period returned for any
+#'   cell (layer names are the period labels).
 #'
 #' @export
 #' @examples
@@ -105,40 +111,84 @@ ck_apply_grid <- function(x, fun, dates, ...) {
   fun <- match.fun(fun)
   validate_dates(dates, terra::nlyr(x))
 
-  # Probe one non-NA cell to learn the output period labels and length.
-  ref_idx <- NA_integer_
-  for (i in seq_len(terra::ncell(x))) {
-    vals <- as.numeric(x[i])
-    if (any(!is.na(vals))) {
-      ref_idx <- i
-      break
+  run <- function(vals) {
+    res <- fun(vals, dates, ...)
+    if (!is.data.frame(res) || !all(c("period", "value") %in% names(res))) {
+      cli::cli_abort(
+        "{.arg fun} must return a data frame with {.field period} and {.field value} columns."
+      )
+    }
+    if (anyDuplicated(res$period)) {
+      cli::cli_abort(
+        "{.arg fun} must return one row per period, so that each period can be a layer."
+      )
+    }
+    res
+  }
+
+  # Cells can return different periods, so values are placed by period, not
+  # by row number, and a layer is added when a new period turns up. The loop
+  # is written out because terra::app() mixes up the cells of a raster with
+  # one column when the function returns several values.
+  n_cells <- terra::ncell(x)
+  periods <- NULL
+  values <- NULL
+  has_data <- logical(n_cells)
+  failed <- logical(n_cells)
+  first_error <- NULL
+
+  blocks <- terra::blocks(x)
+  terra::readStart(x)
+  on.exit(terra::readStop(x), add = TRUE)
+  cell <- 0L
+  for (b in seq_len(blocks$n)) {
+    block <- terra::readValues(x, row = blocks$row[b], nrows = blocks$nrows[b],
+                               mat = TRUE)
+    for (i in seq_len(nrow(block))) {
+      cell <- cell + 1L
+      vals <- as.numeric(block[i, ])
+      if (all(is.na(vals))) next
+      has_data[cell] <- TRUE
+      res <- tryCatch(run(vals), error = identity)
+      if (inherits(res, "error")) {
+        failed[cell] <- TRUE
+        if (is.null(first_error)) first_error <- res
+        next
+      }
+      if (is.null(periods)) {
+        periods <- res$period
+        values <- matrix(NA_real_, n_cells, length(periods))
+      }
+      unseen <- !res$period %in% periods
+      if (any(unseen)) {
+        periods <- c(periods, res$period[unseen])
+        ord <- order(periods)
+        values <- cbind(values, matrix(NA_real_, n_cells, sum(unseen)))
+        values <- values[, ord, drop = FALSE]
+        periods <- periods[ord]
+      }
+      values[cell, match(res$period, periods)] <- res$value
     }
   }
-  if (is.na(ref_idx)) {
+
+  if (!any(has_data)) {
     cli::cli_abort("All cells in {.arg x} are NA.")
   }
-  ref_res <- fun(as.numeric(x[ref_idx]), dates, ...)
-  if (!is.data.frame(ref_res) ||
-      !all(c("period", "value") %in% names(ref_res))) {
-    cli::cli_abort(
-      "{.arg fun} must return a data frame with {.field period} and {.field value} columns."
-    )
+  if (all(failed[has_data])) {
+    cli::cli_abort("{.arg fun} failed in every cell.", parent = first_error)
   }
-  n_periods <- nrow(ref_res)
-  period_labels <- as.character(ref_res$period)
-
-  cell_fun <- function(vals, ...) {
-    if (all(is.na(vals))) {
-      return(rep(NA_real_, n_periods))
-    }
-    res <- fun(vals, dates, ...)
-    if (nrow(res) != n_periods) {
-      return(rep(NA_real_, n_periods))
-    }
-    res$value
+  if (length(periods) == 0L) {
+    cli::cli_abort("{.arg fun} returned no periods for any cell.")
+  }
+  if (any(failed)) {
+    cli::cli_warn(c(
+      "{.arg fun} failed in {sum(failed)} cell{?s}, returned as {.val {NA}}.",
+      "i" = "First error: {conditionMessage(first_error)}"
+    ))
   }
 
-  out <- terra::app(x, cell_fun, ...)
-  names(out) <- period_labels
+  out <- terra::rast(x, nlyrs = length(periods))
+  terra::values(out) <- values
+  names(out) <- as.character(periods)
   out
 }

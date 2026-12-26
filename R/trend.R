@@ -42,7 +42,8 @@
 #'   `"hamed_rao"`.
 #' @param conf_level Confidence level for the slope interval. Default 0.95.
 #' @param by Optional character vector of extra grouping columns in `x`,
-#'   such as `"station"`. Results are always split by `index`.
+#'   such as `"station"`. Results are always split by `index`. A period that
+#'   appears twice within a group is an error.
 #'
 #' @return A data frame with the grouping columns and `n`, `tau`, `s`, `z`,
 #'   `p_value`, `slope`, `slope_lower`, `slope_upper`, `unit` and
@@ -115,6 +116,17 @@ ck_trend <- function(x, time = NULL, per = c("decade", "year"),
   scale <- if (per == "decade") 10 else 1
   key <- interaction(x[groups], drop = TRUE, lex.order = TRUE)
   pieces <- split(x, key)
+
+  # Two values for one date cannot be put in time order, so S would depend
+  # on the order of the rows
+  repeated <- vapply(pieces, function(d) anyDuplicated(d$period) > 0L,
+                     logical(1))
+  if (any(repeated)) {
+    cli::cli_abort(c(
+      "{.arg x} has more than one value for the same period in {.val {names(pieces)[repeated][1]}}.",
+      "i" = "For several stations, give the column that tells them apart in {.arg by}, for example {.code by = \"station\"}."
+    ))
+  }
 
   out <- lapply(pieces, function(d) {
     t <- .ck_decimal_year(d$period)
