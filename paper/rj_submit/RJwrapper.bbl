@@ -1,4 +1,4 @@
-\begin{thebibliography}{19}
+\begin{thebibliography}{21}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -45,6 +45,12 @@ P.~Huglin.
 \newblock Nouveau mode d'{\'e}valuation des possibilit{\'e}s h{\'e}liothermiques d'un milieu viticole.
 \newblock In \emph{Proceedings of the Symposium International sur l'\'Ecologie de la Vigne}, pages 89--98, 1978.
 
+\bibitem[Mann(1945)]{mann1945nonparametric}
+H.~B. Mann.
+\newblock Nonparametric tests against trend.
+\newblock \emph{Econometrica}, 13\penalty0 (3):\penalty0 245--259, 1945.
+\newblock \doi{10.2307/1907187}.
+
 \bibitem[Masterton and Richardson(1979)]{masterton1979humidex}
 J.~M. Masterton and F.~A. Richardson.
 \newblock Humidex: A method of quantifying human discomfort due to excessive heat and humidity.
@@ -76,6 +82,12 @@ S.~E. Perkins and L.~V. Alexander.
 L.~P. Rothfusz.
 \newblock The heat index `equation' (or, more than you ever wanted to know about heat index).
 \newblock Technical Attachment SR 90-23, National Weather Service, Office of Meteorology, 1990.
+
+\bibitem[Sen(1968)]{sen1968estimates}
+P.~K. Sen.
+\newblock Estimates of the regression coefficient based on {Kendall's} tau.
+\newblock \emph{Journal of the American Statistical Association}, 63\penalty0 (324):\penalty0 1379--1389, 1968.
+\newblock \doi{10.1080/01621459.1968.10480934}.
 
 \bibitem[Sillmann et~al.(2013)Sillmann, Kharin, Zhang, Zwiers, and Bronaugh]{sillmann2013indices}
 J.~Sillmann, V.~V. Kharin, X.~Zhang, F.~W. Zwiers, and D.~Bronaugh.

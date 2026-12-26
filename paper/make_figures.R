@@ -221,11 +221,13 @@ ggsave(file.path(fig_dir, "fig3_spi.pdf"),
 # Figure 4: Excess Heat Factor heatwave days, Central Park 1950 to 2024.
 # Real NOAA data. Replaces an earlier synthetic Huglin illustration.
 # -----------------------------------------------------------------------------
+# The index looks back 32 days, so 1950 has no value.
 cp4 <- read.csv("paper/data/ny_central_park.csv")
 cp4$date <- as.Date(cp4$date)
 ehf_days <- ck_ehf(cp4$tmax, cp4$tmin, cp4$date,
                    ref_start = 1961L, ref_end = 1990L, stat = "n_positive")
 df4 <- data.frame(year = yr(ehf_days$period), value = ehf_days$value)
+df4 <- df4[!is.na(df4$value), ]
 
 p4 <- ggplot(df4, aes(x = year, y = value)) +
   geom_col(fill = ok_red, alpha = 0.75, width = 0.8) +

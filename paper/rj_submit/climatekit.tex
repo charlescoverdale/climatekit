@@ -7,19 +7,18 @@
 \maketitle
 
 \abstract{%
-The climatekit package computes climate indices from daily station observations behind a single R interface. It implements all twenty-seven ETCCDI core indices, including the percentile-based indices with an optional Zhang et al.~in-base bootstrap, together with the ET-SCI heatwave and cold-wave families, the Excess Heat Factor, the Standardised Precipitation Index and Standardised Precipitation-Evapotranspiration Index, potential evapotranspiration by the Hargreaves and FAO-56 Penman-Monteith methods, viticultural indices, and thermal-comfort measures. In total, 54 index functions share one input convention and return a tidy data frame with a period, a value, an index name, and a unit, so outputs compose directly. A helper applies any index cell by cell to a gridded daily raster. The package is pure R, has no API calls, and is available on CRAN. A case study on the 1950 to 2024 New York Central Park record illustrates the temperature, precipitation, drought, and heatwave indices. This paper describes version 0.2.3.
+The climatekit package computes climate indices from daily station observations behind a single R interface. It implements all twenty-seven ETCCDI core indices, including the percentile-based indices with an optional Zhang et al.~in-base bootstrap, together with the ET-SCI heatwave and cold-wave families, the Excess Heat Factor, the Standardised Precipitation Index and Standardised Precipitation-Evapotranspiration Index, potential evapotranspiration by the Hargreaves and FAO-56 Penman-Monteith methods, viticultural indices, and thermal-comfort measures. In total, 54 index functions share one input convention and return tidy data frames; those that summarise a period share the same four columns, so their outputs compose directly. One completeness rule decides when a month or year has too many missing days to be given a value. Two helpers test an index series for trend and apply any index cell by cell to a gridded daily raster. The package is pure R, has no API calls, and is available on CRAN. A case study on the 1950 to 2024 New York Central Park record illustrates the temperature, precipitation, drought, and heatwave indices. This version of the paper describes development version 0.2.4.9000, which corrects errors in the CRAN release, 0.2.4.
 }
 
 \section{Introduction}\label{introduction}
 
 The \CRANpkg{climatekit} package computes standard climate indices
-from daily weather observations. Each index function takes daily
-numeric vectors (temperature, precipitation, humidity, wind) with a
-matching date vector and returns a data frame with four columns:
-\texttt{period} (the start of the reporting window, annual or monthly),
-\texttt{value}, \texttt{index} (a short name), and \texttt{unit}. Output from any function
-can be bound into a panel with output from any other and plotted
-without reshaping.
+from daily weather observations. The functions that summarise a month,
+a season, or a year take daily numeric vectors (temperature,
+precipitation) with a matching date vector and return a data frame with
+four columns: \texttt{period} (the start of the reporting window), \texttt{value},
+\texttt{index} (a short name), and \texttt{unit}. Output from any of them can be bound
+into a panel with output from any other and plotted without reshaping.
 
 Climate indices are routine inputs across applied climate work.
 National meteorological services publish annual index tables,
@@ -41,7 +40,9 @@ health and adaptation work now relies on, and returns tidy output.
 Every index carries a catalogue entry (code, standard, unit, and
 source citation), and each definition is tested against the
 published formula rather than only against the package's own
-earlier output.
+earlier output. This paper describes development version 0.2.4.9000,
+on GitHub, which corrects errors in the CRAN release, 0.2.4 (see the
+corrections at the end of the paper).
 
 The package has no network access and no bundled data. Users pair it
 with a data-acquisition package (\CRANpkg{readnoaa} for NOAA's Global
@@ -111,8 +112,8 @@ Standardised Precipitation-Evapotranspiration Index (SPEI), which
 replaces precipitation with a climatic water balance (precipitation
 minus potential evapotranspiration) and fits a three-parameter
 log-logistic distribution. \citet{stagge2015candidate} compare candidate
-distributions and find the gamma (SPI) and generalised logistic
-(SPEI) perform best. Potential evapotranspiration can be estimated
+distributions over Europe and recommend the gamma for the SPI and the
+generalised extreme value distribution for the SPEI. Potential evapotranspiration can be estimated
 from temperature alone \citep{hargreaves1985reference} or, where
 humidity, wind, and radiation data exist, by the FAO-56
 Penman-Monteith equation \citep{allen1998crop}.
@@ -121,7 +122,9 @@ Penman-Monteith equation \citep{allen1998crop}.
 is a run of at least three consecutive days above a calendar-day
 percentile threshold, summarised by its number (HWN), frequency in
 days (HWF), duration of the longest event (HWD), mean magnitude
-(HWM), and peak amplitude (HWA). The Excess Heat Factor
+(HWM), and peak amplitude (HWA). HWM and HWA are temperatures in that
+framework; \CRANpkg{climatekit} returns degrees above the threshold by
+default and the published version with \texttt{mode\ =\ "absolute"}. The Excess Heat Factor
 \citep{nairn2013defining} multiplies a significance term (the three-day
 mean temperature above its reference-period 95th percentile) by an
 acclimatisation term (the same three-day mean above the preceding
@@ -131,7 +134,7 @@ heatwave measure of the Australian Bureau of Meteorology.
 
 \textbf{Agroclimatic and comfort indices.} The Huglin heliothermal index
 \citep{huglin1978nouveau} accumulates daily heat above \(10^\circ\)C from
-1 April to 30 September with a latitude correction, and is the
+1 April to 30 September with a day-length correction, and is the
 standard viticultural suitability index in Europe. The Winkler index
 \citep{winkler1974general} is the corresponding growing degree-day
 measure used in California. The US National Weather Service heat
@@ -145,21 +148,46 @@ cold-weather counterpart.
 \CRANpkg{climatekit} is pure R. Runtime imports are \CRANpkg{cli}
 and \texttt{stats}; R 4.1.0 or later is required. \CRANpkg{terra} and
 \CRANpkg{ncdf4} are suggested for gridded input. The test suite has
-over two hundred tests. Regression tests check definitions against
-their sources rather than against earlier output: that the SPEI is
-standardised under every supported distribution, that the
-log-logistic estimator recovers known parameters from simulated
-data, that the EHF follows the published operands, and that
-extraterrestrial radiation matches FAO-56 tables, including at the
-poles.
+over three hundred tests. One set works each index out a second time
+from its published definition, in separate code, and compares the two
+on a twelve-year daily record with missing values, absent rows, and
+shuffled dates. Another holds the package to published numbers: the
+National Weather Service heat index and wind chill charts, the two
+FAO-56 worked examples for daily evapotranspiration, and the FAO-56
+radiation tables, including at the poles. The percentile-day indices
+equal those of \pkg{climdex.pcic} to rounding error.
 
-Every index function returns a data frame with columns \texttt{period},
-\texttt{value}, \texttt{index}, and \texttt{unit}. \texttt{period} is a \texttt{Date} at the start of
-the reporting window, so output from any function stacks with
-\texttt{rbind()} and plotting code is shared across index families.
+Forty-six of the 54 index functions return a data frame with columns
+\texttt{period}, \texttt{value}, \texttt{index}, and \texttt{unit}. \texttt{period} is a \texttt{Date} at the
+start of the reporting window, so their output stacks with \texttt{rbind()}
+and plotting code is shared across index families. The other eight
+differ by one column: the two frost-date functions add the date itself,
+the two evapotranspiration functions return a value for each day, and
+the four comfort functions work on single readings and need no dates.
 Percentile-based indices take a reference period (\texttt{ref\_start},
 \texttt{ref\_end}, default 1961 to 1990) and an optional \texttt{bootstrap\ =\ TRUE}
 that applies the \citet{zhang2005avoiding} correction to in-base years.
+Percentiles use the median-unbiased estimator (type 8 in R), as
+\pkg{climdex.pcic} does.
+
+\textbf{Missing days.} A missing day is not a dry, frost-free, or average
+day, so it cannot simply be dropped from a count. A day is missing when
+its value is \texttt{NA} or its date is absent from the series, and a gap
+breaks a spell or a five-day window. The package follows the ETCCDI
+completeness rule \citep{zhang2011indices}: a month with more than three
+missing days has no value, and nor does a year with more than fifteen
+or with any month that fails. Seasonal indices need every month of the
+season to pass; the heatwave families and the Excess Heat Factor use
+the fifteen-day limit alone. The SPI and SPEI need complete months,
+since a partial total cannot be fitted. \texttt{ck\_completeness()} reports
+which periods pass, and an option turns the rule off. Rows may be in
+any order, and a repeated or missing date is an error.
+
+\textbf{Trends.} \texttt{ck\_trend()} takes the output of any index function and
+returns the Mann-Kendall test \citep{mann1945nonparametric} with the slope
+of \citet{sen1968estimates} and its confidence interval, one row per index.
+Serial correlation makes the plain test reject too often, so three
+standard corrections are available.
 
 Four helpers make the catalogue navigable. \texttt{ck\_catalogue()} returns
 one row per index with its ETCCDI or ET-SCI code, category, standard,
@@ -190,7 +218,9 @@ record from 1950 to 2024 with no missing values in daily minimum
 temperature, maximum temperature, or precipitation. A linear trend
 over the sample gives a decline of 2.6 frost days per decade and a
 rise of 28 growing degree days (base \(10^\circ\)C) per decade, while
-the count of summer days is roughly flat. The signs are consistent
+the count of summer days is flat. The Mann-Kendall test finds a trend
+in frost days and growing degree days (\(p < 0.001\) for both) and none
+in summer days (\(p = 0.91\)). The signs are consistent
 with the warming of daily extremes over the US Northeast documented
 by \citet{alexander2006global} and \citet{donat2013hadex}. The computation is
 three function calls on three vectors.
@@ -217,18 +247,20 @@ Excess Heat Factor: its maximum, the number of days with positive
 EHF, or the sum of positive values.
 
 Figure \ref{fig:ehf} shows the annual number of positive-EHF days at
-Central Park against a 1961 to 1990 reference. The count is volatile
-from year to year, but its trend is upward at about one day per
-decade: the 1950s averaged 12.7 heatwave days a year and the 2010s
-20.9. The largest count in the record, 37 days, came in 2010.
+Central Park against a 1961 to 1990 reference. The index looks back 32
+days, so 1950, the first year of the data, has no value. The 1950s
+averaged 13.7 such days a year and the 2010s 20.9, and a straight line
+rises by about 0.9 days per decade. The count is so volatile from year
+to year that the trend is not significant at the 5 per cent level
+(\(p = 0.08\)). The largest count in the record, 37 days, came in 2010.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A column chart of the annual number of positive Excess Heat Factor days at New York Central Park from 1950 to 2024. Counts vary widely between years, from near zero to a maximum of 37 in 2010. A dashed trend line rises from about 11 days at the start of the period to about 18 days by 2024.},]{figures/fig4_ehf_central_park} 
+{\centering \includegraphics[width=1\linewidth,alt={A column chart of the annual number of positive Excess Heat Factor days at New York Central Park from 1951 to 2024. Counts vary widely between years, from near zero to a maximum of 37 in 2010. A dashed trend line rises from about 11 days at the start of the period to about 18 days by 2024.},]{figures/fig4_ehf_central_park} 
 
 }
 
-\caption{Annual count of days with positive Excess Heat Factor at New York Central Park, 1950 to 2024. Computed with \texttt{ck\_ehf(stat = "n\_positive")} on daily $T_{\max}$ and $T_{\min}$ against a 1961 to 1990 reference period. Dashed line: OLS trend, $+0.95$ days per decade.}\label{fig:ehf}
+\caption{Annual count of days with positive Excess Heat Factor at New York Central Park, 1951 to 2024. Computed with \texttt{ck\_ehf(stat = "n\_positive")} on daily $T_{\max}$ and $T_{\min}$ against a 1961 to 1990 reference period. Dashed line: OLS trend, $+0.87$ days per decade.}\label{fig:ehf}
 \end{figure}
 
 \section{Precipitation and drought indices}\label{precipitation-and-drought-indices}
@@ -241,10 +273,10 @@ and R20mm); the threshold argument gives any Rnnmm. \texttt{ck\_r95p()} and
 \texttt{ck\_max\_1day\_precip()}, \texttt{ck\_max\_5day\_precip()}, and
 \texttt{ck\_precip\_intensity()} return RX1day, RX5day, and SDII.
 
-Figure \ref{fig:precip} shows annual total precipitation and R10mm
-at Central Park. Both rise over the seventy-five years: the total by
-about 45 mm per decade and R10mm by 1.15 days per decade, consistent
-with the increases in heavy precipitation over much of North
+Figure \ref{fig:precip} shows PRCPTOT, the annual total on days with
+at least 1 mm, and R10mm at Central Park. Both rise over the seventy-five years: the total by
+about 45 mm per decade and R10mm by 1.15 days per decade
+(\(p < 0.001\) and \(p = 0.005\)), consistent with the increases in heavy precipitation over much of North
 America reported by \citet{donat2013hadex}.
 
 \begin{figure}[H]
@@ -253,14 +285,16 @@ America reported by \citet{donat2013hadex}.
 
 }
 
-\caption{Annual precipitation indices for New York Central Park (GHCND station USW00094728), 1950 to 2024. Blue solid: annual total precipitation in millimetres, linear trend $+45$ mm per decade. Red dashed: R10mm, the count of days with at least 10 mm, scaled by 50 for visual comparability, linear trend $+1.15$ days per decade. Dotted lines are OLS trend fits.}\label{fig:precip}
+\caption{Annual precipitation indices for New York Central Park (GHCND station USW00094728), 1950 to 2024. Blue solid: annual precipitation on days with at least 1 mm, in millimetres, linear trend $+45$ mm per decade. Red dashed: R10mm, the count of days with at least 10 mm, scaled by 50 for visual comparability, linear trend $+1.15$ days per decade. Dotted lines are OLS trend fits.}\label{fig:precip}
 \end{figure}
 
-\texttt{ck\_spi()} fits a gamma distribution by maximum likelihood (the
-default) or a Pearson III by the method of moments. \texttt{ck\_spei()} fits
+\texttt{ck\_spi()} fits a gamma distribution by Thom's closed-form
+approximation to maximum likelihood (the default) or a Pearson III by
+the method of moments. Both are fitted to the months with rain, and
+dry months enter as a point mass. \texttt{ck\_spei()} fits
 a three-parameter log-logistic (the default) or a generalised
 extreme value distribution by L-moments. Both fit each calendar
-month separately. \texttt{ck\_pet()} returns Hargreaves
+month separately and lie within \(\pm 3.09\). \texttt{ck\_pet()} returns Hargreaves
 potential evapotranspiration from temperature extremes and latitude,
 and \texttt{ck\_pet\_pm()} the FAO-56 Penman-Monteith estimate, which uses
 humidity, wind, and radiation where supplied and falls back to the
@@ -288,8 +322,9 @@ largest wet anomaly.
 \texttt{ck\_huglin()}, \texttt{ck\_winkler()}, and \texttt{ck\_branas()} return viticultural
 heat indices, and \texttt{ck\_first\_frost()} and \texttt{ck\_last\_frost()} the
 frost-free window. At Central Park (latitude \(40.8^\circ\)N) the
-Huglin index averages 2,340 over 1950 to 2024, in the range usually
-classed as temperate-warm, and rises by about 15 units per decade.
+Huglin index averages 2,332 over 1950 to 2024, in the range usually
+classed as temperate-warm. It rises by about 15 units per decade, a
+trend that is not significant at the 5 per cent level (\(p = 0.07\)).
 
 \texttt{ck\_heat\_index()}, \texttt{ck\_humidex()}, and \texttt{ck\_wind\_chill()} return
 apparent temperatures. \texttt{ck\_fire\_danger()} is a simple fire-danger
@@ -308,10 +343,12 @@ tx90p  <- ck_tx90p(tmax, dates, ref_start = 1961, ref_end = 1990,
                    bootstrap = TRUE)
 spi12  <- ck_spi(precip, dates, scale = 12)
 ehf    <- ck_ehf(tmax, tmin, dates, stat = "n_positive")
-huglin <- ck_huglin(tmin, tmax, dates, lat = 51.5)
+huglin <- ck_huglin(tmin, tmax, dates, lat = 40.78)
+ck_trend(rbind(frost, tx90p, ehf, huglin))
 \end{verbatim}
 
-Each call returns a tidy data frame. The Central Park data and the
+Each index call returns a tidy data frame, and \texttt{ck\_trend()} one row
+for each index. The Central Park data and the
 script that produces every figure in this paper are in the
 package's GitHub repository under \texttt{paper/}.
 
@@ -334,9 +371,9 @@ package's GitHub repository under \texttt{paper/}.
   \citet{perkins2013measurement} are not exposed as event definitions.
 \item
   Quality control and homogenisation are the user's responsibility.
-  Missing values propagate as \texttt{NA} through aggregation, and
-  inhomogeneities from station moves or instrument changes are not
-  detected.
+  Years with too many missing days have no value, but gaps are not
+  infilled, and inhomogeneities from station moves or instrument
+  changes are not detected.
 \item
   \texttt{ck\_fire\_danger()} is a proxy, not an implementation of an
   operational fire-danger system.
@@ -359,8 +396,11 @@ precipitation in the reference period,
 \textbf{Huglin heliothermal index.} For latitude \(\phi\), summed over
 1 April to 30 September in the northern hemisphere,
 \[\mathrm{HI} = K(\phi) \sum_{t = \mathrm{Apr}}^{\mathrm{Sep}}
-\frac{(T_{\mathrm{mean},t} - 10) + (T_{\max,t} - 10)}{2},\]
-where \(K(\phi)\) is Huglin's day-length coefficient.
+\max\!\left(\frac{(T_{\mathrm{mean},t} - 10) + (T_{\max,t} - 10)}{2},\ 0\right),\]
+where \(K(\phi)\) is Huglin's day-length coefficient: 1.00 up to
+\(40^\circ\), then 1.02, 1.03, 1.04, 1.05, and 1.06 for each two degrees
+up to \(50^\circ\). The published table ends there, and the package uses
+1.00 beyond it.
 
 \textbf{Excess Heat Factor.} With daily mean temperature
 \(T_t = (T_{\max,t} + T_{\min,t})/2\), let \(\bar{T}_{i}\) be its mean
@@ -386,6 +426,35 @@ its source. Since \pkg{climdex.pcic} left CRAN, it gives R users a
 maintained route to the standard extremes indices for station
 analysis, and a bridge from station work to gridded data through
 \CRANpkg{terra}.
+
+\section*{Corrections}\label{corrections}
+\addcontentsline{toc}{section}{Corrections}
+
+This version replaces the one dated 5 December 2026. An audit of the
+package found errors in the code and in the paper. Three results change:
+the Huglin index at Central Park averages 2,332, not 2,340, because the
+package now uses Huglin's published day-length steps in place of a
+sloping line; the Excess Heat Factor count for 1950 is now missing,
+because it rested on part of a year; and the 1950s average and the trend
+that depend on it become 13.7 days and 0.87 days per decade, from 12.7
+and 0.95. The other numbers are unchanged.
+
+Central Park has no missing days between 1950 and 2024. Records with
+gaps were affected more widely: the package joined the days either side
+of an absent row, and matched dates to percentile thresholds one day out
+after February in leap years. Consecutive dry days, five-day
+precipitation, southern-hemisphere seasons, and the SPEI with a
+generalised extreme value distribution also change. The package's
+NEWS file lists every correction with an example.
+
+Four statements were wrong. The paper said that \citet{stagge2015candidate}
+found the generalised logistic best for the SPEI; they recommend the
+generalised extreme value distribution. It said that missing values
+propagate as \texttt{NA}, when version 0.2.3 dropped them and summed the days
+that were left. It said that every function returns the same four columns, which
+eight of them do not. It described the heat at Central Park as rising by about
+one heatwave day per decade without saying that the trend is not
+statistically significant.
 
 \section*{Acknowledgements}\label{acknowledgements}
 \addcontentsline{toc}{section}{Acknowledgements}

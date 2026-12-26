@@ -3,7 +3,7 @@ title: "climatekit"
 subtitle: "Unified climate indices in R"
 author: "Charles Coverdale"
 institute: "London, United Kingdom"
-date: "2026-12-05"
+date: "2026-12-26"
 date-format: "MMMM YYYY"
 format:
   beamer:
@@ -83,12 +83,12 @@ archiving left. 45 seconds.
 ## What climatekit offers
 
 1. **Coverage**: 54 index functions. All 27 ETCCDI core indices (with the Zhang et al.\ in-base bootstrap), ET-SCI heatwaves, the Excess Heat Factor, SPI and SPEI, potential evapotranspiration, agroclimatic and comfort indices
-2. **Interface**: every function returns the same four-column tidy schema, so outputs compose with `rbind()`; `ck_apply_grid()` runs any index over a gridded raster
-3. **Provenance**: pure R, no API calls; 219 tests check definitions against the published formulas, not against earlier output
+2. **Interface**: monthly, seasonal and annual indices share one four-column tidy schema, so outputs compose with `rbind()`; `ck_apply_grid()` runs any index over a gridded raster
+3. **Provenance**: pure R, no API calls; over 300 tests, which work each index out again from its published definition
 
 \vspace{0.5em}
 
-Version 0.2.3 on CRAN. Definitions follow the ETCCDI technical reference\footnote{\scriptsize Zhang et al.\ (2011), \textit{Indices for monitoring changes in extremes based on daily temperature and precipitation data}, WIREs Climate Change 2(6).}.
+These slides describe development version 0.2.4.9000, which corrects errors in the CRAN release, 0.2.4. Definitions follow the ETCCDI technical reference\footnote{\scriptsize Zhang et al.\ (2011), \textit{Indices for monitoring changes in extremes based on daily temperature and precipitation data}, WIREs Climate Change 2(6).}.
 
 ::: notes
 Three selling points. Emphasise the tidy schema (usability) and the
@@ -137,7 +137,7 @@ Function families:
 - **Drought** (SPI, SPEI, two PET methods): 4 functions
 - **Agroclimatic** (Huglin, Winkler, Branas, frost dates): 5 functions
 - **Thermal comfort**: 4 functions
-- **Helpers**: `ck_compute()`, `ck_catalogue()`, `ck_etccdi_27()`, `ck_apply_grid()`
+- **Helpers**: `ck_trend()`, `ck_completeness()`, `ck_compute()`, `ck_catalogue()`, `ck_apply_grid()`
 
 Imports: `cli`, `stats`. R $\geq$ 4.1.0.
 
@@ -145,7 +145,7 @@ Imports: `cli`, `stats`. R $\geq$ 4.1.0.
 ::: {.column width="40%"}
 
 \begin{block}{Uniform output}
-Every function returns:
+Period indices return:
 
 \texttt{period} | \texttt{value} | \texttt{index} | \texttt{unit}
 
@@ -213,7 +213,7 @@ and the question. 30 seconds.
 
 \vspace{-0.2em}
 
-{\footnotesize\itshape Trends per decade: frost days $-2.6$, summer days $+0.3$, GDD (base $10^{\circ}\mathrm{C}$) $+28$. Dotted lines: OLS fits.}
+{\footnotesize\itshape Trends per decade: frost days $-2.6$, summer days $+0.3$ (not significant), GDD (base $10^{\circ}\mathrm{C}$) $+28$. Dotted lines: OLS fits.}
 ```
 
 ::: notes
@@ -234,13 +234,14 @@ Donat et al. (2013). Three function calls on three vectors. 90 seconds.
 
 \vspace{-0.3em}
 
-{\footnotesize\itshape Days per year with positive EHF, 1961 to 1990 reference. Trend $+0.95$ days per decade; peak of 37 days in 2010.}
+{\footnotesize\itshape Days per year with positive EHF, 1961 to 1990 reference. Trend $+0.87$ days per decade, not significant at 5 per cent ($p = 0.08$); peak of 37 days in 2010.}
 ```
 
 ::: notes
 The ET-SCI family that health and adaptation work relies on.
-Year-to-year variation is large, but the trend is upward at about one
-day per decade. 30 seconds.
+Year-to-year variation is so large that the rise of about 0.9 days per
+decade is not significant. 1950 has no value: the index looks back 32
+days. 30 seconds.
 :::
 
 
@@ -288,7 +289,7 @@ drought. 30 seconds.
 - **Daily input only**: sub-daily indices are out of scope
 - **Gridded support is a cell-by-cell loop**: slow for continental grids; `xclim` or Climpact suit large model ensembles
 - **Single-threshold heatwaves**: the Perkins and Alexander dual-threshold and EHF-defined event variants are not exposed
-- **No homogenisation**: quality control is upstream; missing values propagate as `NA`
+- **No homogenisation or infilling**: quality control is upstream; a year with over 15 missing days, or over 3 in any month, has no value
 - **`ck_fire_danger()` is a proxy**, not the Canadian Fire Weather Index (use `cffdrs`)
 
 ::: notes
