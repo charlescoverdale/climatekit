@@ -247,8 +247,7 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   2002) and the Hamed and Rao (1998) variance correction. The
   documentation reports their false-positive rates: on autocorrelated
   noise, trend-free pre-whitening rejects more often than no correction,
-  as Bayazit and Onoz (2007) found, and plain pre-whitening holds 5 per
-  cent.
+  and plain pre-whitening holds 5 per cent.
 
 * `ck_completeness()` reports the missing days in each year or month and
   whether the period passes the completeness rule.

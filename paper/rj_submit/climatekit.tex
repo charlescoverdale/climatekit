@@ -52,13 +52,13 @@ download) and pass the daily series straight in.
 \section{Background}\label{background}
 
 The standard suite of climate-extremes indices has three milestones.
-\citet{frich2002observed} proposed ten indices for detecting climate-change
-signals in daily station data, drawing on the work of the joint
-CCl/CLIVAR/JCOMM Expert Team on Climate Change Detection and Indices
-(ETCCDI). \citet{alexander2006global} computed the expanded set of
-twenty-seven ETCCDI indices across a global station network, and
-\citet{zhang2011indices} remains the principal technical reference for
-their definitions. Percentile-based indices computed inside the
+\citet{frich2002observed} chose ten indicators of climatic extremes that data
+centres in very different climates could compute from daily station
+data, working with a World Meteorological Organization group on climate
+change detection. \citet{alexander2006global} computed the expanded set of
+twenty-seven indices defined by the Expert Team on Climate Change
+Detection and Indices (ETCCDI) from stations worldwide, and
+\citet{zhang2011indices} set out their definitions. Percentile-based indices computed inside the
 base period are biased unless the threshold is estimated with the
 leave-one-year-out bootstrap of \citet{zhang2005avoiding}. The Expert Team
 on Sector-specific Climate Indices (ET-SCI) later extended the set
@@ -134,8 +134,8 @@ heatwave measure of the Australian Bureau of Meteorology.
 
 \textbf{Agroclimatic and comfort indices.} The Huglin heliothermal index
 \citep{huglin1978nouveau} accumulates daily heat above \(10^\circ\)C from
-1 April to 30 September with a day-length correction, and is the
-standard viticultural suitability index in Europe. The Winkler index
+1 April to 30 September with a day-length correction, to compare how
+suited places are to growing wine grapes. The Winkler index
 \citep{winkler1974general} is the corresponding growing degree-day
 measure used in California. The US National Weather Service heat
 index \citep{rothfusz1990heat} and the Canadian humidex
@@ -220,9 +220,10 @@ over the sample gives a decline of 2.6 frost days per decade and a
 rise of 28 growing degree days (base \(10^\circ\)C) per decade, while
 the count of summer days is flat. The Mann-Kendall test finds a trend
 in frost days and growing degree days (\(p < 0.001\) for both) and none
-in summer days (\(p = 0.91\)). The signs are consistent
-with the warming of daily extremes over the US Northeast documented
-by \citet{alexander2006global} and \citet{donat2013hadex}. The computation is
+in summer days (\(p = 0.91\)). That fits the global picture, in which
+\citet{alexander2006global} and \citet{donat2013hadex} find more warming at night than
+by day, and the ``warming hole'' of eastern North America, where
+\citet{donat2013hadex} find little rise or even a fall in the hottest days. The computation is
 three function calls on three vectors.
 
 \begin{figure}[H]
@@ -276,8 +277,8 @@ and R20mm); the threshold argument gives any Rnnmm. \texttt{ck\_r95p()} and
 Figure \ref{fig:precip} shows PRCPTOT, the annual total on days with
 at least 1 mm, and R10mm at Central Park. Both rise over the seventy-five years: the total by
 about 45 mm per decade and R10mm by 1.15 days per decade
-(\(p < 0.001\) and \(p = 0.005\)), consistent with the increases in heavy precipitation over much of North
-America reported by \citet{donat2013hadex}.
+(\(p < 0.001\) and \(p = 0.005\)), consistent with the increases in heavy precipitation over the eastern half of
+North America reported by \citet{donat2013hadex}.
 
 \begin{figure}[H]
 
@@ -447,14 +448,18 @@ precipitation, southern-hemisphere seasons, and the SPEI with a
 generalised extreme value distribution also change. The package's
 NEWS file lists every correction with an example.
 
-Four statements were wrong. The paper said that \citet{stagge2015candidate}
+Six statements were wrong. The paper said that \citet{stagge2015candidate}
 found the generalised logistic best for the SPEI; they recommend the
 generalised extreme value distribution. It said that missing values
 propagate as \texttt{NA}, when version 0.2.3 dropped them and summed the days
 that were left. It said that every function returns the same four columns, which
 eight of them do not. It described the heat at Central Park as rising by about
 one heatwave day per decade without saying that the trend is not
-statistically significant.
+statistically significant. It said that the trends there match the
+warming of the US Northeast in two global studies, one of which finds
+that the hottest days in that region have hardly warmed. And it cited
+Huglin's paper as part of a conference volume; it appeared in the
+\emph{Comptes Rendus} of the French agricultural academy.
 
 \section*{Acknowledgements}\label{acknowledgements}
 \addcontentsline{toc}{section}{Acknowledgements}

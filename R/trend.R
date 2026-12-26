@@ -19,12 +19,14 @@
 #'   \item{`"pw"`}{Pre-whitening (von Storch 1995). If the lag-1
 #'     autocorrelation is significant at 5 per cent, that AR(1) component is
 #'     removed before testing. Holds the false-positive rate at nominal but
-#'     loses power, because a trend itself raises the lag-1 autocorrelation.}
+#'     loses power (Bayazit and Onoz 2007), because a trend itself raises
+#'     the lag-1 autocorrelation.}
 #'   \item{`"tfpw"`}{Trend-free pre-whitening (Yue et al. 2002). As `"pw"`,
 #'     but the autocorrelation is estimated on the series detrended with
 #'     Sen's slope and the trend is added back before testing. Keeps power
-#'     but rejects even more often than no correction on trendless
-#'     autocorrelated data (Bayazit and Onoz 2007).}
+#'     but, in the package's own simulations, rejects even more often than
+#'     no correction on trendless autocorrelated data. Serinaldi and Kilsby
+#'     (2016) also find the original method ineffective.}
 #'   \item{`"hamed_rao"`}{The Hamed and Rao (1998) variance correction,
 #'     using the significant autocorrelations of the ranks of the detrended
 #'     series. In between the two.}
@@ -70,6 +72,11 @@
 #' Sen, P. K. (1968). Estimates of the regression coefficient based on
 #' Kendall's tau. *Journal of the American Statistical Association*,
 #' 63(324), 1379-1389. \doi{10.1080/01621459.1968.10480934}
+#'
+#' Serinaldi, F., & Kilsby, C. G. (2016). The importance of prewhitening in
+#' change point analysis under persistence. *Stochastic Environmental
+#' Research and Risk Assessment*, 30(2), 763-777.
+#' \doi{10.1007/s00477-015-1041-5}
 #'
 #' von Storch, H. (1995). Misuses of statistical analysis in climate
 #' research. In H. von Storch & A. Navarra (Eds.), *Analysis of Climate

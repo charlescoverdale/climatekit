@@ -43,7 +43,7 @@ test_that("pre-whitening holds size; TFPW over-rejects, as published", {
   expect_gt(none, 0.15)                 # autocorrelation inflates rejections
   expect_lt(reject("pw"), 0.09)         # von Storch pre-whitening holds 5%
   expect_lt(reject("hamed_rao"), none)  # variance correction helps
-  expect_gte(reject("tfpw"), none)      # Bayazit and Onoz (2007)
+  expect_gte(reject("tfpw"), none)      # worse than no correction
 })
 
 test_that("ck_trend takes stacked ck_* output and groups by index", {
