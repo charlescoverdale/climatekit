@@ -27,7 +27,8 @@ data covering the reference period.}
 \item{min_spell}{Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).}
 
-\item{mode}{One of \code{"excess"} (default) or \code{"absolute"}. See details.}
+\item{mode}{One of \code{"excess"} (default), in degrees below the threshold,
+or \code{"absolute"}, in degrees C.}
 
 \item{season}{Character. The period each value covers.
 \code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
@@ -45,11 +46,11 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-ET-SCI cold-wave family index. \code{mode = "excess"} (default) returns
-the peak (threshold - Tmin) across cold-wave days, expressed as a
-positive magnitude. \code{mode = "absolute"} returns the minimum raw
-Tmin across cold-wave days (the coldest event-day value). Returns
-\code{NA} for years with no cold waves.
+Peak intensity of the year's cold waves. \code{mode = "excess"} (default)
+gives the largest (threshold - Tmin) on any cold-wave day, a positive
+number. \code{mode = "absolute"} gives the lowest Tmin in the coldest cold
+wave, which is the one with the lowest mean Tmin, the mirror image of
+\code{\link[=ck_hwa]{ck_hwa()}}. Returns \code{NA} for years with no cold waves.
 }
 \examples{
 set.seed(1)

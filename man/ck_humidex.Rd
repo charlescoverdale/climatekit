@@ -21,7 +21,7 @@ Compute the Canadian humidex from temperature and dewpoint.
 ck_humidex(tavg = c(30, 35), dewpoint = c(20, 25))
 }
 \references{
-Masterson, J., & Richardson, F. A. (1979). Humidex: A method
+Masterton, J., & Richardson, F. A. (1979). Humidex: A method
 of quantifying human discomfort due to excessive heat and humidity.
 Environment Canada.
 }

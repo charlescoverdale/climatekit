@@ -27,7 +27,8 @@ data covering the reference period.}
 \item{min_spell}{Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).}
 
-\item{mode}{One of \code{"excess"} (default) or \code{"absolute"}. See details.}
+\item{mode}{One of \code{"excess"} (default), in degrees above the threshold,
+or \code{"absolute"}, the ET-SCI definition in degrees C.}
 
 \item{season}{Character. The period each value covers.
 \code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
@@ -45,13 +46,22 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-ET-SCI heatwave family index. Reports the mean magnitude of daily
-Tmax across all heatwave days in the year. \code{mode = "excess"}
-(default) gives the mean of (Tmax - threshold), matching the
-ET-SCI / climpact convention. \code{mode = "absolute"} gives the mean
-raw Tmax across heatwave days, matching Perkins-Alexander (2013).
-Returns \code{NA} for years with no heatwaves.
+Mean intensity of the year's heatwaves. \code{mode = "excess"} (default)
+gives the mean of (Tmax - threshold) over all heatwave days.
+\code{mode = "absolute"} gives the ET-SCI index, the mean over heatwaves of
+each one's mean Tmax (Perkins and Alexander 2013), as climpact does: a
+short heatwave counts as much as a long one. Returns \code{NA} for years with
+no heatwaves.
 }
+\section{Comparison with climpact}{
+
+\code{mode = "absolute"} with \code{season = "summer"} follows climpact's
+definition, but values can still differ because climpact takes its
+percentiles over a 15-day window (5 days here), counts the last day or
+two of a heatwave that began before the season, and cuts a heatwave
+that outlasts the season 14 days after its end.
+}
+
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")

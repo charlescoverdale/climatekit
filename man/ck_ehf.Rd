@@ -55,8 +55,11 @@ frequency-of-heatwave-conditions measure.
 A severity-weighted total.
 }
 
-A year with more than 15 days of missing EHF is \code{NA}. EHF needs the 32
-preceding days, so the first year of a record is usually \code{NA}.
+EHF needs all three days of the 3-day mean, so one missing day leaves
+three days without EHF; the 30-day mean uses the days available. A year
+with more than 15 days of missing EHF is \code{NA}. EHF also needs the 32
+preceding days, so the first year of a record is usually \code{NA} and a
+record of fewer than 33 days is an error.
 }
 \examples{
 set.seed(1)

@@ -136,8 +136,8 @@ Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, 
 | HWN | `ck_hwn()` | Number of distinct heatwave events |
 | HWF | `ck_hwf()` | Total days inside heatwave events |
 | HWD | `ck_hwd()` | Longest heatwave duration |
-| HWM | `ck_hwm(mode = "excess" / "absolute")` | Mean magnitude across event days |
-| HWA | `ck_hwa(mode = "excess" / "absolute")` | Peak magnitude across event days |
+| HWM | `ck_hwm(mode = "excess" / "absolute")` | Mean excess over the threshold, or mean event temperature |
+| HWA | `ck_hwa(mode = "excess" / "absolute")` | Peak excess over the threshold, or peak of the hottest event |
 | CWN | `ck_cwn()` | Cold-wave number |
 | CWF | `ck_cwf()` | Cold-wave frequency |
 | CWD | `ck_cwd()` | Cold-wave duration (note: ETCCDI also uses "CWD" for consecutive wet days, which is `ck_wet_days`) |

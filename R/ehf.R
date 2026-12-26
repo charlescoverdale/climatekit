@@ -42,13 +42,17 @@
   dmt <- (tmax + tmin) / 2
   n <- length(dmt)
 
-  # T(i, 3): trailing 3-day mean of DMT (i-2..i).
-  t3 <- rep(NA_real_, n)
-  for (i in 3:n) {
-    win <- dmt[(i - 2L):i]
-    if (all(is.na(win))) next
-    t3[i] <- mean(win, na.rm = TRUE)
+  if (n < 33L) {
+    cli::cli_abort(c(
+      "The record is too short for EHF: {n} day{?s}, and at least 33 are needed.",
+      "i" = "EHF compares a 3-day mean with the 30 days before it."
+    ))
   }
+
+  # T(i, 3): trailing 3-day mean of DMT (i-2..i). All three days are needed:
+  # a mean over the days present would turn one warm day into a heatwave.
+  t3 <- rep(NA_real_, n)
+  t3[3:n] <- (dmt[1:(n - 2L)] + dmt[2:(n - 1L)] + dmt[3:n]) / 3
 
   # T(i, 30): mean of DMT over the 30 days BEFORE the recent 3-day window
   # (i-32..i-3). Requires at least 33 days of history.
@@ -115,8 +119,11 @@
 #'   `period` is then the 1 July on which the year starts.
 #'
 #' @details
-#' A year with more than 15 days of missing EHF is `NA`. EHF needs the 32
-#' preceding days, so the first year of a record is usually `NA`.
+#' EHF needs all three days of the 3-day mean, so one missing day leaves
+#' three days without EHF; the 30-day mean uses the days available. A year
+#' with more than 15 days of missing EHF is `NA`. EHF also needs the 32
+#' preceding days, so the first year of a record is usually `NA` and a
+#' record of fewer than 33 days is an error.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'

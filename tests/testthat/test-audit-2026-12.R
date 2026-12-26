@@ -464,3 +464,102 @@ test_that("a record too short to fit is an error", {
   expect_equal(nrow(ck_spi(d$x, d$dates, 1)), 36)
   expect_error(ck_spei(d$x, 0 * d$x, d$dates, 1, "gev"), "at least 4")
 })
+
+# Heat, cold and comfort -----------------------------------------------------
+
+test_that("wind chill is NA on a day with a missing input", {
+  # The 2001 North American formula
+  formula <- function(t, v) 13.12 + 0.6215 * t - 11.37 * v^0.16 + 0.3965 * t * v^0.16
+  r <- ck_wind_chill(c(NA, 15, 0, -5, 0), c(20, 20, 15, NA, 3))$value
+  expect_equal(r, c(NA, 15, formula(0, 15), NA, 0)) # was an error
+})
+
+test_that("EHF needs all three days of its three-day mean", {
+  dates <- audit_dates("1990-01-01", "1991-12-31")
+  day <- function(x) dates == as.Date(x)
+  mean_t <- rep(20, length(dates))
+  mean_t[seq(1, 360, 12)] <- 24 # so that the 95th percentile is above 20
+  mean_t[day("1991-07-10")] <- 32
+  gap <- mean_t
+  gap[day("1991-07-08") | day("1991-07-09")] <- NA
+  ehf <- function(x, stat) ck_ehf(x + 5, x - 5, dates, 1990L, 1990L, stat)$value[2]
+  # The warm day alone gives a three-day mean of 24, with the two days before
+  # it missing it was 32
+  t95 <- stats::quantile(mean_t[1:365], 0.95, type = 8, names = FALSE)
+  expect_equal(t95, 24)
+  expect_equal(ehf(mean_t, "max"), 0)
+  expect_equal(ehf(gap, "n_positive"), 0) # was 1
+  daily <- climatekit:::.ck_ehf_daily(gap + 5, gap - 5, dates, 1990L, 1990L)
+  expect_equal(dates[is.na(daily$t3)][-(1:2)], as.Date("1991-07-08") + 0:3)
+})
+
+test_that("EHF says when the record is too short", {
+  dates <- audit_dates("1970-01-01", "1970-01-20")
+  expect_error(ck_ehf(rep(30, 20), rep(20, 20), dates), "at least 33")
+  expect_error(ck_ehf(30, 20, dates[1]), "at least 33")
+})
+
+test_that("absolute heatwave magnitude and amplitude follow climpact", {
+  # climpact's get.hw.aspects(): HWM is the mean of the event means, HWA the
+  # peak of the event with the highest mean
+  dates <- audit_dates("1961-01-01", "1964-12-31")
+  t <- rep(24, length(dates))
+  short <- dates %in% (as.Date("1964-07-01") + 0:2)
+  long <- dates %in% (as.Date("1964-08-01") + 0:8)
+  t[short] <- c(37, 38, 39)
+  t[long] <- c(33, 33, 33, 33, 42, 33, 33, 33, 33)
+  one <- function(f, x, ...) f(x, dates, 1961L, 1963L, ...)$value[4]
+  expect_equal(one(ck_hwn, t), 2)
+  expect_equal(one(ck_hwm, t, mode = "absolute"), mean(c(38, 34))) # was 35
+  expect_equal(one(ck_hwa, t, mode = "absolute"), 39)              # was 42
+  # The default is measured from the threshold, 24 here, over all event days
+  expect_equal(one(ck_hwm, t), mean(c(t[short], t[long]) - 24))
+  expect_equal(one(ck_hwa, t), 42 - 24)
+  # Cold waves are the mirror image
+  expect_equal(one(ck_cwm, -t, mode = "absolute"), -36)
+  expect_equal(one(ck_cwa, -t, mode = "absolute"), -39)
+  expect_equal(one(ck_cwa, -t), 18)
+  for (nm in c("hwm", "hwa", "cwm", "cwa")) {
+    expect_match(ck_metadata(nm)$description, "threshold")
+  }
+})
+
+test_that("the heat index adjustments apply only to the full regression", {
+  # NWS procedure, in degrees F: the simple formula below 80, otherwise the
+  # regression with its adjustments
+  nws <- function(t, rh) {
+    simple <- 0.5 * (t + 61 + (t - 68) * 1.2 + rh * 0.094)
+    if (simple < 80) return(simple)
+    hi <- -42.379 + 2.04901523 * t + 10.14333127 * rh - 0.22475541 * t * rh -
+      6.83783e-3 * t^2 - 5.481717e-2 * rh^2 + 1.22874e-3 * t^2 * rh +
+      8.5282e-4 * t * rh^2 - 1.99e-6 * t^2 * rh^2
+    if (rh < 13 && t >= 80 && t <= 112) {
+      hi <- hi - (13 - rh) / 4 * sqrt((17 - abs(t - 95)) / 17)
+    }
+    if (rh > 85 && t >= 80 && t <= 87) {
+      hi <- hi + (rh - 85) / 10 * (87 - t) / 5
+    }
+    hi
+  }
+  grid <- expand.grid(t = seq(70, 115, by = 1), rh = seq(1, 99, by = 2))
+  expected <- mapply(nws, grid$t, grid$rh)
+  r <- ck_heat_index((grid$t - 32) * 5 / 9, grid$rh)$value
+  expect_equal(r, (expected - 32) * 5 / 9)
+  # 81 F and 5 per cent: 79.0 F, not 78.2
+  expect_equal(ck_heat_index((81 - 32) * 5 / 9, 5)$value * 9 / 5 + 32, 79.035)
+})
+
+test_that("spell indices are NA, not 0, when the reference period has no data", {
+  x <- audit_climate()
+  before <- x$dates < as.Date("1965-01-01")
+  x$tmax[before] <- NA
+  x$tmin[before] <- NA
+  hot <- list(ck_wsdi, ck_hwn, ck_hwf, ck_hwd)
+  cold <- list(ck_csdi, ck_cwn, ck_cwf, ck_cwd)
+  for (f in hot) {
+    expect_true(all(is.na(f(x$tmax, x$dates, 1961L, 1964L)$value))) # was 0
+  }
+  for (f in cold) {
+    expect_true(all(is.na(f(x$tmin, x$dates, 1961L, 1964L)$value)))
+  }
+})

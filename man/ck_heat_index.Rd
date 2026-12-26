@@ -16,7 +16,10 @@ A data frame with columns \code{value}, \code{index}, and \code{unit}.
 }
 \description{
 Compute the heat index (apparent temperature) using the Rothfusz
-regression equation used by the US National Weather Service.
+regression equation used by the US National Weather Service, with its
+adjustments for very dry and very humid air. As in the NWS procedure, a
+simpler formula is used, without adjustment, when it gives less than 80
+degrees F (26.7 degrees C).
 }
 \examples{
 ck_heat_index(tavg = c(30, 35, 40), humidity = c(60, 70, 50))

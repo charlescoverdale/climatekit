@@ -109,6 +109,34 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 * `ck_spi()` and `ck_spei()` stop with an explanation when no calendar
   month has enough years to fit. They returned an empty table.
 
+### Heat, cold and comfort
+
+* `ck_ehf()` needs all three days of its three-day mean. It averaged
+  whichever were present, so one warm day after two missing ones could
+  count as a heatwave. **Results change** for records with gaps: a maximum
+  EHF of 7.62 next to a gap is now -3.02, the value of the complete record.
+  A record under 33 days stops with an explanation.
+
+* `ck_hwm()` and `ck_hwa()` with `mode = "absolute"` follow climpact, as
+  the help page said: HWM is the mean of the heatwaves' mean temperatures,
+  and HWA the peak of the heatwave with the highest mean. They pooled all
+  heatwave days. **Results change**: in one test HWM went from 34.83 to
+  35.89 and HWA from 40 to 38. `ck_cwm()` and `ck_cwa()` mirror them. The
+  default, `mode = "excess"`, is unchanged, and `ck_metadata()` and
+  `ck_catalogue()` now describe it.
+
+* `ck_wsdi()`, `ck_csdi()` and the heatwave and cold-wave counts are `NA`
+  when the reference period holds no data for the calendar day, as on a
+  grid cell whose record starts later. They were 0.
+
+* `ck_heat_index()` applies the National Weather Service's dry-air
+  adjustment only where its regression is used. **Results change** near 27
+  degrees C in very dry air: 27.2 degrees and 5 per cent humidity gave
+  25.66 and now gives 26.13.
+
+* `ck_wind_chill()` returns `NA` for a day with a missing input. It stopped
+  with an error, or set the value to `NA` only in some cases.
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.

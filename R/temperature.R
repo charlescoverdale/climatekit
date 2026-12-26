@@ -698,10 +698,11 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 
   thresholds <- .calendar_day_percentile(tmax, dates, 0.90,
                                          ref_start, ref_end, window = 5L)
-  above <- !is.na(tmax) & tmax > thresholds[.calendar_day(dates)]
+  above <- tmax > thresholds[.calendar_day(dates)]
   in_spell <- .find_spells(above, as.integer(min_spell))
 
-  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(tmax))
+  # A day without a value or a threshold cannot be judged, so it is missing
+  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(above))
   build_result(result$periods, result$values, "wsdi", "days", "annual")
 }
 
@@ -736,10 +737,10 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 
   thresholds <- .calendar_day_percentile(tmin, dates, 0.10,
                                          ref_start, ref_end, window = 5L)
-  below <- !is.na(tmin) & tmin < thresholds[.calendar_day(dates)]
+  below <- tmin < thresholds[.calendar_day(dates)]
   in_spell <- .find_spells(below, as.integer(min_spell))
 
-  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(tmin))
+  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(below))
   build_result(result$periods, result$values, "csdi", "days", "annual")
 }
 

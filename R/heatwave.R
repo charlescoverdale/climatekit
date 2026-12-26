@@ -11,9 +11,13 @@
 # - HWN / CWN: number of events
 # - HWF / CWF: frequency (total days in events)
 # - HWD / CWD: duration (longest event in days)
-# - HWM / CWM: magnitude (mean excess of TX over the threshold, or
-#   threshold minus TN, on event days)
-# - HWA / CWA: amplitude (peak excess on event days)
+# - HWM / CWM: magnitude (by default the mean excess of TX over the
+#   threshold, or threshold minus TN, on event days)
+# - HWA / CWA: amplitude (by default the peak excess on event days)
+#
+# With `mode = "absolute"`, HWM and HWA follow climpact: the mean over
+# events of each event's mean temperature, and the peak temperature of the
+# event with the highest mean.
 #
 # Note: `ck_cwd` here is ET-SCI Cold Wave Duration; the ETCCDI CWD
 # (Consecutive Wet Days) is a different index and lives in
@@ -34,9 +38,11 @@
 #'
 #' `m_excess` and `a_excess` are the mean and peak of (value - threshold)
 #' for `op = ">"` heatwaves, or (threshold - value) for `op = "<"` cold
-#' waves (always non-negative). `m_value` is the mean of raw values on
-#' event days. `a_extreme` is the max raw value on event days for `op =
-#' ">"` and the min raw value for `op = "<"`. Magnitudes are NA for seasons
+#' waves (always non-negative). `m_value` is the mean of the event means of
+#' the raw values, and `a_extreme` the peak raw value of the most intense
+#' event, both as in climpact: for `op = ">"` the max in the event with the
+#' highest mean, for `op = "<"` the min in the event with the lowest. The
+#' first event wins a tie. Magnitudes are NA for seasons
 #' with no events; everything is NA for seasons with more than 15 missing
 #' days.
 #' @noRd
@@ -79,14 +85,20 @@
       return(c(0, 0, 0, NA_real_, NA_real_, NA_real_, NA_real_))
     }
     lens <- ev_end[k] - ev_start[k] + 1L
-    days <- unlist(Map(seq.int, ev_start[k], ev_end[k]))
-    ex <- excess[days]
-    val <- v[days]
-    c(length(k), sum(lens), max(lens), mean(ex), max(ex), mean(val),
-      if (identical(op, ">")) max(val) else min(val))
+    events <- Map(seq.int, ev_start[k], ev_end[k])
+    ex <- excess[unlist(events)]
+    means <- vapply(events, function(i) mean(v[i]), numeric(1))
+    peak <- if (identical(op, ">")) {
+      max(v[events[[which.max(means)]]])
+    } else {
+      min(v[events[[which.min(means)]]])
+    }
+    c(length(k), sum(lens), max(lens), mean(ex), max(ex), mean(means), peak)
   })
   m <- matrix(unlist(rows), ncol = 7L, byrow = TRUE)
-  incomplete <- .incomplete_seasons(labels, !is.na(v), grid, sy, season, lat)
+  # A day without a value or a threshold cannot be judged, so it is missing
+  incomplete <- .incomplete_seasons(labels, !is.na(excess), grid, sy, season,
+                                    lat)
   m[incomplete, ] <- NA_real_
 
   data.frame(
@@ -247,15 +259,18 @@ ck_hwd <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Heatwave Magnitude (HWM)
 #'
-#' ET-SCI heatwave family index. Reports the mean magnitude of daily
-#' Tmax across all heatwave days in the year. `mode = "excess"`
-#' (default) gives the mean of (Tmax - threshold), matching the
-#' ET-SCI / climpact convention. `mode = "absolute"` gives the mean
-#' raw Tmax across heatwave days, matching Perkins-Alexander (2013).
-#' Returns `NA` for years with no heatwaves.
+#' Mean intensity of the year's heatwaves. `mode = "excess"` (default)
+#' gives the mean of (Tmax - threshold) over all heatwave days.
+#' `mode = "absolute"` gives the ET-SCI index, the mean over heatwaves of
+#' each one's mean Tmax (Perkins and Alexander 2013), as climpact does: a
+#' short heatwave counts as much as a long one. Returns `NA` for years with
+#' no heatwaves.
 #'
 #' @inheritParams ck_hwn
-#' @param mode One of `"excess"` (default) or `"absolute"`. See details.
+#' @param mode One of `"excess"` (default), in degrees above the threshold,
+#'   or `"absolute"`, the ET-SCI definition in degrees C.
+#'
+#' @inheritSection ck_hwa Comparison with climpact
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -284,15 +299,23 @@ ck_hwm <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Heatwave Amplitude (HWA)
 #'
-#' ET-SCI heatwave family index. Reports the peak magnitude of daily
-#' Tmax across all heatwave days in the year. `mode = "excess"`
-#' (default) gives the maximum of (Tmax - threshold). `mode =
-#' "absolute"` gives the maximum raw Tmax across heatwave days
-#' (matching Perkins-Alexander 2013). Returns `NA` for years with
-#' no heatwaves.
+#' Peak intensity of the year's heatwaves. `mode = "excess"` (default)
+#' gives the largest (Tmax - threshold) on any heatwave day. `mode =
+#' "absolute"` gives the ET-SCI index, the highest Tmax in the hottest
+#' heatwave, which is the one with the highest mean Tmax (Perkins and
+#' Alexander 2013), as climpact does. A hotter day in a heatwave with a
+#' lower mean does not count. Returns `NA` for years with no heatwaves.
 #'
 #' @inheritParams ck_hwn
-#' @param mode One of `"excess"` (default) or `"absolute"`. See details.
+#' @param mode One of `"excess"` (default), in degrees above the threshold,
+#'   or `"absolute"`, the ET-SCI definition in degrees C.
+#'
+#' @section Comparison with climpact:
+#' `mode = "absolute"` with `season = "summer"` follows climpact's
+#' definition, but values can still differ because climpact takes its
+#' percentiles over a 15-day window (5 days here), counts the last day or
+#' two of a heatwave that began before the season, and cuts a heatwave
+#' that outlasts the season 14 days after its end.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -439,14 +462,15 @@ ck_cwd <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Cold-Wave Magnitude (CWM)
 #'
-#' ET-SCI cold-wave family index. `mode = "excess"` (default) returns
-#' the mean of (threshold - Tmin) across cold-wave days, expressed as
-#' a positive magnitude. `mode = "absolute"` returns the mean raw
-#' Tmin across cold-wave days. Returns `NA` for years with no cold
-#' waves.
+#' Mean intensity of the year's cold waves. `mode = "excess"` (default)
+#' gives the mean of (threshold - Tmin) over all cold-wave days, a positive
+#' number. `mode = "absolute"` gives the mean over cold waves of each one's
+#' mean Tmin, the mirror image of [ck_hwm()]. Returns `NA` for years with
+#' no cold waves.
 #'
 #' @inheritParams ck_cwn
-#' @param mode One of `"excess"` (default) or `"absolute"`. See details.
+#' @param mode One of `"excess"` (default), in degrees below the threshold,
+#'   or `"absolute"`, in degrees C.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -475,14 +499,15 @@ ck_cwm <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Cold-Wave Amplitude (CWA)
 #'
-#' ET-SCI cold-wave family index. `mode = "excess"` (default) returns
-#' the peak (threshold - Tmin) across cold-wave days, expressed as a
-#' positive magnitude. `mode = "absolute"` returns the minimum raw
-#' Tmin across cold-wave days (the coldest event-day value). Returns
-#' `NA` for years with no cold waves.
+#' Peak intensity of the year's cold waves. `mode = "excess"` (default)
+#' gives the largest (threshold - Tmin) on any cold-wave day, a positive
+#' number. `mode = "absolute"` gives the lowest Tmin in the coldest cold
+#' wave, which is the one with the lowest mean Tmin, the mirror image of
+#' [ck_hwa()]. Returns `NA` for years with no cold waves.
 #'
 #' @inheritParams ck_cwn
-#' @param mode One of `"excess"` (default) or `"absolute"`. See details.
+#' @param mode One of `"excess"` (default), in degrees below the threshold,
+#'   or `"absolute"`, in degrees C.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'

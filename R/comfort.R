@@ -26,6 +26,7 @@ ck_wind_chill <- function(tavg, wind_speed) {
 
   # Only valid for T <= 10C and wind > 4.8 km/h; return tavg otherwise
   invalid <- tavg > 10 | wind_speed <= 4.8
+  invalid <- !is.na(invalid) & invalid
   wc[invalid] <- tavg[invalid]
 
   data.frame(
@@ -39,7 +40,10 @@ ck_wind_chill <- function(tavg, wind_speed) {
 #' Heat Index
 #'
 #' Compute the heat index (apparent temperature) using the Rothfusz
-#' regression equation used by the US National Weather Service.
+#' regression equation used by the US National Weather Service, with its
+#' adjustments for very dry and very humid air. As in the NWS procedure, a
+#' simpler formula is used, without adjustment, when it gives less than 80
+#' degrees F (26.7 degrees C).
 #'
 #' @param tavg Numeric vector of temperatures (degrees C).
 #' @param humidity Numeric vector of relative humidity (percent, 0-100).
@@ -65,8 +69,10 @@ ck_heat_index <- function(tavg, humidity) {
   # Steadman's simple formula first
   hi_simple <- 0.5 * (tf + 61.0 + (tf - 68.0) * 1.2 + humidity * 0.094)
 
-  # Use Rothfusz regression when simple formula > 80F
-  hi <- ifelse(hi_simple > 80,
+  # Use the Rothfusz regression when the simple formula gives 80F or more.
+  # The NWS adjustments correct the regression, so they apply only then.
+  full <- !is.na(hi_simple) & hi_simple >= 80
+  hi <- ifelse(full,
     -42.379 + 2.04901523 * tf + 10.14333127 * humidity -
       0.22475541 * tf * humidity - 6.83783e-03 * tf^2 -
       5.481717e-02 * humidity^2 + 1.22874e-03 * tf^2 * humidity +
@@ -75,7 +81,7 @@ ck_heat_index <- function(tavg, humidity) {
   )
 
   # NWS low-humidity adjustment
-  low_rh <- !is.na(humidity) & !is.na(tf) & humidity < 13 & tf > 80 & tf < 112
+  low_rh <- full & humidity < 13 & tf > 80 & tf < 112
   if (any(low_rh)) {
     adj1 <- ((13 - humidity[low_rh]) / 4) *
       sqrt(pmax((17 - abs(tf[low_rh] - 95)) / 17, 0))
@@ -83,7 +89,7 @@ ck_heat_index <- function(tavg, humidity) {
   }
 
   # NWS high-humidity adjustment
-  high_rh <- !is.na(humidity) & !is.na(tf) & humidity > 85 & tf >= 80 & tf <= 87
+  high_rh <- full & humidity > 85 & tf >= 80 & tf <= 87
   if (any(high_rh)) {
     adj2 <- ((humidity[high_rh] - 85) / 10) * ((87 - tf[high_rh]) / 5)
     hi[high_rh] <- hi[high_rh] + adj2
@@ -109,7 +115,7 @@ ck_heat_index <- function(tavg, humidity) {
 #'
 #' @return A data frame with columns `value`, `index`, and `unit`.
 #'
-#' @references Masterson, J., & Richardson, F. A. (1979). Humidex: A method
+#' @references Masterton, J., & Richardson, F. A. (1979). Humidex: A method
 #'   of quantifying human discomfort due to excessive heat and humidity.
 #'   Environment Canada.
 #'
