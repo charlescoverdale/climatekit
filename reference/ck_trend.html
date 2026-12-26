@@ -110,14 +110,16 @@ positives against power:</p><dl><dt><code>"pw"</code></dt>
 <dd><p>Pre-whitening (von Storch 1995). If the lag-1
 autocorrelation is significant at 5 per cent, that AR(1) component is
 removed before testing. Holds the false-positive rate at nominal but
-loses power, because a trend itself raises the lag-1 autocorrelation.</p></dd>
+loses power (Bayazit and Onoz 2007), because a trend itself raises
+the lag-1 autocorrelation.</p></dd>
 
 <dt><code>"tfpw"</code></dt>
 <dd><p>Trend-free pre-whitening (Yue et al. 2002). As <code>"pw"</code>,
 but the autocorrelation is estimated on the series detrended with
 Sen's slope and the trend is added back before testing. Keeps power
-but rejects even more often than no correction on trendless
-autocorrelated data (Bayazit and Onoz 2007).</p></dd>
+but, in the package's own simulations, rejects even more often than
+no correction on trendless autocorrelated data. Serinaldi and Kilsby
+(2016) also find the original method ineffective.</p></dd>
 
 <dt><code>"hamed_rao"</code></dt>
 <dd><p>The Hamed and Rao (1998) variance correction,
@@ -145,6 +147,10 @@ autocorrelated data. <em>Journal of Hydrology</em>, 204(1-4), 182-196.
 <p>Sen, P. K. (1968). Estimates of the regression coefficient based on
 Kendall's tau. <em>Journal of the American Statistical Association</em>,
 63(324), 1379-1389. <a href="https://doi.org/10.1080/01621459.1968.10480934" class="external-link">doi:10.1080/01621459.1968.10480934</a></p>
+<p>Serinaldi, F., &amp; Kilsby, C. G. (2016). The importance of prewhitening in
+change point analysis under persistence. <em>Stochastic Environmental
+Research and Risk Assessment</em>, 30(2), 763-777.
+<a href="https://doi.org/10.1007/s00477-015-1041-5" class="external-link">doi:10.1007/s00477-015-1041-5</a></p>
 <p>von Storch, H. (1995). Misuses of statistical analysis in climate
 research. In H. von Storch &amp; A. Navarra (Eds.), <em>Analysis of Climate
 Variability</em> (pp. 11-26). Springer. <a href="https://doi.org/10.1007/978-3-662-03167-4_2" class="external-link">doi:10.1007/978-3-662-03167-4_2</a></p>

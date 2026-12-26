@@ -345,8 +345,8 @@ otherwise.
   2002. and the Hamed and Rao (1998) variance correction. The
         documentation reports their false-positive rates: on
         autocorrelated noise, trend-free pre-whitening rejects more
-        often than no correction, as Bayazit and Onoz (2007) found, and
-        plain pre-whitening holds 5 per cent.
+        often than no correction, and plain pre-whitening holds 5 per
+        cent.
 
 - [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
   reports the missing days in each year or month and whether the period
