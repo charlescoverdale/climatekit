@@ -602,7 +602,8 @@ test_that("a gridded index equals the index of each cell, for every index", {
   expect_gt(nrow(tab), 40)
   cells <- lapply(1:4, function(i) audit_climate(dates, seed = i))
   set.seed(9)
-  gaps <- list(100:103, sample(n, 30), integer(0), seq_len(n))
+  # Gaps in one year only, as SPI needs three complete years of each month
+  gaps <- list(100:103, sample(1200:n, 30), integer(0), seq_len(n))
   for (i in seq_len(nrow(tab))) {
     v <- sub(",dates", "", tab$args[i])
     x <- t(vapply(cells, function(cell) {

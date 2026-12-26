@@ -162,7 +162,7 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 
 * The vignette on moving from climdex.pcic said that the bootstrap was not
   implemented; it is, as `bootstrap = TRUE`. It now lists the settings
-  under which all 27 ETCCDI indices agree, and what still differs.
+  under which the 27 ETCCDI indices agreed in tests, and what still differs.
 
 * The first README example converts text dates with `as.Date()`, and the
   Winkler example includes October. `?ck_humidex` cites Masterton, not

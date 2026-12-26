@@ -129,7 +129,7 @@ all.equal(as.numeric(old_fd), new_fd$value)
 all.equal(as.numeric(old_txx), new_txx$value)
 ```
 
-On a complete record all 27 indices agree to rounding error, once the options below are set to match. Where results differ, check these first:
+In tests on a complete simulated record, the 27 indices agreed to rounding error once the options below were set to match (the percentile-day indices were compared month by month). Where results differ, check these first:
 
 1. **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p; `center.mean.on.last.day = TRUE` in `climdex.rx5day()`; `spells.can.span.years = TRUE` in `climdex.wsdi()` and `climdex.csdi()`.
 2. **Missing days.** Both packages make a month `NA` when more than 3 days are missing, and a year `NA` when more than 15 are or when any of its months fails (from `climatekit` 0.3.0; earlier versions computed over whatever days were present). `ck_completeness()` shows which periods pass, and `options(climatekit.missing = "ignore")` turns the rule off. Two differences remain in periods that pass. `climdex.rx5day()` counts a missing day as 0 mm, while `ck_max_5day_precip()` leaves out five-day totals that contain one. In the Southern Hemisphere, `climdex.gsl()` applies only the 15-day limit, while `ck_growing_season()` applies the monthly one too.
