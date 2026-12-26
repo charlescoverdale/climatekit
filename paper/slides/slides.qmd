@@ -195,7 +195,7 @@ data-frame wrangling. 60 seconds.
 
 **Question.** *How have temperature, heat, rainfall, and drought indices changed at one long-record station over seven decades?*
 
-**Why this case.** A flagship long-record station on public data, and one record that exercises every index family in the package.
+**Why this case.** A long record on public data, with the daily temperatures and rainfall that most of the indices need.
 
 ::: notes
 Setup only. No results on this slide. Name the station, the period,
@@ -254,7 +254,7 @@ days. 30 seconds.
 
 \vspace{-0.3em}
 
-{\footnotesize\itshape Annual total (solid, $+45$ mm per decade) and R10mm days (dashed, $\times 50$ for scale, $+1.15$ per decade).}
+{\footnotesize\itshape Annual total on days with at least 1 mm (solid, $+45$ mm per decade) and R10mm days (dashed, $\times 50$ for scale, $+1.15$ per decade).}
 ```
 
 ::: notes
