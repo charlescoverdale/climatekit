@@ -15,8 +15,11 @@ ck_compute(data, index, ...)
 - data:
 
   A named list or data frame containing the required input vectors.
-  Column names should match function argument names (e.g. `tmin`,
-  `tmax`, `precip`, `dates`).
+  Names should match function argument names (e.g. `tmin`, `tmax`,
+  `precip`, `dates`). Any other element that matches an argument of the
+  index function is passed on too, such as `lat`, `wind` or `rh_min`;
+  the rest are ignored. In a data frame, a column for an argument that
+  takes one value, such as `lat`, must be constant.
 
 - index:
 
@@ -38,7 +41,8 @@ ck_compute(data, index, ...)
 - ...:
 
   Additional arguments passed to the underlying function (e.g. `period`,
-  `threshold`, `base`).
+  `threshold`, `base`). These take precedence over elements of `data`
+  with the same name.
 
 ## Value
 
@@ -47,11 +51,15 @@ A data frame as returned by the underlying `ck_*` function.
 ## Examples
 
 ``` r
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
 d <- data.frame(
-  dates = as.Date("2024-01-01") + 0:9,
-  tmin = c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+  dates = dates,
+  tmin = 4 - 7 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+    rnorm(length(dates), sd = 3)
 )
 ck_compute(d, "frost_days")
 #>       period value      index unit
-#> 1 2024-01-01     5 frost_days days
+#> 1 2023-01-01    99 frost_days days
+#> 2 2024-01-01   112 frost_days days
 ```

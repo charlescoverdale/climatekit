@@ -64,7 +64,8 @@ metric used by the Australian Bureau of Meteorology.</p>
 <span>  <span class="va">dates</span>,</span>
 <span>  ref_start <span class="op">=</span> <span class="fl">1961L</span>,</span>
 <span>  ref_end <span class="op">=</span> <span class="fl">1990L</span>,</span>
-<span>  stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"max"</span>, <span class="st">"n_positive"</span>, <span class="st">"sum_positive"</span><span class="op">)</span></span>
+<span>  stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"max"</span>, <span class="st">"n_positive"</span>, <span class="st">"sum_positive"</span><span class="op">)</span>,</span>
+<span>  season <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"calendar"</span>, <span class="st">"july_june"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -93,6 +94,13 @@ data covering the reference period.</p></dd>
 <dt id="arg-stat">stat<a class="anchor" aria-label="anchor" href="#arg-stat"></a></dt>
 <dd><p>One of <code>"max"</code>, <code>"n_positive"</code>, or <code>"sum_positive"</code>.</p></dd>
 
+
+<dt id="arg-season">season<a class="anchor" aria-label="anchor" href="#arg-season"></a></dt>
+<dd><p>Character. <code>"calendar"</code> (default) summarises calendar
+years. <code>"july_june"</code> summarises years starting 1 July, the Australian
+heatwave season, so a southern summer is not split at 31 December;
+<code>period</code> is then the 1 July on which the year starts.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -106,7 +114,12 @@ single-day intensity.</p></li>
 frequency-of-heatwave-conditions measure.</p></li>
 <li><p><code>"sum_positive"</code>: sum of EHF on days with <code>EHF &gt; 0</code>.
 A severity-weighted total.</p></li>
-</ul></div>
+</ul><p>EHF needs all three days of the 3-day mean, so one missing day leaves
+three days without EHF; the 30-day mean uses the days available. A year
+with more than 15 days of missing EHF is <code>NA</code>. EHF also needs the 32
+preceding days, so the first year of a record is usually <code>NA</code> and a
+record of fewer than 33 days is an error.</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Nairn, J. R., &amp; Fawcett, R. J. B. (2013). Defining heatwaves:

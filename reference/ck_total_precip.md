@@ -39,11 +39,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 Sub-threshold trace amounts are excluded. Pass `wet_day_threshold = 0`
 to recover the previous behaviour of summing all daily values.
 
-A missing day is not a dry day. A year with more than 15 missing days,
-or a month with more than 3, is `NA`: the ETCCDI completeness rule
-(Zhang et al. 2011), as in climdex.pcic. A day is missing when its value
-is `NA` or its date is absent from `dates`, so a partial first or last
-year of a record is `NA` too.
+A missing day is not a dry day. A month with more than 3 missing days is
+`NA`, and so is a year with more than 15 or with any month that fails:
+the ETCCDI completeness rule (Zhang et al. 2011), as in climdex.pcic. A
+day is missing when its value is `NA` or its date is absent from
+`dates`, so a partial first or last year of a record is `NA` too.
 
 ## Examples
 

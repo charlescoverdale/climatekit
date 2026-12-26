@@ -49,7 +49,15 @@ from a reference period (default 1961 to 1990).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ck_hwn</span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span>, ref_start <span class="op">=</span> <span class="fl">1961L</span>, ref_end <span class="op">=</span> <span class="fl">1990L</span>, min_spell <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ck_hwn</span><span class="op">(</span></span>
+<span>  <span class="va">tmax</span>,</span>
+<span>  <span class="va">dates</span>,</span>
+<span>  ref_start <span class="op">=</span> <span class="fl">1961L</span>,</span>
+<span>  ref_end <span class="op">=</span> <span class="fl">1990L</span>,</span>
+<span>  min_spell <span class="op">=</span> <span class="fl">3L</span>,</span>
+<span>  season <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"calendar"</span>, <span class="st">"july_june"</span>, <span class="st">"summer"</span><span class="op">)</span>,</span>
+<span>  lat <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -74,6 +82,22 @@ data covering the reference period.</p></dd>
 <dd><p>Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).</p></dd>
 
+
+<dt id="arg-season">season<a class="anchor" aria-label="anchor" href="#arg-season"></a></dt>
+<dd><p>Character. The period each value covers.
+<code>"calendar"</code> (default) is the calendar year. <code>"july_june"</code> is the year
+starting 1 July, which keeps a Southern Hemisphere summer in one
+period. <code>"summer"</code> is the extended summer of Perkins and Alexander
+(2013) and climpact, May to September in the north and November to
+March in the south: only days in it can be part of a heatwave, as in
+climpact. Seasons are labelled by their first day, so the 2019-20
+southern summer is <code>period</code> 2019-11-01.</p></dd>
+
+
+<dt id="arg-lat">lat<a class="anchor" aria-label="anchor" href="#arg-lat"></a></dt>
+<dd><p>Numeric latitude, needed for <code>season = "summer"</code>: its sign
+picks the hemisphere.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -84,6 +108,16 @@ the ET-SCI standard).</p></dd>
     <p>Single-threshold definition (TX-only). For the dual-threshold
 Perkins-Alexander variant (TX and TN both above 90th percentile) see
 <code>climpact</code>.</p>
+<p>Each heatwave belongs to the season in which it starts and keeps its
+full length, so a heatwave running across the end of a season is counted
+once. A gap in <code>dates</code> breaks a heatwave. A season with more than 15
+missing days is <code>NA</code> (see <code><a href="ck_completeness.html">ck_completeness()</a></code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Perkins, S. E., &amp; Alexander, L. V. (2013). On the measurement of
+heatwaves. <em>Journal of Climate</em>, 26(13), 4500-4517.
+<a href="https://doi.org/10.1175/JCLI-D-12-00383.1" class="external-link">doi:10.1175/JCLI-D-12-00383.1</a></p>
     </div>
 
     <div class="section level2">
@@ -100,6 +134,16 @@ Perkins-Alexander variant (TX and TN both above 90th percentile) see
 <span class="r-out co"><span class="r-pr">#&gt;</span> 29 1989-01-01     0   hwn events</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30 1990-01-01     0   hwn events</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31 1991-01-01     1   hwn events</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Southern Hemisphere extended summers (November to March)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu">ck_hwn</span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span>, season <span class="op">=</span> <span class="st">"summer"</span>, lat <span class="op">=</span> <span class="op">-</span><span class="fl">34</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        period value index   unit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 1986-11-01     0   hwn events</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 1987-11-01     1   hwn events</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29 1988-11-01     0   hwn events</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30 1989-11-01     0   hwn events</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 1990-11-01     0   hwn events</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 1991-11-01    NA   hwn events</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -37,6 +37,7 @@ CSV:
 
 library(climatekit)
 weather <- read.csv("my_weather_station.csv")
+weather$date <- as.Date(weather$date)  # read.csv() gives text; dates must be Dates
 ck_frost_days(weather$tmin, weather$date)
 ```
 
@@ -161,15 +162,18 @@ returns an audit table mapping every code to its `climatekit` function.
 ### ET-SCI heatwave family
 
 Period of \>= 3 consecutive days with TX above the calendar-day 90th
-percentile, plus cold-wave duals (TN below 10th percentile).
+percentile, plus cold-wave duals (TN below 10th percentile). Each
+function takes `season = "calendar"`, `"july_june"` or climpact’s
+extended `"summer"` (`"winter"` for cold waves, both with `lat`), and
+counts a spell once, in the season it starts.
 
 | Code | Function | Description |
 |----|----|----|
 | HWN | [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md) | Number of distinct heatwave events |
 | HWF | [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md) | Total days inside heatwave events |
 | HWD | [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md) | Longest heatwave duration |
-| HWM | `ck_hwm(mode = "excess" / "absolute")` | Mean magnitude across event days |
-| HWA | `ck_hwa(mode = "excess" / "absolute")` | Peak magnitude across event days |
+| HWM | `ck_hwm(mode = "excess" / "absolute")` | Mean excess over the threshold, or mean event temperature |
+| HWA | `ck_hwa(mode = "excess" / "absolute")` | Peak excess over the threshold, or peak of the hottest event |
 | CWN | [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md) | Cold-wave number |
 | CWF | [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md) | Cold-wave frequency |
 | CWD | [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md) | Cold-wave duration (note: ETCCDI also uses “CWD” for consecutive wet days, which is `ck_wet_days`) |
@@ -191,7 +195,7 @@ percentile, plus cold-wave duals (TN below 10th percentile).
 | Function | Description |
 |----|----|
 | `ck_huglin(lat)` | Huglin heliothermal index (viticulture) |
-| [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md) | Winkler index (wine region classification) |
+| `ck_winkler(lat)` | Winkler index (wine region classification, NH or SH) |
 | `ck_branas(lat)` | Branas hydrothermal index (disease pressure) |
 | `ck_first_frost(lat)` | First autumn frost date (NH or SH) |
 | `ck_last_frost(lat)` | Last spring frost date (NH or SH) |
@@ -203,6 +207,19 @@ percentile, plus cold-wave duals (TN below 10th percentile).
 | [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md) | Heat index (Rothfusz / NWS) |
 | [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md) | Canadian humidex |
 | [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md) | Simplified fire-danger proxy (use `cffdrs` for full FWI) |
+
+### Trends and data quality
+
+| Function | Description |
+|----|----|
+| `ck_trend(x, correction = "none" / "pw" / "tfpw" / "hamed_rao")` | Mann-Kendall test and Sen’s slope for any index series |
+| [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md) | Missing days per year or month, against the ETCCDI completeness rule |
+
+A missing day is not a dry or frost-free day: a month with more than 3
+missing days is `NA`, and so is a year with more than 15 or with any
+month that fails (the ETCCDI rule). Rows can be in any order; a missing
+or repeated date is an error. `options(climatekit.missing = "ignore")`
+turns this off.
 
 ### Discovery, dispatch, gridded
 
@@ -292,7 +309,7 @@ tmax_long <- tmin_long + 9
 pet <- ck_pet(tmin_long, tmax_long, lat = 51.5, dates = dates_long)
 
 # The default is the log-logistic of Vicente-Serrano et al. (2010); the GEV
-# is an alternative for water balances with heavy tails.
+# is the choice of Stagge et al. (2015) for Europe.
 spei <- ck_spei(precip, pet$value, dates_long, scale = 3, distribution = "gev")
 head(spei, 3)
 #>      period      value index          unit
@@ -323,9 +340,14 @@ ck_huglin(tmin_gs, tmax_gs, dates_gs, lat = 45)
 #>      period    value  index        unit
 #>  2024-01-01 1976.338 huglin degree-days
 
-# Winkler index (wine region classification)
-tavg_gs <- (tmin_gs + tmax_gs) / 2
-ck_winkler(tavg_gs, dates_gs)
+# Winkler index (wine region classification): April to October, or October to
+# April with a southern latitude such as lat = -35
+dates_wk <- seq(as.Date("2024-04-01"), as.Date("2024-10-31"), by = "day")
+set.seed(42)
+tavg_wk <- rnorm(length(dates_wk), mean = 17, sd = 4)
+ck_winkler(tavg_wk, dates_wk)
+#>      period    value   index        unit
+#>  2024-01-01 1481.527 winkler degree-days
 ```
 
 ------------------------------------------------------------------------
@@ -352,12 +374,12 @@ ck_first_frost(tmin_year, dates_year)
 ``` r
 
 # Heat index = apparent temperature from T + RH. Above ~40C is dangerous.
-ck_heat_index(tavg = c(30, 33, 36, 39), humidity = c(60, 65, 70, 75))
+ck_heat_index(tavg = c(30, 33, 36, 39), humidity = c(60, 55, 50, 40))
 #>     value      index unit
 #>  32.83203 heat_index   °C
-#>  41.40348 heat_index   °C
-#>  54.15086 heat_index   °C
-#>  71.75599 heat_index   °C
+#>  37.81307 heat_index   °C
+#>  43.13664 heat_index   °C
+#>  45.77358 heat_index   °C
 
 # Wind chill for cold conditions
 ck_wind_chill(tavg = c(-5, -10, -15), wind_speed = c(20, 30, 40))
@@ -367,6 +389,28 @@ ck_fire_danger(tavg = 35, humidity = 15, wind_speed = 30, precip = 0)
 ```
 
 ------------------------------------------------------------------------
+
+### Is it getting warmer?
+
+``` r
+
+# Sixty years of synthetic data with 0.3 degrees C of warming a decade
+set.seed(1)
+dates <- seq(as.Date("1961-01-01"), as.Date("2020-12-31"), by = "day")
+warming <- 0.03 * (as.integer(format(dates, "%Y")) - 1961)
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 4 + 7 * season + warming + rnorm(length(dates), sd = 3)
+tmax <- tmin + 9
+
+# Any index series goes straight into a Mann-Kendall test with Sen's slope.
+# "pw" pre-whitening keeps serial correlation from faking a trend.
+x <- rbind(ck_frost_days(tmin, dates), ck_txx(tmax, dates))
+ck_trend(x, correction = "pw")[, c("index", "n", "p_value", "slope",
+                                   "slope_lower", "slope_upper", "unit")]
+#>       index  n  p_value  slope slope_lower slope_upper            unit
+#>  frost_days 60 0.004824 -6.542      -7.436      -5.714 days per decade
+#>         txx 60 0.000776  0.275       0.135       0.425   °C per decade
+```
 
 ### Removing the in-base bias with the Zhang (2005) bootstrap
 
@@ -386,6 +430,7 @@ ck_tx10p(tmax, dates, ref_start = 1961L, ref_end = 1990L, bootstrap = TRUE)
 ck_ehf(tmax, tmin, dates, ref_start = 1961L, ref_end = 1990L, stat = "max")
 ck_ehf(tmax, tmin, dates, stat = "n_positive")    # heatwave-condition day count
 ck_ehf(tmax, tmin, dates, stat = "sum_positive")  # severity-weighted total
+ck_ehf(tmax, tmin, dates, stat = "max", season = "july_june") # southern summers whole
 ```
 
 ### FAO-56 Penman-Monteith reference evapotranspiration
@@ -613,6 +658,15 @@ Heat, fire, and wind indices
   : Wind Chill Temperature
 - [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
   : Fire Danger Index (Simplified)
+
+## Trends and data quality
+
+Test index series for trend; check record completeness
+
+- [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md)
+  : Trend test and slope for a climate index series
+- [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
+  : Data completeness by period
 
 ## Gridded / netCDF
 

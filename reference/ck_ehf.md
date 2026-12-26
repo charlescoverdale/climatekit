@@ -17,7 +17,8 @@ ck_ehf(
   dates,
   ref_start = 1961L,
   ref_end = 1990L,
-  stat = c("max", "n_positive", "sum_positive")
+  stat = c("max", "n_positive", "sum_positive"),
+  season = c("calendar", "july_june")
 )
 ```
 
@@ -45,6 +46,13 @@ ck_ehf(
 
   One of `"max"`, `"n_positive"`, or `"sum_positive"`.
 
+- season:
+
+  Character. `"calendar"` (default) summarises calendar years.
+  `"july_june"` summarises years starting 1 July, the Australian
+  heatwave season, so a southern summer is not split at 31 December;
+  `period` is then the 1 July on which the year starts.
+
 ## Value
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
@@ -61,6 +69,12 @@ Three annual summaries are exposed via the `stat` argument:
 
 - `"sum_positive"`: sum of EHF on days with `EHF > 0`. A
   severity-weighted total.
+
+EHF needs all three days of the 3-day mean, so one missing day leaves
+three days without EHF; the 30-day mean uses the days available. A year
+with more than 15 days of missing EHF is `NA`. EHF also needs the 32
+preceding days, so the first year of a record is usually `NA` and a
+record of fewer than 33 days is an error.
 
 ## References
 

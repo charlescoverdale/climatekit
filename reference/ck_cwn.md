@@ -8,7 +8,15 @@ distribution from a reference period (default 1961 to 1990).
 ## Usage
 
 ``` r
-ck_cwn(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_cwn(
+  tmin,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
+)
 ```
 
 ## Arguments
@@ -32,9 +40,32 @@ ck_cwn(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
   Integer. Minimum spell length in days (default 3, the ET-SCI
   standard).
 
+- season:
+
+  Character. The period each value covers. `"calendar"` (default) is the
+  calendar year. `"july_june"` is the year starting 1 July. `"winter"`
+  is the extended winter, November to March in the north and May to
+  September in the south (the mirror of the heatwave extended summer):
+  only days in it can be part of a cold wave. It keeps a Northern
+  Hemisphere winter in one period. Seasons are labelled by their first
+  day, so the 2009-10 northern winter is `period` 2009-11-01.
+
+- lat:
+
+  Numeric latitude, needed for `season = "winter"`: its sign picks the
+  hemisphere.
+
 ## Value
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
+
+## Details
+
+Each cold wave belongs to the season in which it starts and keeps its
+full length, so a cold wave running across the end of a season is
+counted once. A gap in `dates` breaks a cold wave. A season with more
+than 15 missing days is `NA` (see
+[`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)).
 
 ## Examples
 

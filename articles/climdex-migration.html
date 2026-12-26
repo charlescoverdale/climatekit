@@ -292,18 +292,34 @@ needed.</p>
 Pass other values to override:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ck_tx90p.html">ck_tx90p</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span>, ref_start <span class="op">=</span> <span class="fl">1981L</span>, ref_end <span class="op">=</span> <span class="fl">2010L</span><span class="op">)</span></span></code></pre></div>
-<p><strong>In-base bootstrap.</strong> <code>climdex.pcic</code>
-implements the Zhang et al. (2005) in-base bootstrap to remove the
-self-inclusion bias for years inside the reference period.
-<code>climatekit</code> does <strong>not</strong> implement the
-bootstrap in v0.2.0. Years inside the reference period therefore show a
-small bias (this is documented in each function’s roxygen). For
-climate-change attribution work, restrict interpretation to years
-outside the reference window, or apply the bootstrap externally. Future
-versions may add it.</p>
+<p><strong>In-base bootstrap.</strong> <code>climdex.pcic</code> always
+applies the Zhang et al. (2005) in-base bootstrap, which removes the
+self-inclusion bias for years inside the reference period. In
+<code>climatekit</code> it is an option, off by default because it is
+slow. Turn it on to reproduce <code>climdex.pcic</code>, and for any
+trend that runs across the end of the reference period:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ck_tx90p.html">ck_tx90p</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span>, bootstrap <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Calendar-day window.</strong> Both packages use a 5-day
 window centred on each day of year for percentile estimation, pooled
-across the reference period.</p>
+across the reference period. Both work on a 365-day calendar: 29
+February uses the threshold of 28 February and is left out of the
+reference sample.</p>
+<p><strong>Five-day precipitation.</strong>
+<code><a href="../reference/ck_max_5day_precip.html">ck_max_5day_precip()</a></code> gives each five-day total to the month
+or year that holds its last day, the ETCCDI definition.
+<code>climdex.rx5day()</code> uses the middle day unless you pass
+<code>center.mean.on.last.day = TRUE</code>, so the two can differ when
+a storm crosses a month or year end.</p>
+<p><strong>Spells across the year end.</strong>
+<code><a href="../reference/ck_dry_days.html">ck_dry_days()</a></code> and <code><a href="../reference/ck_wet_days.html">ck_wet_days()</a></code> count a spell
+at its full length in the year it ends, the <code>climdex.pcic</code>
+default. <code>span_years = FALSE</code> matches
+<code>spells.can.span.years = FALSE</code>. <code><a href="../reference/ck_wsdi.html">ck_wsdi()</a></code> and
+<code><a href="../reference/ck_csdi.html">ck_csdi()</a></code> also let a spell run across 31 December and count
+its days in the year they fall in, which is
+<code>spells.can.span.years = TRUE</code>; for those two, the
+<code>climdex.pcic</code> default is <code>FALSE</code>.</p>
 <p><strong>Spell-counting conventions.</strong> Both packages use 6 days
 minimum for WSDI / CSDI. <code>climatekit</code>’s ET-SCI heatwave
 family uses 3 days minimum (<code>min_spell = 3L</code>), matching
@@ -315,7 +331,7 @@ ET-SCI / <code>climpact</code>.</p>
 <p>When migrating a real station record, sanity-check the new outputs
 against your previous <code>climdex.pcic</code> runs at the annual
 scale:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Old climdex.pcic outputs</span></span>
 <span><span class="va">old_fd</span> <span class="op">&lt;-</span> <span class="fu">climdex.fd</span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span>
 <span><span class="va">old_txx</span> <span class="op">&lt;-</span> <span class="fu">climdex.txx</span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span>
@@ -324,36 +340,38 @@ scale:</p>
 <span><span class="va">new_fd</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span></span>
 <span><span class="va">new_txx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ck_txx.html">ck_txx</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Compare; expect agreement up to NA-handling and base-period self-inclusion</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">old_fd</span>, <span class="va">new_fd</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">old_txx</span>, <span class="va">new_txx</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span></code></pre></div>
-<p>Most ETCCDI indices are NA-handling-tolerant by construction.
-Differences typically come from:</p>
+<span><span class="co"># Compare</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">old_fd</span><span class="op">)</span>, <span class="va">new_fd</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">old_txx</span><span class="op">)</span>, <span class="va">new_txx</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span></code></pre></div>
+<p>In tests on a complete simulated record, the 27 indices agreed to
+rounding error once the options below were set to match (the
+percentile-day indices were compared month by month). Where results
+differ, check these first:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Default missing-day handling.</strong>
-<code>climdex.pcic</code> makes a month <code>NA</code> when more than 3
-days are missing and a year <code>NA</code> when more than 15 are.
-<code>climatekit</code> applies that rule to
-<code><a href="../reference/ck_total_precip.html">ck_total_precip()</a></code>, <code><a href="../reference/ck_r95p.html">ck_r95p()</a></code>,
-<code><a href="../reference/ck_r99p.html">ck_r99p()</a></code> and <code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code>; the other
-indices do not enforce it yet, so check completeness before comparing
-them on records with gaps.</li>
+<strong>Options.</strong> <code>bootstrap = TRUE</code> for TX10p,
+TN10p, TX90p and TN90p; <code>center.mean.on.last.day = TRUE</code> in
+<code>climdex.rx5day()</code>; <code>spells.can.span.years = TRUE</code>
+in <code>climdex.wsdi()</code> and <code>climdex.csdi()</code>.</li>
 <li>
-<strong>In-base bootstrap.</strong> Percentile indices differ inside
-the base period unless you ask for the correction. Pass
-<code>bootstrap = TRUE</code> to <code><a href="../reference/ck_tx10p.html">ck_tx10p()</a></code>,
-<code><a href="../reference/ck_tn10p.html">ck_tn10p()</a></code>, <code><a href="../reference/ck_tx90p.html">ck_tx90p()</a></code> or
-<code><a href="../reference/ck_tn90p.html">ck_tn90p()</a></code> to apply the Zhang et al. (2005) leave-one-out
-resampling that <code>climdex.pcic</code> uses by default. It is off by
-default here because it is expensive.</li>
+<strong>Missing days.</strong> Both packages make a month
+<code>NA</code> when more than 3 days are missing, and a year
+<code>NA</code> when more than 15 are or when any of its months fails
+(from <code>climatekit</code> 0.3.0; earlier versions computed over
+whatever days were present). <code><a href="../reference/ck_completeness.html">ck_completeness()</a></code> shows which
+periods pass, and <code>options(climatekit.missing = "ignore")</code>
+turns the rule off. Two differences remain in periods that pass.
+<code>climdex.rx5day()</code> counts a missing day as 0 mm, while
+<code><a href="../reference/ck_max_5day_precip.html">ck_max_5day_precip()</a></code> leaves out five-day totals that
+contain one. In the Southern Hemisphere, <code>climdex.gsl()</code>
+applies only the 15-day limit, while <code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code>
+applies the monthly one too.</li>
 <li>
-<strong>Calendar leap-day handling.</strong> Both packages handle
-DOY 60 (29 February) without special-casing in v0.2.0.</li>
+<strong>Ties.</strong> A day that equals its percentile threshold
+exactly can count as an exceedance in <code>climdex.pcic</code>, whose
+thresholds are sometimes off in the last binary digit. This can move a
+monthly percentage by one day.</li>
 </ol>
-<p>For all other ETCCDI 27 indices, <code>climatekit</code> and
-<code>climdex.pcic</code> should agree to within numerical noise on the
-same input.</p>
 </div>
 <div class="section level2">
 <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a>

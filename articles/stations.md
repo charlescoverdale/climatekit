@@ -7,7 +7,7 @@ the 27 ETCCDI indices plus heatwave, drought and agroclimatic families,
 from plain vectors of daily temperature and rainfall. It makes no API
 calls of its own, so the data here comes from NOAA’s GHCN-Daily archive
 through [readnoaa](https://charlescoverdale.github.io/readnoaa/). The
-records here were downloaded on 15 December 2026 from GHCN-Daily version
+records here were downloaded on 26 December 2026 from GHCN-Daily version
 3.35 and run to the end of 2025.
 
 This article tells five stories with five long station records. Each
@@ -22,33 +22,21 @@ library(climatekit)
 library(readnoaa)
 ```
 
-One helper does the fetching. GHCN-Daily simply leaves out days with no
-observation, so the helper pads each record to one row per calendar day.
-Gaps then show up as `NA`, and the indices that look at runs of days
-(heat spells, growing seasons, accumulated rainfall) never mistake two
-days a week apart for neighbours.
+One helper does the fetching.
 
 ``` r
 
 station_days <- function(id, from, to = "2025-12-31") {
-  x <- noaa_daily(id, from, to, datatypes = c("TMAX", "TMIN", "PRCP"))
-  days <- data.frame(date = seq(as.Date(from), as.Date(to), by = "day"))
-  merge(days, x[, c("date", "tmax", "tmin", "prcp")], all.x = TRUE)
+  noaa_daily(id, from, to, datatypes = c("TMAX", "TMIN", "PRCP"))
 }
 ```
 
-Counting indices such as frost days skip missing days, so a year with a
-month of gaps would look a month less frosty than it was. Throughout, a
-year (or a month, for the monthly charts) is kept only when at least 97%
-of its days have a reading.
-
-``` r
-
-complete_years <- function(x, vars = c("tmax", "tmin"), min_share = 0.97) {
-  ok <- tapply(stats::complete.cases(x[vars]), year_of(x$date), mean)
-  as.integer(names(ok)[ok >= min_share])
-}
-```
+Old records have gaps, and GHCN-Daily simply leaves out a day with no
+observation. climatekit counts such a day as missing and never joins the
+days either side of it. It follows the rule of the climate-extremes
+community: a month with more than three missing days has no value, and
+nor does a year with more than fifteen, or with any month that fails.
+Those years come back as `NA`, and each chart below leaves them out.
 
 ## 1. Phoenix’s nights no longer cool off
 
@@ -62,17 +50,15 @@ phx <- station_days("USW00023183", "1933-01-01")
 
 nights <- ck_tropical_nights(phx$tmin, phx$date, period = "monthly")
 
-# Keep months with a reading on at least 97% of days
-obs <- tapply(!is.na(phx$tmin), format(phx$date, "%Y-%m"), mean)
-nights <- nights[obs[format(nights$period, "%Y-%m")] >= 0.97, ]
+nights <- nights[!is.na(nights$value), ]
 
 nights$year  <- year_of(nights$period)
 nights$month <- as.integer(format(nights$period, "%m"))
 
-annual <- tapply(nights$value, nights$year, sum)
-annual <- annual[names(annual) %in% complete_years(phx, "tmin")]
-then <- mean(annual[names(annual) %in% 1948:1957])
-now  <- mean(annual[names(annual) %in% 2016:2025])
+annual <- ck_tropical_nights(phx$tmin, phx$date)
+annual$year <- year_of(annual$period)
+then <- mean(annual$value[annual$year %in% 1948:1957], na.rm = TRUE)
+now  <- mean(annual$value[annual$year %in% 2016:2025], na.rm = TRUE)
 round(c(`1948-57` = then, `2016-25` = now))
 #> 1948-57 2016-25 
 #>      94     157
@@ -111,7 +97,7 @@ nyc <- station_days("USW00094728", "1869-01-01")
 
 frost <- ck_frost_days(nyc$tmin, nyc$date)
 frost$year <- year_of(frost$period)
-frost <- frost[frost$year %in% complete_years(nyc), ]
+frost <- frost[!is.na(frost$value), ]
 
 # Thirty-year averages at each end of the record
 early <- mean(frost$value[frost$year %in% 1870:1899])
@@ -150,7 +136,7 @@ ox <- station_days("UK000056225", "1814-01-01")
 
 txx <- ck_txx(ox$tmax, ox$date)
 txx$year <- year_of(txx$period)
-txx <- txx[txx$year %in% complete_years(ox, "tmax"), ]
+txx <- txx[!is.na(txx$value), ]
 
 # The record as it stood at the end of each year
 txx$record <- cummax(txx$value)
@@ -179,7 +165,7 @@ Early readings come with a caveat: thermometers before the late
 nineteenth century were not housed in the standard louvred screen, which
 can bias summer maxima. The Radcliffe record has been carefully kept,
 but its first decades are best read as approximate. Recent years have
-gaps too, so 2023, 2024 and 2025 fall below the 97% rule and are left
+gaps too, so 2023, 2024 and 2025 have too many missing days and are left
 off the chart.
 
 ## 4. Heatwaves, measured the Australian way
@@ -202,7 +188,7 @@ adl <- station_days("ASN00023034", "1955-01-01")
 ehf <- ck_ehf(adl$tmax, adl$tmin, adl$date, ref_start = 1961, ref_end = 1990,
               stat = "sum_positive")
 ehf$year <- year_of(ehf$period)
-ehf <- ehf[ehf$year %in% complete_years(adl), ]
+ehf <- ehf[!is.na(ehf$value), ]
 
 worst <- head(ehf[order(-ehf$value), c("year", "value")], 10)
 worst
@@ -259,7 +245,7 @@ spei <- ck_spei(mel$prcp, pet$value, mel$date, scale = 12)
 
 spei[which.min(spei$value), c("period", "value")]
 #>          period     value
-#> 1829 2007-05-01 -2.527495
+#> 1826 2007-05-01 -2.527495
 ```
 
 ![Bar chart of the 12-month SPEI drought index at Melbourne, monthly

@@ -1,10 +1,11 @@
 # Cold-Wave Amplitude (CWA)
 
-ET-SCI cold-wave family index. `mode = "excess"` (default) returns the
-peak (threshold - Tmin) across cold-wave days, expressed as a positive
-magnitude. `mode = "absolute"` returns the minimum raw Tmin across
-cold-wave days (the coldest event-day value). Returns `NA` for years
-with no cold waves.
+Peak intensity of the year's cold waves. `mode = "excess"` (default)
+gives the largest (threshold - Tmin) on any cold-wave day, a positive
+number. `mode = "absolute"` gives the lowest Tmin in the coldest cold
+wave, which is the one with the lowest mean Tmin, the mirror image of
+[`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md).
+Returns `NA` for years with no cold waves.
 
 ## Usage
 
@@ -15,7 +16,9 @@ ck_cwa(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute")
+  mode = c("excess", "absolute"),
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
 )
 ```
 
@@ -42,7 +45,23 @@ ck_cwa(
 
 - mode:
 
-  One of `"excess"` (default) or `"absolute"`. See details.
+  One of `"excess"` (default), in degrees below the threshold, or
+  `"absolute"`, in degrees C.
+
+- season:
+
+  Character. The period each value covers. `"calendar"` (default) is the
+  calendar year. `"july_june"` is the year starting 1 July. `"winter"`
+  is the extended winter, November to March in the north and May to
+  September in the south (the mirror of the heatwave extended summer):
+  only days in it can be part of a cold wave. It keeps a Northern
+  Hemisphere winter in one period. Seasons are labelled by their first
+  day, so the 2009-10 northern winter is `period` 2009-11-01.
+
+- lat:
+
+  Numeric latitude, needed for `season = "winter"`: its sign picks the
+  hemisphere.
 
 ## Value
 

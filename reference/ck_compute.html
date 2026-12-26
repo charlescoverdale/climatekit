@@ -55,8 +55,11 @@ is selected at runtime.</p>
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>A named list or data frame containing the required input
-vectors. Column names should match function argument names (e.g.
-<code>tmin</code>, <code>tmax</code>, <code>precip</code>, <code>dates</code>).</p></dd>
+vectors. Names should match function argument names (e.g. <code>tmin</code>,
+<code>tmax</code>, <code>precip</code>, <code>dates</code>). Any other element that matches an argument
+of the index function is passed on too, such as <code>lat</code>, <code>wind</code> or
+<code>rh_min</code>; the rest are ignored. In a data frame, a column for an
+argument that takes one value, such as <code>lat</code>, must be constant.</p></dd>
 
 
 <dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
@@ -72,7 +75,8 @@ days. The unambiguous aliases <code>"consecutive_wet_days"</code>,
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to the underlying function (e.g.
-<code>period</code>, <code>threshold</code>, <code>base</code>).</p></dd>
+<code>period</code>, <code>threshold</code>, <code>base</code>). These take precedence over elements of
+<code>data</code> with the same name.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -82,13 +86,17 @@ days. The unambiguous aliases <code>"consecutive_wet_days"</code>,
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  dates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span>,</span></span>
-<span class="r-in"><span>  tmin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2023-01-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-12-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  dates <span class="op">=</span> <span class="va">dates</span>,</span></span>
+<span class="r-in"><span>  tmin <span class="op">=</span> <span class="fl">4</span> <span class="op">-</span> <span class="fl">7</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">dates</span>, <span class="st">"%j"</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">15</span><span class="op">)</span> <span class="op">/</span> <span class="fl">365</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ck_compute</span><span class="op">(</span><span class="va">d</span>, <span class="st">"frost_days"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       period value      index unit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2024-01-01     5 frost_days days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2023-01-01    99 frost_days days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2024-01-01   112 frost_days days</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

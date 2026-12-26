@@ -83,11 +83,11 @@ strictly below this threshold are excluded from the sum. Default 1.</p></dd>
     <p>Sub-threshold trace amounts are excluded. Pass
 <code>wet_day_threshold = 0</code> to recover the previous behaviour of
 summing all daily values.</p>
-<p>A missing day is not a dry day. A year with more than 15 missing days,
-or a month with more than 3, is <code>NA</code>: the ETCCDI completeness rule
-(Zhang et al. 2011), as in climdex.pcic. A day is missing when its value
-is <code>NA</code> or its date is absent from <code>dates</code>, so a partial first or last
-year of a record is <code>NA</code> too.</p>
+<p>A missing day is not a dry day. A month with more than 3 missing days is
+<code>NA</code>, and so is a year with more than 15 or with any month that fails:
+the ETCCDI completeness rule (Zhang et al. 2011), as in climdex.pcic. A
+day is missing when its value is <code>NA</code> or its date is absent from
+<code>dates</code>, so a partial first or last year of a record is <code>NA</code> too.</p>
     </div>
 
     <div class="section level2">

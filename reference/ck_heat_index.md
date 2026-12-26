@@ -1,7 +1,10 @@
 # Heat Index
 
 Compute the heat index (apparent temperature) using the Rothfusz
-regression equation used by the US National Weather Service.
+regression equation used by the US National Weather Service, with its
+adjustments for very dry and very humid air. As in the NWS procedure, a
+simpler formula is used, without adjustment, when it gives less than 80
+degrees F (26.7 degrees C).
 
 ## Usage
 
@@ -22,6 +25,13 @@ ck_heat_index(tavg, humidity)
 ## Value
 
 A data frame with columns `value`, `index`, and `unit`.
+
+## Details
+
+The NWS says that the regression does not hold in extreme heat and
+humidity, beyond the data behind it, and its chart stops at 137 degrees
+F (58.3 degrees C). Take higher values as a sign of danger, not a
+measurement.
 
 ## References
 

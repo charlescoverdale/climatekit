@@ -76,7 +76,8 @@ ck_pet_pm(
 ## Value
 
 A data frame with columns `date`, `value`, `index` (`"pet_pm"`), and
-`unit`.
+`unit`, one row per input row. `value` is `NA` on a day with a missing
+input.
 
 ## Details
 

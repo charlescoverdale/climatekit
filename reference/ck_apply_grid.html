@@ -83,14 +83,19 @@ example <code>period = "annual"</code>, <code>ref_start</code>, <code>ref_end</c
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A SpatRaster with one layer per output period (layer names
-are the period labels).</p>
+    <p>A SpatRaster with one layer for each period returned for any
+cell (layer names are the period labels).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>All cells must share the same <code>dates</code>. Cells that are entirely <code>NA</code>
 are returned as <code>NA</code>. Run-time scales linearly with the number of
 cells; for very large grids consider sub-setting first.</p>
+<p>Results are placed by period. Where missing data leaves a cell without
+some periods, as with <code><a href="ck_spi.html">ck_spi()</a></code>, those layers are <code>NA</code> for that cell and
+the others are unaffected. A cell where <code>fun</code> stops with an error, for
+example because its record is too short, is <code>NA</code> with one warning for the
+whole grid; if it stops in every cell, so does this function.</p>
     </div>
 
     <div class="section level2">

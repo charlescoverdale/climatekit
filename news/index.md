@@ -2,21 +2,366 @@
 
 ## climatekit (development version)
 
+### Bug fixes
+
+These came from an audit of every exported function against independent
+calculations. Each fault was also in 0.2.4 unless the entry says
+otherwise.
+
+#### Dates
+
+- Days absent from `dates` now break spells and five-day windows in
+  every index.
+  [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md),
+  [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md),
+  [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md),
+  [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md),
+  [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
+  and
+  [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md)
+  joined the days either side of a gap. **Results change** for records
+  with missing rows: two ten-day dry spells with three absent days
+  between them gave 20 dry days and now give 10. A year or month wholly
+  absent from the middle of a record now appears as an `NA` row.
+
+- Rows can be in any order, and results come back in date order.
+  **Results change** for unsorted data: newest-first rows gave the last
+  spring frost as early January, and shuffled rows gave almost no warm
+  spells.
+  [`ck_pet()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet.md)
+  and
+  [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md)
+  still return one row per input row, in the order given.
+
+- A missing date is an error that gives its position. One `NA` in
+  `dates` shifted the missing-day counts of later years, so a complete
+  year became `NA` and an incomplete one got a value (new since 0.2.4);
+  0.2.4 returned a row with no period.
+
+- A repeated date is an error that names the date. Rows supplied twice
+  were counted twice: 69 frost days became 114 with January to March
+  repeated. Stacked stations now stop too, so run each one separately.
+
+- A year is `NA` when any of its months has more than 3 missing days, as
+  in climdex.pcic, as well as when it has more than 15 in all. **Results
+  change**: a year with 15 days of July missing gave a TXx, and is now
+  `NA`. This applies to every annual index,
+  [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
+  and `complete` in
+  [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md).
+  The heatwave and cold-wave families and
+  [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  keep the 15-day rule alone.
+
+#### Percentile thresholds
+
+- [`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md),
+  [`ck_tn10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn10p.md),
+  [`ck_tx90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx90p.md),
+  [`ck_tn90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn90p.md),
+  [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md),
+  [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
+  and the heatwave and cold-wave families match each day to its
+  threshold by calendar date, with 29 February using 28 February’s, as
+  in climdex.pcic. They used day of year, which is one day out after
+  February in a leap year, both when building the thresholds and when
+  applying them. **Results change** slightly, up or down: in a 120-month
+  test, 14 monthly TX90p values moved, by up to 6.5 percentage points.
+  The percentile-day indices now equal climdex.pcic’s to rounding error.
+
+#### Precipitation
+
+- [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md)
+  (CDD) and
+  [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md)
+  (CWD) keep a spell whole across 31 December and count it in the year
+  it ends, as in climdex.pcic. **Results change**: a dry season from 1
+  October to 31 May gave 151 days and now gives 243. A year inside one
+  longer spell is `NA`. The new last argument `span_years = FALSE` gives
+  the old annual values; monthly values still count days within the
+  month.
+
+- [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md)
+  (Rx5day) gives a five-day total to the month or year that holds its
+  last day, the ETCCDI definition. Totals that crossed a month or year
+  end were left out. **Results change**: 400 mm from 29 December to 2
+  January gave 240 mm for the old year and 160 mm for the new one; the
+  new year now gets 400 mm.
+
+#### Agroclimatic indices
+
+- [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md)
+  has a new last argument, `lat`. A negative latitude sums October to
+  April, reported under the year in which it starts, as the help page
+  said it did. It always summed April to October. **Results change** for
+  southern sites once `lat` is given: a Barossa-like climate went from
+  742 to 2,082 degree-days.
+
+- [`ck_last_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_last_frost.md)
+  searches to 31 December in the Southern Hemisphere. It stopped on 30
+  September and so missed October to December frosts. **Results
+  change**: with frosts on 20 September and 5 November it now returns 5
+  November.
+
+- [`ck_huglin()`](https://charlescoverdale.github.io/climatekit/reference/ck_huglin.md)
+  uses Huglin’s published day-length steps: 1.00 up to 40 degrees, then
+  1.02, 1.03, 1.04, 1.05 and 1.06 for each two degrees up to
+
+  50. It used a sloping line from 1.02. Beyond 50 degrees, where the
+      published table ends, the coefficient is 1.00, as documented in
+      xclim. **Results change** by up to 2 per cent below 50 degrees
+      (2,333 becomes 2,288 at 38 degrees) and by 6 per cent above it.
+
+#### Drought and evapotranspiration
+
+- [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md)
+  returns `NA` for a day with a missing input. It returned 0 mm, which
+  then passed into
+  [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
+  as a real value. **Results change**: a July with 20 missing days gave
+  43 mm and is now `NA`.
+
+- `ck_spei(distribution = "gev")` gives a value beyond the bound of the
+  fitted distribution an index of 3.09 or -3.09. It gave exactly 0, so
+  the wettest or driest month on record could be reported as normal.
+  **Results change**: that happened in 22 of 60 simulated 30-year
+  records.
+
+- `ck_spi(distribution = "pearsonIII")` fits the wet months and adds the
+  share of dry months as a point mass, as the gamma does. **Results
+  change** in dry climates: a dry January where 62 per cent are dry went
+  from -0.36 to 0.30, the value the gamma gives. The help page no longer
+  says that Stagge et al. (2015) prefer Pearson III in arid regions:
+  they recommend the gamma for SPI.
+
+- [`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md)
+  and
+  [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
+  keep to the documented range of about -3.09 to 3.09. Only
+  probabilities of exactly 0 or 1 were bounded, so an extreme month
+  could reach 4.98, and with Pearson III the driest month could rank as
+  wetter than the next driest.
+
+- [`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md)
+  and
+  [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
+  stop with an explanation when no calendar month has enough years to
+  fit. They returned an empty table.
+
+#### Heat, cold and comfort
+
+- [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  needs all three days of its three-day mean. It averaged whichever were
+  present, so one warm day after two missing ones could count as a
+  heatwave. **Results change** for records with gaps: a maximum EHF of
+  7.62 next to a gap is now -3.02, the value of the complete record. A
+  record under 33 days stops with an explanation.
+
+- [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md)
+  and
+  [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md)
+  with `mode = "absolute"` follow climpact, as the help page said: HWM
+  is the mean of the heatwaves’ mean temperatures, and HWA the peak of
+  the heatwave with the highest mean. They pooled all heatwave days.
+  **Results change**: in one test HWM went from 34.83 to 35.89 and HWA
+  from 40 to 38.
+  [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md)
+  and
+  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md)
+  mirror them. The default, `mode = "excess"`, is unchanged, and
+  [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md)
+  and
+  [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
+  now describe it.
+
+- [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md),
+  [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
+  and the heatwave and cold-wave counts are `NA` when the reference
+  period holds no data for the calendar day, as on a grid cell whose
+  record starts later. They were 0.
+
+- [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md)
+  applies the National Weather Service’s dry-air adjustment only where
+  its regression is used. **Results change** near 27 degrees C in very
+  dry air: 27.2 degrees and 5 per cent humidity gave 25.66 and now gives
+  26.13.
+
+- [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md)
+  returns `NA` for a day with a missing input. It stopped with an error,
+  or set the value to `NA` only in some cases.
+
+#### Grids, dispatch and trends
+
+- [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md)
+  matches each cell to layers by period, not by row number. With
+  [`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md),
+  a missing day in one cell blanked the other cells or put values under
+  the wrong month. **Results change**: with one day missing in cell 1 of
+  4, cells 2 to 4 had no values and now have all
+
+  360. A cell where the index stops with an error is `NA`, with one
+       warning, instead of stopping the whole grid. On a raster with one
+       column the cells also came back in the wrong places.
+
+- [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
+  passes on any element of `data` that matches an argument of the index
+  function. `lat`, `wind`, `rh_min`, `rh_max` and `rs` were ignored
+  unless required, so a southern site could get a northern season.
+  **Results change** when `data` holds them: a Penman-Monteith value of
+  1.39 mm became 4.47 mm with the wind, humidity and radiation supplied.
+  In a data frame, a column such as `lat` that varies is an error.
+
+- [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md)
+  stops when a group holds two values for one period, and suggests `by`.
+  On two stacked stations the test statistic depended on which came
+  first (new since 0.2.4).
+
+- [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md)
+  returns Kendall’s tau-b, which allows for tied values, as
+  [`cor.test()`](https://rdrr.io/r/stats/cor.test.html) does. It divided
+  by all pairs, ties included (new since 0.2.4). The test and slope do
+  not change.
+
+#### Inputs
+
+- The percentile indices,
+  [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md),
+  [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md),
+  the heatwave and cold-wave families and
+  [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  warn when fewer than 80 per cent of the years in the reference period
+  hold data. A record from 1985 with the default 1961 to 1990 took its
+  threshold from six years without a word.
+  [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md)
+  gives such a warning once, with the number of cells.
+
+- `lat` must lie between -90 and 90. `ck_pet(lat = 145)` returned 0 mm,
+  and the vineyard and frost indices took a longitude for a latitude.
+
+- `scale` in
+  [`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md)
+  and
+  [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
+  must be a whole number. 2.7 was cut to 2.
+
+- Humidity, wind and radiation are checked. A negative or infinite
+  value, a `rh_min` above its `rh_max`, or only one of the two in
+  [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md)
+  is an error; humidity above 100 per cent, humidity that looks like a
+  share and a dewpoint above the temperature warn. A humidity of 0.6
+  instead of 60 at 35 degrees C gave a heat index of 30.8 in place of
+  45.1, and a lone `rh_min` was ignored.
+
+- Base temperatures, thresholds, reference years and spell lengths must
+  be single numbers. `min_spell` must be a whole number of days: 2.5 was
+  cut to 2.
+  [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md)
+  and the heatwave indices accepted 0.
+
+- [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md),
+  [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md),
+  [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md)
+  and
+  [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
+  return an empty table for empty input. They stopped with an internal
+  error.
+
+#### Documentation
+
+- The vignette on moving from climdex.pcic said that the bootstrap was
+  not implemented; it is, as `bootstrap = TRUE`. It now lists the
+  settings under which the 27 ETCCDI indices agreed in tests, and what
+  still differs.
+
+- The first README example converts text dates with
+  [`as.Date()`](https://rdrr.io/r/base/as.Date.html), and the Winkler
+  example includes October.
+  [`?ck_humidex`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md)
+  cites Masterton, not “Masterson”, and `ck_metadata("total_precip")`
+  says that only days of 1 mm or more count.
+
 ### Changes to results
+
+- A missing day is no longer counted as a dry, frost-free or average
+  day. Every index that aggregates daily data over a period now follows
+  the ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
+  climdex.pcic): a month with more than 3 missing days is `NA`, and so
+  is a year with more than 15 or with any month that fails. Before, a
+  year with no data returned 0 frost days or 0 mm of rain, and a year
+  with gaps returned a count or total biased low. Days absent from
+  `dates` count as missing, so the partial first and last years of a
+  record are `NA`. The viticulture indices
+  ([`ck_huglin()`](https://charlescoverdale.github.io/climatekit/reference/ck_huglin.md),
+  [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md),
+  [`ck_branas()`](https://charlescoverdale.github.io/climatekit/reference/ck_branas.md))
+  need every month of their season to pass the monthly rule, and the
+  heatwave and cold-wave families and
+  [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  need no more than 15 missing days in the year or season. The rule does
+  not affect complete records. Set
+  `options(climatekit.missing = "ignore")` to switch it off.
 
 - [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md)
   (PRCPTOT),
   [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md)
   and
   [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md)
-  no longer count a missing day as a day without rain. A missing day
-  added 0 mm, so a year with gaps got a total biased low and a year with
-  no data at all got 0 mm. A year with more than 15 missing days, or a
-  month with more than 3, is now `NA`, the ETCCDI completeness rule that
-  [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
-  already follows. Days absent from `dates` count as missing too, so a
-  partial first or last year of a record is `NA`. Results on a complete
-  record are unchanged.
+  also stop turning a missing day into 0 mm before summing.
+
+- [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md)
+  skips five-day windows that contain a missing day. It summed them with
+  the missing day as 0 mm.
+
+- Heatwaves and cold waves
+  ([`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md)
+  to
+  [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md),
+  [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
+  to
+  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md))
+  now belong to the year in which they start and keep their full length.
+  A spell running across 31 December was counted in both years and cut
+  in two, so HWN was too high and HWD too short, worst for Southern
+  Hemisphere summers and Northern Hemisphere winters. A gap in `dates`
+  now breaks a spell instead of joining the days either side of it, and
+  duplicated dates are an error.
+
+- [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  now returns years in date order, with `NA` for a year with more than
+  15 days of missing EHF. EHF needs the 32 preceding days, so the first
+  year of a record is usually `NA`.
+
+### New features
+
+- [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md)
+  tests any index series for a monotonic trend: the Mann-Kendall test
+  with Sen’s slope and its Gilbert (1987) confidence interval, per
+  decade or per year. It takes the output of any `ck_*` function,
+  several stacked with [`rbind()`](https://rdrr.io/r/base/cbind.html),
+  or several stations through `by`. Three corrections for serial
+  correlation are offered: pre-whitening (`"pw"`, von Storch 1995),
+  trend-free pre-whitening (`"tfpw"`, Yue et al.
+
+  2002. and the Hamed and Rao (1998) variance correction. The
+        documentation reports their false-positive rates: on
+        autocorrelated noise, trend-free pre-whitening rejects more
+        often than no correction, as Bayazit and Onoz (2007) found, and
+        plain pre-whitening holds 5 per cent.
+
+- [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
+  reports the missing days in each year or month and whether the period
+  passes the completeness rule.
+
+- The heatwave and cold-wave families take `season`. `"july_june"` uses
+  years starting 1 July. `"summer"` (heatwaves) is the extended summer
+  of Perkins and Alexander (2013) and climpact, May to September in the
+  north and November to March in the south, and `"winter"` (cold waves)
+  its mirror; both need `lat` to pick the hemisphere. Seasons are
+  labelled by their first day.
+
+- [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  takes `season = "july_june"`, the Australian heatwave season, so a
+  southern summer is not split at 31 December.
 
 - [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
   now follows the ETCCDI Southern Hemisphere GSL year. With a negative

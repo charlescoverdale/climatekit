@@ -94,18 +94,18 @@ ck_available()
 #> 18               Annual count of heatwave events (ET-SCI HWN; Tmax above the calendar-day 90th percentile for at least 3 days)
 #> 19                                                                 Annual count of days contributing to heatwaves (ET-SCI HWF)
 #> 20                                                                   Length of the longest heatwave in the period (ET-SCI HWD)
-#> 21                                                                          Mean temperature across heatwave days (ET-SCI HWM)
-#> 22                                                                       Peak temperature of the hottest heatwave (ET-SCI HWA)
+#> 21                                Mean excess of daily maximum temperature over the 90th-percentile threshold on heatwave days
+#> 22                            Largest excess of daily maximum temperature over the 90th-percentile threshold on a heatwave day
 #> 23              Annual count of cold-wave events (ET-SCI CWN; Tmin below the calendar-day 10th percentile for at least 3 days)
 #> 24                                                                Annual count of days contributing to cold waves (ET-SCI CWF)
 #> 25 Length of the longest cold wave in the period (ET-SCI CWD; not the ETCCDI consecutive wet days index, which is ck_wet_days)
-#> 26                                                                         Mean temperature across cold-wave days (ET-SCI CWM)
-#> 27                                                                    Lowest temperature of the coldest cold wave (ET-SCI CWA)
+#> 26                           Mean shortfall of daily minimum temperature below the 10th-percentile threshold on cold-wave days
+#> 27                       Largest shortfall of daily minimum temperature below the 10th-percentile threshold on a cold-wave day
 #> 28                                                   Excess Heat Factor, the Bureau of Meteorology operational heatwave metric
 #> 29                                                                        Sum of (base - Tavg) for days below base temperature
 #> 30                                                                        Sum of (Tavg - base) for days above base temperature
 #> 31                                                                        Sum of (Tavg - base) for days above base temperature
-#> 32                                                                                               Total precipitation by period
+#> 32                                                                                 Total precipitation on days of 1 mm or more
 #> 33                                                                           Maximum consecutive dry days (precip < threshold)
 #> 34                                                                          Maximum consecutive wet days (precip >= threshold)
 #> 35                                                                               Count of days with precipitation >= threshold

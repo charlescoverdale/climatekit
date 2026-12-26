@@ -8,7 +8,15 @@ reference period (default 1961 to 1990).
 ## Usage
 
 ``` r
-ck_hwn(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwn(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 ```
 
 ## Arguments
@@ -32,6 +40,21 @@ ck_hwn(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
   Integer. Minimum spell length in days (default 3, the ET-SCI
   standard).
 
+- season:
+
+  Character. The period each value covers. `"calendar"` (default) is the
+  calendar year. `"july_june"` is the year starting 1 July, which keeps
+  a Southern Hemisphere summer in one period. `"summer"` is the extended
+  summer of Perkins and Alexander (2013) and climpact, May to September
+  in the north and November to March in the south: only days in it can
+  be part of a heatwave, as in climpact. Seasons are labelled by their
+  first day, so the 2019-20 southern summer is `period` 2019-11-01.
+
+- lat:
+
+  Numeric latitude, needed for `season = "summer"`: its sign picks the
+  hemisphere.
+
 ## Value
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
@@ -41,6 +64,18 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 Single-threshold definition (TX-only). For the dual-threshold
 Perkins-Alexander variant (TX and TN both above 90th percentile) see
 `climpact`.
+
+Each heatwave belongs to the season in which it starts and keeps its
+full length, so a heatwave running across the end of a season is counted
+once. A gap in `dates` breaks a heatwave. A season with more than 15
+missing days is `NA` (see
+[`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)).
+
+## References
+
+Perkins, S. E., & Alexander, L. V. (2013). On the measurement of
+heatwaves. *Journal of Climate*, 26(13), 4500-4517.
+[doi:10.1175/JCLI-D-12-00383.1](https://doi.org/10.1175/JCLI-D-12-00383.1)
 
 ## Examples
 
@@ -57,4 +92,14 @@ tail(ck_hwn(tmax, dates))
 #> 29 1989-01-01     0   hwn events
 #> 30 1990-01-01     0   hwn events
 #> 31 1991-01-01     1   hwn events
+
+# Southern Hemisphere extended summers (November to March)
+tail(ck_hwn(tmax, dates, season = "summer", lat = -34))
+#>        period value index   unit
+#> 27 1986-11-01     0   hwn events
+#> 28 1987-11-01     1   hwn events
+#> 29 1988-11-01     0   hwn events
+#> 30 1989-11-01     0   hwn events
+#> 31 1990-11-01     0   hwn events
+#> 32 1991-11-01    NA   hwn events
 ```

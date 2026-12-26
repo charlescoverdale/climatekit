@@ -35,14 +35,22 @@ ck_apply_grid(x, fun, dates, ...)
 
 ## Value
 
-A SpatRaster with one layer per output period (layer names are the
-period labels).
+A SpatRaster with one layer for each period returned for any cell (layer
+names are the period labels).
 
 ## Details
 
 All cells must share the same `dates`. Cells that are entirely `NA` are
 returned as `NA`. Run-time scales linearly with the number of cells; for
 very large grids consider sub-setting first.
+
+Results are placed by period. Where missing data leaves a cell without
+some periods, as with
+[`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md),
+those layers are `NA` for that cell and the others are unaffected. A
+cell where `fun` stops with an error, for example because its record is
+too short, is `NA` with one warning for the whole grid; if it stops in
+every cell, so does this function.
 
 ## Examples
 

@@ -132,6 +132,15 @@ Heat, fire, and wind indices
 - [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
   : Fire Danger Index (Simplified)
 
+## Trends and data quality
+
+Test index series for trend; check record completeness
+
+- [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md)
+  : Trend test and slope for a climate index series
+- [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
+  : Data completeness by period
+
 ## Gridded / netCDF
 
 Apply any climatekit index over a SpatRaster or read netCDF input

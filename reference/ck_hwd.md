@@ -8,7 +8,15 @@ for the heatwave definition).
 ## Usage
 
 ``` r
-ck_hwd(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwd(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 ```
 
 ## Arguments
@@ -31,6 +39,21 @@ ck_hwd(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 
   Integer. Minimum spell length in days (default 3, the ET-SCI
   standard).
+
+- season:
+
+  Character. The period each value covers. `"calendar"` (default) is the
+  calendar year. `"july_june"` is the year starting 1 July, which keeps
+  a Southern Hemisphere summer in one period. `"summer"` is the extended
+  summer of Perkins and Alexander (2013) and climpact, May to September
+  in the north and November to March in the south: only days in it can
+  be part of a heatwave, as in climpact. Seasons are labelled by their
+  first day, so the 2019-20 southern summer is `period` 2019-11-01.
+
+- lat:
+
+  Numeric latitude, needed for `season = "summer"`: its sign picks the
+  hemisphere.
 
 ## Value
 

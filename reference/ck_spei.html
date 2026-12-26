@@ -72,8 +72,8 @@ accumulated over a rolling window.</p>
 <dt id="arg-distribution">distribution<a class="anchor" aria-label="anchor" href="#arg-distribution"></a></dt>
 <dd><p>Character. Either <code>"log-logistic"</code> (default,
 Vicente-Serrano et al. 2010) or <code>"gev"</code> (Generalised Extreme
-Value, fitted by L-moments; preferred for water-balance series
-with heavy upper or lower tails). A calendar month whose fit
+Value, fitted by L-moments; recommended for SPEI in Europe by
+Stagge et al. 2015). A calendar month whose fit
 fails (for example, a constant water balance) warns and returns no
 values.</p></dd>
 
@@ -94,6 +94,10 @@ moments (L-moments) and written in its generalised logistic form, so it
 covers any L-skewness in <code>(-1, 1)</code>, as the <code>SPEI</code> package does. The fit
 is applied to the accumulated water balance directly; its location
 parameter absorbs any offset, so no shift of the data is needed.</p>
+<p>As in <code><a href="ck_spi.html">ck_spi()</a></code>, probabilities are bounded to <code>[0.001, 0.999]</code>, so the
+index lies within +/-3.09. A calendar month needs at least three
+complete accumulations to be fitted (four for <code>"gev"</code>), and a record in
+which no month has that many is an error.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -101,6 +105,11 @@ parameter absorbs any offset, so no shift of the data is needed.</p>
 (2010). A multiscalar drought index sensitive to global warming: the
 Standardized Precipitation Evapotranspiration Index. <em>Journal of Climate</em>,
 23(7), 1696-1718.</p>
+<p>Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &amp;
+Stahl, K. (2015). Candidate distributions for climatological drought
+indices (SPI and SPEI). <em>International Journal of Climatology</em>, 35(13),
+4027-4040. <a href="https://doi.org/10.1002/joc.4267" class="external-link">doi:10.1002/joc.4267</a>
+.</p>
     </div>
 
     <div class="section level2">

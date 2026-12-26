@@ -127,17 +127,41 @@ other values to override:
 ck_tx90p(tmax, dates, ref_start = 1981L, ref_end = 2010L)
 ```
 
-**In-base bootstrap.** `climdex.pcic` implements the Zhang et al. (2005)
-in-base bootstrap to remove the self-inclusion bias for years inside the
-reference period. `climatekit` does **not** implement the bootstrap in
-v0.2.0. Years inside the reference period therefore show a small bias
-(this is documented in each function’s roxygen). For climate-change
-attribution work, restrict interpretation to years outside the reference
-window, or apply the bootstrap externally. Future versions may add it.
+**In-base bootstrap.** `climdex.pcic` always applies the Zhang et
+al. (2005) in-base bootstrap, which removes the self-inclusion bias for
+years inside the reference period. In `climatekit` it is an option, off
+by default because it is slow. Turn it on to reproduce `climdex.pcic`,
+and for any trend that runs across the end of the reference period:
+
+``` r
+
+ck_tx90p(tmax, dates, bootstrap = TRUE)
+```
 
 **Calendar-day window.** Both packages use a 5-day window centred on
 each day of year for percentile estimation, pooled across the reference
-period.
+period. Both work on a 365-day calendar: 29 February uses the threshold
+of 28 February and is left out of the reference sample.
+
+**Five-day precipitation.**
+[`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md)
+gives each five-day total to the month or year that holds its last day,
+the ETCCDI definition. `climdex.rx5day()` uses the middle day unless you
+pass `center.mean.on.last.day = TRUE`, so the two can differ when a
+storm crosses a month or year end.
+
+**Spells across the year end.**
+[`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md)
+and
+[`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md)
+count a spell at its full length in the year it ends, the `climdex.pcic`
+default. `span_years = FALSE` matches `spells.can.span.years = FALSE`.
+[`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md)
+and
+[`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
+also let a spell run across 31 December and count its days in the year
+they fall in, which is `spells.can.span.years = TRUE`; for those two,
+the `climdex.pcic` default is `FALSE`.
 
 **Spell-counting conventions.** Both packages use 6 days minimum for
 WSDI / CSDI. `climatekit`’s ET-SCI heatwave family uses 3 days minimum
@@ -158,39 +182,38 @@ old_txx <- climdex.txx(ci)
 new_fd  <- ck_frost_days(tmin, dates)
 new_txx <- ck_txx(tmax, dates)
 
-# Compare; expect agreement up to NA-handling and base-period self-inclusion
-all.equal(old_fd, new_fd$value)
-all.equal(old_txx, new_txx$value)
+# Compare
+all.equal(as.numeric(old_fd), new_fd$value)
+all.equal(as.numeric(old_txx), new_txx$value)
 ```
 
-Most ETCCDI indices are NA-handling-tolerant by construction.
-Differences typically come from:
+In tests on a complete simulated record, the 27 indices agreed to
+rounding error once the options below were set to match (the
+percentile-day indices were compared month by month). Where results
+differ, check these first:
 
-1.  **Default missing-day handling.** `climdex.pcic` makes a month `NA`
-    when more than 3 days are missing and a year `NA` when more than 15
-    are. `climatekit` applies that rule to
-    [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md),
-    [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md),
-    [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md)
-    and
-    [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md);
-    the other indices do not enforce it yet, so check completeness
-    before comparing them on records with gaps.
-2.  **In-base bootstrap.** Percentile indices differ inside the base
-    period unless you ask for the correction. Pass `bootstrap = TRUE` to
-    [`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md),
-    [`ck_tn10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn10p.md),
-    [`ck_tx90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx90p.md)
-    or
-    [`ck_tn90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn90p.md)
-    to apply the Zhang et al. (2005) leave-one-out resampling that
-    `climdex.pcic` uses by default. It is off by default here because it
-    is expensive.
-3.  **Calendar leap-day handling.** Both packages handle DOY 60 (29
-    February) without special-casing in v0.2.0.
-
-For all other ETCCDI 27 indices, `climatekit` and `climdex.pcic` should
-agree to within numerical noise on the same input.
+1.  **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p;
+    `center.mean.on.last.day = TRUE` in `climdex.rx5day()`;
+    `spells.can.span.years = TRUE` in `climdex.wsdi()` and
+    `climdex.csdi()`.
+2.  **Missing days.** Both packages make a month `NA` when more than 3
+    days are missing, and a year `NA` when more than 15 are or when any
+    of its months fails (from `climatekit` 0.3.0; earlier versions
+    computed over whatever days were present).
+    [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
+    shows which periods pass, and
+    `options(climatekit.missing = "ignore")` turns the rule off. Two
+    differences remain in periods that pass. `climdex.rx5day()` counts a
+    missing day as 0 mm, while
+    [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md)
+    leaves out five-day totals that contain one. In the Southern
+    Hemisphere, `climdex.gsl()` applies only the 15-day limit, while
+    [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
+    applies the monthly one too.
+3.  **Ties.** A day that equals its percentile threshold exactly can
+    count as an exceedance in `climdex.pcic`, whose thresholds are
+    sometimes off in the last binary digit. This can move a monthly
+    percentage by one day.
 
 ## See also
 

@@ -24,7 +24,7 @@ A data frame with columns `value`, `index`, and `unit`.
 
 ## References
 
-Masterson, J., & Richardson, F. A. (1979). Humidex: A method of
+Masterton, J., & Richardson, F. A. (1979). Humidex: A method of
 quantifying human discomfort due to excessive heat and humidity.
 Environment Canada.
 

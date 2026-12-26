@@ -38,8 +38,8 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 
 ## Details
 
-A year with more than 15 missing days, or a month with more than 3, is
-`NA`, as for
+Years and months with too many missing days are `NA`, by the same rule
+as
 [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md).
 
 ## Examples
