@@ -83,6 +83,32 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   **Results change** by up to 2 per cent below 50 degrees (2,333 becomes
   2,288 at 38 degrees) and by 6 per cent above it.
 
+### Drought and evapotranspiration
+
+* `ck_pet_pm()` returns `NA` for a day with a missing input. It returned 0
+  mm, which then passed into `ck_spei()` as a real value. **Results
+  change**: a July with 20 missing days gave 43 mm and is now `NA`.
+
+* `ck_spei(distribution = "gev")` gives a value beyond the bound of the
+  fitted distribution an index of 3.09 or -3.09. It gave exactly 0, so the
+  wettest or driest month on record could be reported as normal.
+  **Results change**: that happened in 22 of 60 simulated 30-year records.
+
+* `ck_spi(distribution = "pearsonIII")` fits the wet months and adds the
+  share of dry months as a point mass, as the gamma does. **Results
+  change** in dry climates: a dry January where 62 per cent are dry went
+  from -0.36 to 0.30, the value the gamma gives. The help page no longer
+  says that Stagge et al. (2015) prefer Pearson III in arid regions: they
+  recommend the gamma for SPI.
+
+* `ck_spi()` and `ck_spei()` keep to the documented range of about -3.09 to
+  3.09. Only probabilities of exactly 0 or 1 were bounded, so an extreme
+  month could reach 4.98, and with Pearson III the driest month could rank
+  as wetter than the next driest.
+
+* `ck_spi()` and `ck_spei()` stop with an explanation when no calendar
+  month has enough years to fit. They returned an empty table.
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.

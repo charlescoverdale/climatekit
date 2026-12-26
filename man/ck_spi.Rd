@@ -23,9 +23,9 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 Compute the SPI by fitting a parametric distribution to rolling monthly
 precipitation accumulations and transforming to standard normal
 deviates. Two distributions are supported: the two-parameter gamma
-(default; WMO-1090 standard) and the three-parameter Pearson III. The
-Pearson III tail is heavier and is preferred in arid regions where the
-wet-day distribution is highly skewed (Stagge et al. 2015).
+(default; WMO-1090 standard) and the three-parameter Pearson III. Of the
+distributions that Stagge et al. (2015) compared, they recommend the gamma
+for SPI, at every accumulation period and in every region of Europe.
 }
 \section{Monthly totals and accumulation}{
 
@@ -50,8 +50,12 @@ share of the sample (McKee et al. 1993; Edwards and McKee 1997). This
 is the estimator of the original SPI programs; the \code{SPEI} package's
 \code{spi()} fits the gamma by L-moments instead, so values from the two
 packages differ slightly. \code{"pearsonIII"} is fitted by the method of
-moments. Probabilities are bounded to \verb{[0.001, 0.999]} before the
-normal transform, so the index lies within about +/-3.09.
+moments, also to the positive accumulations, with zeros entering in the
+same way. Probabilities are bounded to \verb{[0.001, 0.999]} before the
+normal transform, so the index lies within +/-3.09.
+
+A calendar month needs at least three complete accumulations to be
+fitted. A record in which no month has three is an error.
 }
 
 \examples{

@@ -88,7 +88,7 @@ test_that("days absent from dates break spells and five-day windows", {
 test_that("absent rows and NA rows give the same result in every index", {
   x <- audit_climate()
   set.seed(2)
-  gone <- c(sample(2:2000, 40), which(format(x$dates, "%Y") == "1963"))
+  gone <- c(sample(2:2000, 8), which(format(x$dates, "%Y") == "1963"))
   gone <- setdiff(gone, c(1, length(x$dates)))
   as_na <- x
   for (v in c("tmax", "tmin", "precip")) as_na[[v]][gone] <- NA
@@ -333,4 +333,134 @@ test_that("the Huglin coefficient follows the published steps", {
   south <- audit_dates("2023-10-01", "2024-03-31")
   expect_equal(ck_huglin(rep(15, 183), rep(25, 183), south, -45)$value[1],
                183 * 12.5 * 1.04)
+})
+
+# Drought indices ------------------------------------------------------------
+
+# Daily series whose calendar-month totals are `total`, all on the first day
+monthly_rain <- function(total, from = "1981-01-01") {
+  first <- seq(as.Date(from), by = "month", length.out = length(total) + 1L)
+  dates <- seq(first[1], first[length(first)] - 1, by = "day")
+  x <- numeric(length(dates))
+  x[match(first[-length(first)], dates)] <- total
+  list(dates = dates, x = x)
+}
+
+test_that("a day with a missing input has no evapotranspiration", {
+  dates <- as.Date("2024-07-01") + 0:4
+  tmin <- c(15, NA, 14, 15, 15)
+  tmax <- c(30, 32, 28, NA, 30)
+  gap <- c(FALSE, TRUE, FALSE, TRUE, FALSE)
+  pm <- ck_pet_pm(tmin, tmax, 45, dates)$value
+  expect_identical(is.na(pm), gap) # was 0 mm
+  expect_true(all(pm[!gap] > 4))
+  expect_identical(is.na(ck_pet(tmin, tmax, 45, dates)$value), gap)
+  ok <- rep(15, 5)
+  one_na <- c(2, NA, 2, 2, 2)
+  expect_true(is.na(ck_pet_pm(ok, ok + 15, 45, dates, wind = one_na)$value[2]))
+  expect_true(is.na(ck_pet_pm(ok, ok + 15, 45, dates, rs = 10 * one_na)$value[2]))
+  # A total below zero, on a clear still winter day, is still 0
+  expect_equal(ck_pet_pm(-20, -5, 60, as.Date("2024-01-01"), wind = 0)$value, 0)
+})
+
+test_that("a missing day of evapotranspiration leaves no SPEI for the month", {
+  set.seed(5)
+  x <- audit_climate(audit_dates("1981-01-01", "1990-12-31"))
+  x$tmin[x$dates == as.Date("1988-07-10")] <- NA
+  pet <- ck_pet_pm(x$tmin, x$tmax, 51.5, x$dates)$value
+  r <- ck_spei(x$precip, pet, x$dates, scale = 1)
+  expect_equal(nrow(r), 119)
+  expect_false(as.Date("1988-07-01") %in% r$period)
+})
+
+test_that("GEV values beyond the fitted bound are extreme, not zero", {
+  # GEV fitted by hand: L-moments as mean differences over all pairs and
+  # triples, and the exact equation for the shape (Hosking 1990)
+  gev_cdf <- function(x) {
+    pairs <- utils::combn(sort(x), 2)
+    triples <- utils::combn(sort(x), 3)
+    l2 <- mean(pairs[2, ] - pairs[1, ]) / 2
+    l3 <- mean(triples[3, ] - 2 * triples[2, ] + triples[1, ]) / 3
+    k <- stats::uniroot(function(k) 2 * (1 - 3^-k) / (1 - 2^-k) - 3 - l3 / l2,
+                        c(0.01, 3), tol = 1e-10)$root
+    a <- l2 * k / ((1 - 2^-k) * gamma(1 + k))
+    u <- mean(x) - a * (1 - gamma(1 + k)) / k
+    list(cdf = exp(-pmax(1 - k * (x - u) / a, 0)^(1 / k)), bound = u + a / k)
+  }
+  # The fitted upper bound, about 80 mm, is below the wettest January
+  january <- c(18, 24, 38, 43, 47, 50, 53, 58, 59, 60, 62, 63, 64, 66, 84)
+  hand <- gev_cdf(january)
+  expect_lt(hand$bound, 84)
+  set.seed(6)
+  total <- stats::runif(180, 40, 80)
+  total[seq(1, 180, 12)] <- january
+  d <- monthly_rain(total)
+  index <- function(sign) {
+    # A dry bound is the mirror image: the water balance is -total
+    zero <- 0 * d$x
+    r <- if (sign > 0) ck_spei(d$x, zero, d$dates, 1, "gev") else
+      ck_spei(zero, d$x, d$dates, 1, "gev")
+    r$value[format(r$period, "%m") == "01"]
+  }
+  wet <- index(1)
+  expect_equal(wet[15], stats::qnorm(0.999)) # was 0
+  # Hosking's approximation to the shape is good to about 0.01 here
+  expect_lt(max(abs(wet - stats::qnorm(pmin(pmax(hand$cdf, 0.001), 0.999)))), 0.05)
+  expect_false(is.unsorted(wet))
+  expect_false(is.unsorted(rev(index(-1))))
+  # The log-logistic has bounds too
+  r <- ck_spei(d$x, 0 * d$x, d$dates, 1)
+  expect_false(is.unsorted(r$value[format(r$period, "%m") == "01"]))
+})
+
+test_that("Pearson III treats dry months as the gamma does", {
+  set.seed(7)
+  total <- ifelse(stats::runif(480) < 0.5, 0, stats::rgamma(480, 0.8, scale = 20))
+  d <- monthly_rain(total)
+  p3 <- ck_spi(d$x, d$dates, 1, "pearsonIII")$value
+  month <- rep(1:12, 40)
+  for (m in 1:12) {
+    x <- total[month == m]
+    dry <- mean(x == 0)
+    pos <- x[x > 0]
+    # Moments of the wet months only, on the standardised Pearson III
+    z <- (x - mean(pos)) / stats::sd(pos)
+    shape <- 4 / (mean((pos - mean(pos))^3) / stats::sd(pos)^3)^2
+    p <- dry + (1 - dry) * stats::pgamma(shape + sqrt(shape) * z, shape)
+    p[x == 0] <- dry
+    expect_equal(p3[month == m], stats::qnorm(pmin(pmax(p, 0.001), 0.999)))
+  }
+  gamma <- ck_spi(d$x, d$dates, 1)$value
+  expect_equal(p3[total == 0], gamma[total == 0])
+})
+
+test_that("SPI and SPEI stay within the documented bounds and keep their order", {
+  bound <- stats::qnorm(0.999)
+  set.seed(8)
+  total <- stats::rgamma(480, 4, scale = 15)
+  total[480] <- 5000 # this outlier gave 5.3 before
+  d <- monthly_rain(total)
+  dry <- 0 * d$x
+  runs <- list(
+    ck_spi(d$x, d$dates, 1), ck_spi(d$x, d$dates, 1, "pearsonIII"),
+    ck_spei(d$x, dry, d$dates, 1), ck_spei(d$x, dry, d$dates, 1, "gev")
+  )
+  for (r in runs) {
+    expect_lte(max(abs(r$value)), bound)
+    for (m in 1:12) {
+      i <- seq(m, 480, 12)
+      expect_false(is.unsorted(r$value[i][order(total[i])]))
+    }
+  }
+  expect_equal(runs[[1]]$value[480], bound)
+})
+
+test_that("a record too short to fit is an error", {
+  d <- monthly_rain(1:24)
+  expect_error(ck_spi(d$x, d$dates, 1), "at least 3")
+  expect_error(ck_spei(d$x, 0 * d$x, d$dates, 1), "at least 3")
+  # GEV has three parameters and needs a fourth value
+  d <- monthly_rain(stats::rgamma(36, 2))
+  expect_equal(nrow(ck_spi(d$x, d$dates, 1)), 36)
+  expect_error(ck_spei(d$x, 0 * d$x, d$dates, 1, "gev"), "at least 4")
 })

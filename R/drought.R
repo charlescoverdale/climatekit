@@ -3,9 +3,9 @@
 #' Compute the SPI by fitting a parametric distribution to rolling monthly
 #' precipitation accumulations and transforming to standard normal
 #' deviates. Two distributions are supported: the two-parameter gamma
-#' (default; WMO-1090 standard) and the three-parameter Pearson III. The
-#' Pearson III tail is heavier and is preferred in arid regions where the
-#' wet-day distribution is highly skewed (Stagge et al. 2015).
+#' (default; WMO-1090 standard) and the three-parameter Pearson III. Of the
+#' distributions that Stagge et al. (2015) compared, they recommend the gamma
+#' for SPI, at every accumulation period and in every region of Europe.
 #'
 #' @section Monthly totals and accumulation:
 #' Daily values are summed to calendar-month totals. A month's total is
@@ -27,8 +27,12 @@
 #' is the estimator of the original SPI programs; the `SPEI` package's
 #' `spi()` fits the gamma by L-moments instead, so values from the two
 #' packages differ slightly. `"pearsonIII"` is fitted by the method of
-#' moments. Probabilities are bounded to `[0.001, 0.999]` before the
-#' normal transform, so the index lies within about +/-3.09.
+#' moments, also to the positive accumulations, with zeros entering in the
+#' same way. Probabilities are bounded to `[0.001, 0.999]` before the
+#' normal transform, so the index lies within +/-3.09.
+#'
+#' A calendar month needs at least three complete accumulations to be
+#' fitted. A record in which no month has three is an error.
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`.
@@ -80,9 +84,11 @@ ck_spi <- function(precip, dates, scale = 3,
     "gamma"      = .gamma_to_normal,
     "pearsonIII" = .pearson3_to_normal
   )
+  min_years <- 3L
+  .check_drought_years(cal_month[!is.na(accum)], min_years)
   for (m in 1:12) {
     idx <- which(cal_month == m & !is.na(accum))
-    if (length(idx) >= 3) {
+    if (length(idx) >= min_years) {
       spi_values[idx] <- fit_fun(accum[idx])
     }
   }
@@ -115,14 +121,19 @@ ck_spi <- function(precip, dates, scale = 3,
 #' is applied to the accumulated water balance directly; its location
 #' parameter absorbs any offset, so no shift of the data is needed.
 #'
+#' As in [ck_spi()], probabilities are bounded to `[0.001, 0.999]`, so the
+#' index lies within +/-3.09. A calendar month needs at least three
+#' complete accumulations to be fitted (four for `"gev"`), and a record in
+#' which no month has that many is an error.
+#'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param pet Numeric vector of daily potential evapotranspiration (mm).
 #' @param dates Date vector of the same length as `precip` and `pet`.
 #' @param scale Integer. Accumulation period in months (default 3).
 #' @param distribution Character. Either `"log-logistic"` (default,
 #'   Vicente-Serrano et al. 2010) or `"gev"` (Generalised Extreme
-#'   Value, fitted by L-moments; preferred for water-balance series
-#'   with heavy upper or lower tails). A calendar month whose fit
+#'   Value, fitted by L-moments; recommended for SPEI in Europe by
+#'   Stagge et al. 2015). A calendar month whose fit
 #'   fails (for example, a constant water balance) warns and returns no
 #'   values.
 #'
@@ -132,6 +143,11 @@ ck_spi <- function(precip, dates, scale = 3,
 #'   (2010). A multiscalar drought index sensitive to global warming: the
 #'   Standardized Precipitation Evapotranspiration Index. *Journal of Climate*,
 #'   23(7), 1696-1718.
+#'
+#'   Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &
+#'   Stahl, K. (2015). Candidate distributions for climatological drought
+#'   indices (SPI and SPEI). *International Journal of Climatology*, 35(13),
+#'   4027-4040. \doi{10.1002/joc.4267}.
 #'
 #' @export
 #' @examples
@@ -165,9 +181,11 @@ ck_spei <- function(precip, pet, dates, scale = 3,
     "log-logistic" = .loglogistic_to_normal,
     "gev"          = .gev_to_normal
   )
+  min_years <- if (distribution == "gev") 4L else 3L
+  .check_drought_years(cal_month[!is.na(accum)], min_years)
   for (m in 1:12) {
     idx <- which(cal_month == m & !is.na(accum))
-    if (length(idx) >= 3) {
+    if (length(idx) >= min_years) {
       spei_values[idx] <- fit_fun(accum[idx])
     }
   }
@@ -286,7 +304,8 @@ ck_pet <- function(tmin, tmax, lat, dates) {
 #'   fallback (default 0.16 for inland sites; 0.19 for coastal).
 #'
 #' @return A data frame with columns `date`, `value`, `index`
-#'   (`"pet_pm"`), and `unit`.
+#'   (`"pet_pm"`), and `unit`, one row per input row. `value` is `NA` on a
+#'   day with a missing input.
 #'
 #' @references Allen, R. G., Pereira, L. S., Raes, D., & Smith, M.
 #'   (1998). Crop evapotranspiration: guidelines for computing crop
@@ -400,7 +419,9 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
                gamma * (900 / (tmean + 273)) * wind * (es - ea)
   denominator <- delta + gamma * (1 + 0.34 * wind)
   pet <- numerator / denominator
-  pet[!is.finite(pet) | pet < 0] <- 0
+  # A day with a missing input has no value; only a negative total becomes 0
+  pet[!is.finite(pet)] <- NA_real_
+  pet[!is.na(pet) & pet < 0] <- 0
 
   data.frame(
     date  = dates,
@@ -510,6 +531,28 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   monthly
 }
 
+#' Stop when no calendar month has enough accumulations to fit
+#' @noRd
+.check_drought_years <- function(cal_month, min_years) {
+  most <- max(tabulate(cal_month, nbins = 12L))
+  if (most < min_years) {
+    cli::cli_abort(c(
+      "The record is too short: each calendar month needs at least {min_years} complete accumulations.",
+      "x" = "The best-covered month has {most}.",
+      "i" = "One distribution is fitted per calendar month, so supply at least {min_years} years of daily data (30 or more is usual)."
+    ))
+  }
+}
+
+#' Turn fitted probabilities into index values
+#'
+#' Probabilities are bounded to `[0.001, 0.999]`, as documented, so a value
+#' in the far tail of the fit gives +/-3.09 rather than anything larger.
+#' @noRd
+.cdf_to_index <- function(cdf) {
+  stats::qnorm(pmin(pmax(cdf, 0.001), 0.999))
+}
+
 #' Fit a two-parameter gamma and transform to standard normal
 #'
 #' The shape is Thom's (1958) closed-form approximation to the
@@ -548,33 +591,32 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
       cdf[i] <- q + (1 - q) * stats::pgamma(xv[i], shape = alpha, scale = beta)
     }
   }
-  # Clamp to avoid Inf
-  cdf[cdf <= 0] <- 0.001
-  cdf[cdf >= 1] <- 0.999
 
-  result[valid] <- stats::qnorm(cdf)
+  result[valid] <- .cdf_to_index(cdf)
   result
 }
 
 #' Fit Pearson III distribution (method of moments) and transform to standard normal
 #'
-#' Method-of-moments estimator for the three-parameter Pearson III. Used as
-#' an alternative SPI fit for arid-region or heavy-tailed precipitation
-#' regimes where the gamma fit is poor (Stagge et al. 2015).
+#' Method-of-moments estimator for the three-parameter Pearson III, offered
+#' as an alternative to the gamma for SPI. Fitted to the positive values,
+#' with zeros entering as a point mass q, as in `.gamma_to_normal()`.
 #' @noRd
 .pearson3_to_normal <- function(x) {
   result <- rep(NA_real_, length(x))
   valid <- !is.na(x)
   xv <- x[valid]
-  n <- length(xv)
+  pos <- xv[xv > 0]
+  q <- 1 - length(pos) / length(xv)
 
-  if (n < 3L) return(result)
+  # Three parameters cannot be fitted to fewer than three values
+  if (length(pos) < 3L) return(result)
 
-  mu <- mean(xv)
-  sigma <- stats::sd(xv)
+  mu <- mean(pos)
+  sigma <- stats::sd(pos)
   if (!is.finite(sigma) || sigma <= 0) return(result)
 
-  m3 <- mean((xv - mu)^3)
+  m3 <- mean((pos - mu)^3)
   gamma_skew <- m3 / sigma^3
 
   if (!is.finite(gamma_skew) || abs(gamma_skew) < 1e-6) {
@@ -596,11 +638,9 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     }
   }
 
-  cdf[is.na(cdf)] <- 0.5
-  cdf[cdf <= 0] <- 0.001
-  cdf[cdf >= 1] <- 0.999
+  cdf <- ifelse(xv > 0, q + (1 - q) * cdf, q)
 
-  result[valid] <- stats::qnorm(cdf)
+  result[valid] <- .cdf_to_index(cdf)
   result
 }
 
@@ -656,15 +696,12 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     if (!is.finite(alpha) || alpha <= 0) return(result)
     u <- l1 - alpha * (1 - g1) / k
     z <- 1 - k * (xv - u) / alpha
-    z[z <= 0] <- NA_real_
-    cdf <- exp(-z^(1 / k))
+    # Outside the support: above the upper bound (k > 0) the CDF is 1,
+    # below the lower bound (k < 0) it is 0
+    cdf <- ifelse(z > 0, exp(-pmax(z, 0)^(1 / k)), if (k > 0) 1 else 0)
   }
 
-  cdf[is.na(cdf)] <- 0.5
-  cdf[cdf <= 0] <- 0.001
-  cdf[cdf >= 1] <- 0.999
-
-  result[valid] <- stats::qnorm(cdf)
+  result[valid] <- .cdf_to_index(cdf)
   result
 }
 
@@ -736,8 +773,6 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   }
   cdf <- 1 / (1 + exp(-y))
 
-  cdf[cdf <= 0] <- 0.001
-  cdf[cdf >= 1] <- 0.999
-  result[valid] <- stats::qnorm(cdf)
+  result[valid] <- .cdf_to_index(cdf)
   result
 }

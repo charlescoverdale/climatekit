@@ -17,8 +17,8 @@ ck_spei(precip, pet, dates, scale = 3, distribution = c("log-logistic", "gev"))
 
 \item{distribution}{Character. Either \code{"log-logistic"} (default,
 Vicente-Serrano et al. 2010) or \code{"gev"} (Generalised Extreme
-Value, fitted by L-moments; preferred for water-balance series
-with heavy upper or lower tails). A calendar month whose fit
+Value, fitted by L-moments; recommended for SPEI in Europe by
+Stagge et al. 2015). A calendar month whose fit
 fails (for example, a constant water balance) warns and returns no
 values.}
 }
@@ -42,6 +42,11 @@ moments (L-moments) and written in its generalised logistic form, so it
 covers any L-skewness in \verb{(-1, 1)}, as the \code{SPEI} package does. The fit
 is applied to the accumulated water balance directly; its location
 parameter absorbs any offset, so no shift of the data is needed.
+
+As in \code{\link[=ck_spi]{ck_spi()}}, probabilities are bounded to \verb{[0.001, 0.999]}, so the
+index lies within +/-3.09. A calendar month needs at least three
+complete accumulations to be fitted (four for \code{"gev"}), and a record in
+which no month has that many is an error.
 }
 \examples{
 dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
@@ -55,4 +60,9 @@ Vicente-Serrano, S. M., Begueria, S., & Lopez-Moreno, J. I.
 (2010). A multiscalar drought index sensitive to global warming: the
 Standardized Precipitation Evapotranspiration Index. \emph{Journal of Climate},
 23(7), 1696-1718.
+
+Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &
+Stahl, K. (2015). Candidate distributions for climatological drought
+indices (SPI and SPEI). \emph{International Journal of Climatology}, 35(13),
+4027-4040. \doi{10.1002/joc.4267}.
 }

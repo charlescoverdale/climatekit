@@ -49,7 +49,8 @@ fallback (default 0.16 for inland sites; 0.19 for coastal).}
 }
 \value{
 A data frame with columns \code{date}, \code{value}, \code{index}
-(\code{"pet_pm"}), and \code{unit}.
+(\code{"pet_pm"}), and \code{unit}, one row per input row. \code{value} is \code{NA} on a
+day with a missing input.
 }
 \description{
 Compute reference evapotranspiration ETo using the FAO-56
