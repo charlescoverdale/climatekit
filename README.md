@@ -159,7 +159,7 @@ Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, 
 | Function | Description |
 |---|---|
 | `ck_huglin(lat)` | Huglin heliothermal index (viticulture) |
-| `ck_winkler()` | Winkler index (wine region classification) |
+| `ck_winkler(lat)` | Winkler index (wine region classification, NH or SH) |
 | `ck_branas(lat)` | Branas hydrothermal index (disease pressure) |
 | `ck_first_frost(lat)` | First autumn frost date (NH or SH) |
 | `ck_last_frost(lat)` | Last spring frost date (NH or SH) |

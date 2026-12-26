@@ -23,7 +23,16 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 The Huglin index is used in viticulture to characterise the thermal
 potential of a region for grape growing. It is computed over the growing
 season (April 1 to September 30 in the Northern Hemisphere; October 1 to
-March 31 in the Southern Hemisphere).
+March 31 in the Southern Hemisphere, reported under the year in which it
+starts).
+}
+\details{
+The sum is multiplied by Huglin's day-length coefficient, which depends on
+latitude in steps: 1.00 up to 40 degrees, 1.02 up to 42, 1.03 up to 44,
+1.04 up to 46, 1.05 up to 48 and 1.06 up to 50. The published table stops
+at 50 degrees; beyond it no adjustment is made (1.00), as documented in
+the Python package xclim, so values either side of 50 degrees are not
+comparable.
 }
 \section{Missing data}{
 

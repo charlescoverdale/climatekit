@@ -63,6 +63,26 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   December to 2 January gave 240 mm for the old year and 160 mm for the
   new one; the new year now gets 400 mm.
 
+### Agroclimatic indices
+
+* `ck_winkler()` has a new last argument, `lat`. A negative latitude sums
+  October to April, reported under the year in which it starts, as the help
+  page said it did. It always summed April to October. **Results change**
+  for southern sites once `lat` is given: a Barossa-like climate went from
+  742 to 2,082 degree-days.
+
+* `ck_last_frost()` searches to 31 December in the Southern Hemisphere. It
+  stopped on 30 September and so missed October to December frosts.
+  **Results change**: with frosts on 20 September and 5 November it now
+  returns 5 November.
+
+* `ck_huglin()` uses Huglin's published day-length steps: 1.00 up to 40
+  degrees, then 1.02, 1.03, 1.04, 1.05 and 1.06 for each two degrees up to
+  50. It used a sloping line from 1.02. Beyond 50 degrees, where the
+  published table ends, the coefficient is 1.00, as documented in xclim.
+  **Results change** by up to 2 per cent below 50 degrees (2,333 becomes
+  2,288 at 38 degrees) and by 6 per cent above it.
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.

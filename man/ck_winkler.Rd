@@ -4,20 +4,25 @@
 \alias{ck_winkler}
 \title{Winkler Index}
 \usage{
-ck_winkler(tavg, dates)
+ck_winkler(tavg, dates, lat = 50)
 }
 \arguments{
 \item{tavg}{Numeric vector of daily average temperatures (degrees C).}
 
 \item{dates}{Date vector of the same length as \code{tavg}.}
+
+\item{lat}{Numeric. Latitude in decimal degrees, used to select the
+growing season. Default 50 (Northern Hemisphere).}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
 The Winkler index (also called growing degree days for viticulture)
-accumulates daily mean temperature above 10 degrees C during the growing season
-(April-October in NH, October-April in SH).
+accumulates daily mean temperature above 10 degrees C during the growing
+season: April to October in the Northern Hemisphere, October to April in
+the Southern Hemisphere. The southern season spans two calendar years and
+is reported under the year in which it starts.
 }
 \section{Missing data}{
 

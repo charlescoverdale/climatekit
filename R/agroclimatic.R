@@ -3,7 +3,15 @@
 #' The Huglin index is used in viticulture to characterise the thermal
 #' potential of a region for grape growing. It is computed over the growing
 #' season (April 1 to September 30 in the Northern Hemisphere; October 1 to
-#' March 31 in the Southern Hemisphere).
+#' March 31 in the Southern Hemisphere, reported under the year in which it
+#' starts).
+#'
+#' The sum is multiplied by Huglin's day-length coefficient, which depends on
+#' latitude in steps: 1.00 up to 40 degrees, 1.02 up to 42, 1.03 up to 44,
+#' 1.04 up to 46, 1.05 up to 48 and 1.06 up to 50. The published table stops
+#' at 50 degrees; beyond it no adjustment is made (1.00), as documented in
+#' the Python package xclim, so values either side of 50 degrees are not
+#' comparable.
 #'
 #' @param tmin Numeric vector of daily minimum temperatures (degrees C).
 #' @param tmax Numeric vector of daily maximum temperatures (degrees C).
@@ -43,14 +51,10 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
   tmax <- d$tmax
 
   # Day-length coefficient (k) based on latitude (Huglin 1978)
-  abs_lat <- abs(lat)
-  k <- if (abs_lat <= 40) {
-    1.02
-  } else if (abs_lat >= 50) {
-    1.06
-  } else {
-    1.02 + (abs_lat - 40) * 0.004
-  }
+  # The table has no value above 50 degrees, so none is applied there
+  k <- c(1.00, 1.02, 1.03, 1.04, 1.05, 1.06, 1.00)[
+    findInterval(abs(lat), c(40, 42, 44, 46, 48, 50), left.open = TRUE) + 1L
+  ]
 
   years <- as.integer(format(dates, "%Y"))
   unique_years <- unique(years)
@@ -86,11 +90,15 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 #' Winkler Index
 #'
 #' The Winkler index (also called growing degree days for viticulture)
-#' accumulates daily mean temperature above 10 degrees C during the growing season
-#' (April-October in NH, October-April in SH).
+#' accumulates daily mean temperature above 10 degrees C during the growing
+#' season: April to October in the Northern Hemisphere, October to April in
+#' the Southern Hemisphere. The southern season spans two calendar years and
+#' is reported under the year in which it starts.
 #'
 #' @param tavg Numeric vector of daily average temperatures (degrees C).
 #' @param dates Date vector of the same length as `tavg`.
+#' @param lat Numeric. Latitude in decimal degrees, used to select the
+#'   growing season. Default 50 (Northern Hemisphere).
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -104,9 +112,12 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 #' set.seed(42)
 #' tavg <- rnorm(length(dates), mean = 18, sd = 4)
 #' ck_winkler(tavg, dates)
-ck_winkler <- function(tavg, dates) {
+ck_winkler <- function(tavg, dates, lat = 50) {
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
+  if (!is.numeric(lat) || length(lat) != 1L || is.na(lat)) {
+    cli::cli_abort("{.arg lat} must be a single numeric value.")
+  }
   d <- .daily_calendar(dates, tavg = tavg)
   dates <- d$dates
   tavg <- d$tavg
@@ -118,11 +129,17 @@ ck_winkler <- function(tavg, dates) {
   complete <- .complete_months(!is.na(tavg), dates)
 
   values <- vapply(unique_years, function(yr) {
-    gs_mask <- years == yr & months >= 4 & months <= 10
-    if (!any(gs_mask & !is.na(tavg))) return(NA_real_)
-    if (!.season_complete(sprintf("%d-%02d", yr, 4:10), complete)) {
-      return(NA_real_)
+    if (lat >= 0) {
+      gs_mask <- years == yr & months >= 4 & months <= 10
+      gs_months <- sprintf("%d-%02d", yr, 4:10)
+    } else {
+      gs_mask <- (years == yr & months >= 10) |
+        (years == (yr + 1L) & months <= 4)
+      gs_months <- c(sprintf("%d-%02d", yr, 10:12),
+                     sprintf("%d-%02d", yr + 1L, 1:4))
     }
+    if (!any(gs_mask & !is.na(tavg))) return(NA_real_)
+    if (!.season_complete(gs_months, complete)) return(NA_real_)
     sum(pmax(tavg[gs_mask] - 10, 0), na.rm = TRUE)
   }, numeric(1))
 
@@ -281,8 +298,9 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
 #'
 #' Day of year of the last spring frost (Tmin < 0 degrees C) in each
 #' year. Hemisphere is selected by `lat`: in the Northern Hemisphere
-#' the search runs up to July 1 (DOY 183); in the Southern Hemisphere
-#' up to October 1 (DOY 274), matching the spring boundary for each.
+#' the search runs from 1 January to 1 July (30 June in a leap year); in
+#' the Southern Hemisphere it covers the whole calendar year, because
+#' southern spring frosts fall as late as December.
 #'
 #' @param tmin Numeric vector of daily minimum temperatures (degrees C).
 #' @param dates Date vector of the same length as `tmin`.
@@ -314,9 +332,8 @@ ck_last_frost <- function(tmin, dates, lat = 50) {
   doy <- as.integer(format(dates, "%j"))
   unique_years <- unique(years)
 
-  # NH spring: search up to July 1 (DOY 183).
-  # SH spring: search up to October 1 (DOY 274).
-  cutoff <- if (lat >= 0) 183L else 274L
+  # NH: days before DOY 183. SH: spring runs to the end of the year.
+  cutoff <- if (lat >= 0) 183L else 367L
 
   incomplete <- is.na(.mask_incomplete_periods(
     rep(0, length(unique_years)), !is.na(tmin), dates, "annual"))

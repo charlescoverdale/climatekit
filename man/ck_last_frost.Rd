@@ -21,8 +21,9 @@ A data frame with columns \code{period}, \code{value} (day of year),
 \description{
 Day of year of the last spring frost (Tmin < 0 degrees C) in each
 year. Hemisphere is selected by \code{lat}: in the Northern Hemisphere
-the search runs up to July 1 (DOY 183); in the Southern Hemisphere
-up to October 1 (DOY 274), matching the spring boundary for each.
+the search runs from 1 January to 1 July (30 June in a leap year); in
+the Southern Hemisphere it covers the whole calendar year, because
+southern spring frosts fall as late as December.
 }
 \section{Missing data}{
 

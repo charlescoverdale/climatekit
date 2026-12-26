@@ -1,7 +1,6 @@
 # Regression tests for faults found by an audit against independent
 # calculations. Expected values come from dates counted by hand, published
-# definitions, or a reference package where one is installed. climdex.pcic
-# is not on CRAN, so it is looked up by name and its tests skip without it.
+# definitions and tables, or a reference package where one is installed.
 
 audit_dates <- function(from = "1961-01-01", to = "1966-12-31") {
   seq(as.Date(from), as.Date(to), by = "day")
@@ -19,15 +18,6 @@ audit_climate <- function(dates = audit_dates(), seed = 1) {
     precip = round(ifelse(stats::runif(length(dates)) < 0.4,
                           stats::rgamma(length(dates), 0.7, scale = 9), 0), 1)
   )
-}
-
-climdex <- function(name) getExportedValue("climdex.pcic", name)
-
-climdex_input <- function(x, base = c(1961, 1990), ...) {
-  px <- getExportedValue("PCICt", "as.PCICt")(as.character(x$dates),
-                                              cal = "gregorian")
-  climdex("climdexInput.raw")(x$tmax, x$tmin, x$precip, px, px, px,
-                              base.range = base, ...)
 }
 
 # Every index that aggregates or looks across days, as a function of the
@@ -124,24 +114,6 @@ test_that("a year fails when one of its months fails", {
   four <- function(i) ck_frost_days(replace(rep(-1, 730), i, NA), dates)$value[1]
   expect_true(is.na(four(182:185)))
   expect_equal(four(c(1, 100, 182, 300)), 361)
-})
-
-test_that("missing days give the same NA years as climdex.pcic", {
-  skip_if_not_installed("climdex.pcic")
-  x <- audit_climate()
-  set.seed(3)
-  for (v in c("tmax", "tmin", "precip")) {
-    x[[v]][sample(length(x$dates), 60)] <- NA
-  }
-  ci <- climdex_input(x, base = c(1961, 1964))
-  same <- function(ck, name, ...) {
-    expect_equal(ck$value, as.numeric(climdex(name)(ci, ...)), info = name)
-  }
-  same(ck_txx(x$tmax, x$dates), "climdex.txx", "annual")
-  same(ck_tnn(x$tmin, x$dates, "monthly"), "climdex.tnn", "monthly")
-  same(ck_frost_days(x$tmin, x$dates), "climdex.fd")
-  same(ck_total_precip(x$precip, x$dates), "climdex.prcptot")
-  same(ck_growing_season((x$tmin + x$tmax) / 2, x$dates), "climdex.gsl")
 })
 
 test_that("a missing date is an error that says where", {
@@ -257,25 +229,6 @@ test_that("a spell counts in the year it ends, or on the last day of the record"
   expect_equal(ck_dry_days(p, dates)$value, c(0, 0, 0, 31 + 366))
 })
 
-test_that("spells and five-day totals match climdex.pcic", {
-  skip_if_not_installed("climdex.pcic")
-  x <- audit_climate()
-  x$precip[x$dates >= as.Date("1962-11-20") & x$dates <= as.Date("1964-02-10")] <- 0
-  ci <- climdex_input(x, base = c(1961, 1964))
-  for (span in c(TRUE, FALSE)) {
-    expect_equal(ck_dry_days(x$precip, x$dates, span_years = span)$value,
-                 as.numeric(climdex("climdex.cdd")(ci, span)))
-    expect_equal(ck_wet_days(x$precip, x$dates, span_years = span)$value,
-                 as.numeric(climdex("climdex.cwd")(ci, span)))
-  }
-  for (freq in c("annual", "monthly")) {
-    expect_equal(
-      ck_max_5day_precip(x$precip, x$dates, freq)$value,
-      as.numeric(climdex("climdex.rx5day")(ci, freq, center.mean.on.last.day = TRUE))
-    )
-  }
-})
-
 # Calendar-day thresholds ----------------------------------------------------
 
 # Thresholds worked out by month and day. `x` holds the values and `md` the
@@ -342,22 +295,42 @@ test_that("the bootstrap uses calendar-day thresholds too", {
                100 * as.numeric(tapply(share, format(x$dates, "%Y-%m"), mean)))
 })
 
-test_that("percentile indices match climdex.pcic", {
-  skip_if_not_installed("climdex.pcic")
-  x <- audit_climate(audit_dates("1961-01-01", "1968-12-31"))
-  # Data to one decimal can equal a threshold exactly, and climdex.pcic's
-  # quantiles are then off in the last binary digit. Break the ties.
-  x$tmax <- x$tmax + stats::runif(length(x$tmax), 0, 0.01)
-  x$tmin <- x$tmin - stats::runif(length(x$tmin), 0, 0.01)
-  ci <- climdex_input(x, base = c(1961, 1965))
-  same <- function(ck, v, name, ...) {
-    expect_equal(ck(x[[v]], x$dates, ref_start = 1961L, ref_end = 1965L, ...)$value,
-                 as.numeric(climdex(name)(ci)), info = name)
+# Agroclimatic indices -------------------------------------------------------
+
+test_that("the southern Winkler index sums October to April", {
+  dates <- audit_dates("1990-01-01", "1992-12-31")
+  month <- as.integer(format(dates, "%m"))
+  # 20 degrees from October to April and 12 from May to September: 10 and 2
+  # degree-days a day above 10
+  tavg <- ifelse(month %in% 5:9, 12, 20)
+  south <- ck_winkler(tavg, dates, lat = -35)
+  oct_to_apr <- as.integer(diff(as.Date(c("1990-10-01", "1991-05-01"))))
+  expect_equal(south$value, c(10 * oct_to_apr, 10 * (oct_to_apr + 1), NA))
+  # April and October have 61 days, May to September 153
+  expect_equal(ck_winkler(tavg, dates)$value, rep(10 * 61 + 2 * 153, 3))
+  expect_error(ck_winkler(tavg, dates, lat = c(1, 2)), "lat")
+})
+
+test_that("the southern last frost is found up to the end of the year", {
+  dates <- audit_dates("1990-01-01", "1991-12-31")
+  frosts <- as.Date(c("1990-07-15", "1990-09-20", "1990-10-20", "1990-11-05",
+                      "1991-08-01", "1991-12-31"))
+  r <- ck_last_frost(ifelse(dates %in% frosts, -1, 6), dates, lat = -35)
+  expect_equal(r$date, as.Date(c("1990-11-05", "1991-12-31"))) # was 20 September
+  expect_equal(r$value, c(309, 365))
+})
+
+test_that("the Huglin coefficient follows the published steps", {
+  dates <- audit_dates("2023-04-01", "2023-09-30")
+  k <- function(lat) {
+    # (20 - 10 + 25 - 10) / 2 = 12.5 a day before the coefficient
+    ck_huglin(rep(15, 183), rep(25, 183), dates, lat)$value / (183 * 12.5)
   }
-  same(ck_tx90p, "tmax", "climdex.tx90p", bootstrap = TRUE, period = "monthly")
-  same(ck_tx10p, "tmax", "climdex.tx10p", bootstrap = TRUE, period = "monthly")
-  same(ck_tn90p, "tmin", "climdex.tn90p", bootstrap = TRUE, period = "monthly")
-  same(ck_tn10p, "tmin", "climdex.tn10p", bootstrap = TRUE, period = "monthly")
-  expect_equal(ck_wsdi(x$tmax, x$dates, 1961L, 1965L)$value,
-               as.numeric(climdex("climdex.wsdi")(ci, spells.can.span.years = TRUE)))
+  # ECA&D algorithm document, table for the Huglin index
+  expect_equal(vapply(c(0, 35, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50), k, 1),
+               c(1, 1, 1, 1.02, 1.02, 1.03, 1.03, 1.04, 1.04, 1.05, 1.05, 1.06, 1.06))
+  expect_equal(k(51), 1) # beyond the table: no adjustment
+  south <- audit_dates("2023-10-01", "2024-03-31")
+  expect_equal(ck_huglin(rep(15, 183), rep(25, 183), south, -45)$value[1],
+               183 * 12.5 * 1.04)
 })

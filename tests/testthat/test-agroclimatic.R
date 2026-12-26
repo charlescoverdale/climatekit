@@ -92,7 +92,7 @@ test_that("ck_last_frost returns NA when no frost", {
 # --- Reference value tests ---
 
 test_that("Huglin K coefficient at specific latitudes", {
-  # K(40) = 1.02, K(45) = 1.04, K(50) = 1.06 (Huglin 1978)
+  # K(40) = 1.00, K(45) = 1.04, K(50) = 1.06 (Huglin 1978)
   dates <- seq(as.Date("2024-04-01"), as.Date("2024-09-30"), by = "day")
   tmin <- rep(15, length(dates))
   tmax <- rep(25, length(dates))
@@ -102,9 +102,8 @@ test_that("Huglin K coefficient at specific latitudes", {
   r45 <- ck_huglin(tmin, tmax, dates, lat = 45)
   r50 <- ck_huglin(tmin, tmax, dates, lat = 50)
 
-  # Ratio should reflect K values: 1.04/1.02 and 1.06/1.02
-  expect_equal(r45$value / r40$value, 1.04 / 1.02, tolerance = 0.001)
-  expect_equal(r50$value / r40$value, 1.06 / 1.02, tolerance = 0.001)
+  expect_equal(r45$value / r40$value, 1.04)
+  expect_equal(r50$value / r40$value, 1.06)
 })
 
 test_that("Winkler with all temps exactly 10C returns 0", {
