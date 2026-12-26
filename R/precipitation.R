@@ -426,13 +426,7 @@ ck_r99p <- function(precip, dates, ref_start = 1961L, ref_end = 1990L,
   validate_dates(dates, length(precip))
   period <- validate_period(period)
 
-  years <- as.integer(format(dates, "%Y"))
-  in_ref <- years >= ref_start & years <= ref_end
-  if (!any(in_ref)) {
-    cli::cli_abort(
-      "No data in reference period {ref_start}-{ref_end}; supply data covering the period or pass {.arg ref_start} / {.arg ref_end}."
-    )
-  }
+  in_ref <- .in_reference(dates, precip, ref_start, ref_end)
 
   ref_wet <- precip[in_ref]
   ref_wet <- ref_wet[!is.na(ref_wet) & ref_wet >= 1]

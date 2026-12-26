@@ -31,8 +31,8 @@ ck_wind_chill <- function(tavg, wind_speed) {
 
   data.frame(
     value = wc,
-    index = "wind_chill",
-    unit = "\u00b0C",
+    index = rep("wind_chill", length(wc)),
+    unit = rep("\u00b0C", length(wc)),
     stringsAsFactors = FALSE
   )
 }
@@ -100,8 +100,8 @@ ck_heat_index <- function(tavg, humidity) {
 
   data.frame(
     value = hi_c,
-    index = "heat_index",
-    unit = "\u00b0C",
+    index = rep("heat_index", length(hi_c)),
+    unit = rep("\u00b0C", length(hi_c)),
     stringsAsFactors = FALSE
   )
 }
@@ -136,8 +136,8 @@ ck_humidex <- function(tavg, dewpoint) {
 
   data.frame(
     value = hx,
-    index = "humidex",
-    unit = "unitless",
+    index = rep("humidex", length(hx)),
+    unit = rep("unitless", length(hx)),
     stringsAsFactors = FALSE
   )
 }
@@ -185,8 +185,8 @@ ck_fire_danger <- function(tavg, humidity, wind_speed, precip) {
 
   data.frame(
     value = fwi,
-    index = "fire_danger",
-    unit = "unitless",
+    index = rep("fire_danger", length(fwi)),
+    unit = rep("unitless", length(fwi)),
     stringsAsFactors = FALSE
   )
 }

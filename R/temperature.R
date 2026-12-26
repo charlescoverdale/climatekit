@@ -450,9 +450,7 @@ ck_tn90p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 ck_growing_season <- function(tavg, dates, lat = 50) {
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
-  if (!is.numeric(lat) || length(lat) != 1 || is.na(lat)) {
-    cli::cli_abort("{.arg lat} must be a single non-missing numeric value.")
-  }
+  validate_lat(lat)
   d <- .daily_calendar(dates, tavg = tavg)
   dates <- d$dates
   tavg <- d$tavg

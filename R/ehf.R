@@ -64,13 +64,7 @@
   }
 
   # T95: 95th percentile of DMT over the reference period.
-  years <- as.integer(format(dates, "%Y"))
-  in_ref <- years >= ref_start & years <= ref_end
-  if (!any(in_ref)) {
-    cli::cli_abort(
-      "No data in reference period {ref_start}-{ref_end}; supply data covering the period or pass {.arg ref_start} / {.arg ref_end}."
-    )
-  }
+  in_ref <- .in_reference(dates, dmt, ref_start, ref_end)
   t95 <- stats::quantile(dmt[in_ref], 0.95, na.rm = TRUE,
                          names = FALSE, type = 8L)
 

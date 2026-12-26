@@ -88,7 +88,7 @@ test_that("days absent from dates break spells and five-day windows", {
 test_that("absent rows and NA rows give the same result in every index", {
   x <- audit_climate()
   set.seed(2)
-  gone <- c(sample(2:2000, 8), which(format(x$dates, "%Y") == "1963"))
+  gone <- c(sample(2:2000, 8), which(format(x$dates, "%Y") == "1965"))
   gone <- setdiff(gone, c(1, length(x$dates)))
   as_na <- x
   for (v in c("tmax", "tmin", "precip")) as_na[[v]][gone] <- NA
@@ -705,4 +705,89 @@ test_that("ck_trend refuses two values for one period", {
   r <- ck_trend(rbind(a, b), by = "station")
   expect_equal(r$s, c(choose(12, 2), choose(12, 2)))
   expect_equal(ck_trend(rbind(a, b)[24:1, ], by = "station")$s, r$s)
+})
+
+# --- Second pass: inputs that were accepted without a word ----------------------
+
+test_that("ck_trend gives Kendall's tau-b when values are tied", {
+  y <- c(3, 3, 5, 4, 4, 4, 7, 6, 6, 8, 8, 9)
+  r <- ck_trend(y, time = 1991:2002)
+  expect_equal(r$tau, cor(1991:2002, y, method = "kendall"))
+  # Without ties nothing changes
+  y <- c(3, 1, 5, 4, 2, 7, 6, 10, 9, 8, 12, 11)
+  r <- ck_trend(y, time = 1991:2002)
+  expect_equal(r$tau, cor(1991:2002, y, method = "kendall"))
+  expect_true(is.na(ck_trend(rep(0, 12), time = 1991:2002)$tau))
+})
+
+test_that("a latitude outside -90 to 90 is an error in every function", {
+  d <- as.Date("2001-01-01") + 0:364
+  t <- rep(15, 365)
+  expect_error(ck_pet(t, t + 5, lat = 145, dates = d), "-90 to 90")
+  expect_error(ck_pet_pm(t, t + 5, lat = 145, dates = d), "-90 to 90")
+  expect_error(ck_huglin(t, t + 5, d, lat = 145), "-90 to 90")
+  expect_error(ck_winkler(t, d, lat = -350), "-90 to 90")
+  expect_error(ck_branas(t, t, d, lat = 145), "-90 to 90")
+  expect_error(ck_first_frost(t, d, lat = NA_real_), "-90 to 90")
+  expect_error(ck_last_frost(t, d, lat = 145), "-90 to 90")
+  expect_error(ck_growing_season(t, d, lat = 145), "-90 to 90")
+  expect_error(ck_hwn(t, d, 2001, 2001, season = "summer", lat = 145),
+               "-90 to 90")
+  expect_equal(ck_pet(t, t, lat = -90, dates = d)$value, rep(0, 365))
+})
+
+test_that("a reference period with few years of data gives one warning", {
+  d <- seq(as.Date("1985-01-01"), as.Date("1995-12-31"), by = "day")
+  set.seed(1)
+  t <- 15 + 10 * sin(2 * pi * as.integer(format(d, "%j")) / 365) +
+    rnorm(length(d))
+  p <- rgamma(length(d), 0.5, 0.1)
+  few <- "data in only 6 of its 30 years"
+  expect_warning(ck_tx90p(t, d), few)
+  expect_warning(ck_wsdi(t, d), few)
+  expect_warning(ck_hwn(t, d), few)
+  expect_warning(ck_r95p(p, d), few)
+  expect_warning(ck_ehf(t + 5, t - 5, d), few)
+  n <- 0L
+  withCallingHandlers(ck_tx90p(t, d, bootstrap = TRUE), warning = function(w) {
+    n <<- n + 1L
+    invokeRestart("muffleWarning")
+  })
+  expect_identical(n, 1L)
+  # A year whose values are all missing is not a year of data
+  t[format(d, "%Y") == "1990"] <- NA
+  expect_warning(ck_tx90p(t, d), "only 5 of its 30")
+  expect_no_warning(ck_tx90p(t, d, ref_start = 1986, ref_end = 1990))
+})
+
+test_that("a fractional number of months is an error", {
+  d <- seq(as.Date("1991-01-01"), as.Date("1996-12-31"), by = "day")
+  p <- rep(c(0, 4, 9), length.out = length(d))
+  expect_error(ck_spi(p, d, scale = 2.7), "whole number")
+  expect_error(ck_spei(p, p / 2, d, scale = 2.7), "whole number")
+  expect_error(ck_spi(p, d, scale = NA_real_), "whole number")
+})
+
+test_that("comfort indices of nothing are empty tables", {
+  none <- numeric(0)
+  for (x in list(ck_wind_chill(none, none), ck_heat_index(none, none),
+                 ck_humidex(none, none),
+                 ck_fire_danger(none, none, none, none))) {
+    expect_identical(dim(x), c(0L, 3L))
+  }
+})
+
+test_that("ck_apply_grid says a warning once, with the number of cells", {
+  skip_if_not_installed("terra")
+  d <- seq(as.Date("1985-01-01"), as.Date("1995-12-31"), by = "day")
+  set.seed(1)
+  r <- terra::rast(nrows = 2, ncols = 2, nlyrs = length(d))
+  terra::values(r) <- matrix(rnorm(4 * length(d), 15, 5), nrow = 4)
+  said <- character(0)
+  withCallingHandlers(ck_apply_grid(r, ck_tx90p, d), warning = function(w) {
+    said <<- c(said, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  expect_length(said, 1L)
+  expect_match(said, "In 4 cells: The reference period")
 })

@@ -41,9 +41,7 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
     cli::cli_abort("{.arg tmin} and {.arg tmax} must have the same length.")
   }
   validate_tmin_tmax(tmin, tmax)
-  if (!is.numeric(lat) || length(lat) != 1) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
 
   d <- .daily_calendar(dates, tmin = tmin, tmax = tmax)
   dates <- d$dates
@@ -115,9 +113,7 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 ck_winkler <- function(tavg, dates, lat = 50) {
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
-  if (!is.numeric(lat) || length(lat) != 1L || is.na(lat)) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
   d <- .daily_calendar(dates, tavg = tavg)
   dates <- d$dates
   tavg <- d$tavg
@@ -183,9 +179,7 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
   if (length(precip) != length(tavg)) {
     cli::cli_abort("{.arg precip} and {.arg tavg} must have the same length.")
   }
-  if (!is.numeric(lat) || length(lat) != 1L) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
   d <- .daily_calendar(dates, precip = precip, tavg = tavg)
   dates <- d$dates
   precip <- d$precip
@@ -256,9 +250,7 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
 ck_first_frost <- function(tmin, dates, lat = 50) {
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
-  if (!is.numeric(lat) || length(lat) != 1L) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
   d <- .daily_calendar(dates, tmin = tmin)
   dates <- d$dates
   tmin <- d$tmin
@@ -321,9 +313,7 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
 ck_last_frost <- function(tmin, dates, lat = 50) {
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
-  if (!is.numeric(lat) || length(lat) != 1L) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
   d <- .daily_calendar(dates, tmin = tmin)
   dates <- d$dates
   tmin <- d$tmin

@@ -158,6 +158,28 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   suggests `by`. On two stacked stations the test statistic depended on
   which came first (new since 0.2.4).
 
+* `ck_trend()` returns Kendall's tau-b, which allows for tied values, as
+  `cor.test()` does. It divided by all pairs, ties included (new since
+  0.2.4). The test and slope do not change.
+
+### Inputs
+
+* The percentile indices, `ck_r95p()`, `ck_r99p()`, the heatwave and
+  cold-wave families and `ck_ehf()` warn when fewer than 80 per cent of the
+  years in the reference period hold data. A record from 1985 with the
+  default 1961 to 1990 took its threshold from six years without a word.
+  `ck_apply_grid()` gives such a warning once, with the number of cells.
+
+* `lat` must lie between -90 and 90. `ck_pet(lat = 145)` returned 0 mm, and
+  the vineyard and frost indices took a longitude for a latitude.
+
+* `scale` in `ck_spi()` and `ck_spei()` must be a whole number. 2.7 was cut
+  to 2.
+
+* `ck_wind_chill()`, `ck_heat_index()`, `ck_humidex()` and
+  `ck_fire_danger()` return an empty table for empty input. They stopped
+  with an internal error.
+
 ### Documentation
 
 * The vignette on moving from climdex.pcic said that the bootstrap was not

@@ -16,7 +16,7 @@ test_that("ck_huglin rejects mismatched lengths", {
 
 test_that("ck_huglin rejects non-numeric lat", {
   dates <- as.Date("2024-04-01") + 0:4
-  expect_error(ck_huglin(1:5, 6:10, dates, lat = "a"), "numeric")
+  expect_error(ck_huglin(1:5, 6:10, dates, lat = "a"), "single number")
 })
 
 test_that("ck_winkler returns annual GDD", {
@@ -147,8 +147,8 @@ test_that("ck_last_frost detects SH spring frost (lat < 0)", {
 test_that("ck_first_frost / ck_last_frost reject non-numeric lat", {
   dates <- as.Date("2024-01-01") + 0:9
   tmin <- rep(0, 10)
-  expect_error(ck_first_frost(tmin, dates, lat = "a"), "numeric")
-  expect_error(ck_last_frost(tmin, dates, lat = c(1, 2)), "numeric")
+  expect_error(ck_first_frost(tmin, dates, lat = "a"), "single number")
+  expect_error(ck_last_frost(tmin, dates, lat = c(1, 2)), "single number")
 })
 
 test_that("ck_branas SH growing season spans Oct-Feb across calendar years", {

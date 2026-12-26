@@ -130,6 +130,51 @@ validate_dates <- function(dates, n) {
   c(list(dates = .Date(day)), x)
 }
 
+#' Validate a latitude
+#' @noRd
+validate_lat <- function(lat) {
+  if (!is.numeric(lat) || length(lat) != 1L || is.na(lat) || abs(lat) > 90) {
+    cli::cli_abort("{.arg lat} must be a single number from -90 to 90.")
+  }
+  invisible(lat)
+}
+
+#' Validate an accumulation period in months
+#' @noRd
+validate_scale <- function(scale) {
+  if (!is.numeric(scale) || length(scale) != 1L || !is.finite(scale) ||
+      scale < 1 || scale != round(scale)) {
+    cli::cli_abort("{.arg scale} must be a whole number of months, 1 or more.")
+  }
+  as.integer(scale)
+}
+
+#' Which dates fall in the reference period, with a warning if few years do
+#'
+#' WMO-No. 1203 asks for data in at least 80 per cent of the years behind a
+#' climate normal. The defaults, 1961 to 1990, start before many records do.
+#' @param values The data behind the threshold. Years without any are not
+#'   counted.
+#' @noRd
+.in_reference <- function(dates, values, ref_start, ref_end) {
+  years <- as.integer(format(dates, "%Y"))
+  in_ref <- years >= ref_start & years <= ref_end
+  if (!any(in_ref)) {
+    cli::cli_abort(
+      "No data in reference period {ref_start}-{ref_end}; supply data covering the period or pass {.arg ref_start} / {.arg ref_end}."
+    )
+  }
+  wanted <- ref_end - ref_start + 1
+  found <- length(unique(years[in_ref & !is.na(values)]))
+  if (found > 0L && found < 0.8 * wanted) {
+    cli::cli_warn(c(
+      "The reference period {ref_start}-{ref_end} has data in only {found} of its {wanted} years.",
+      "i" = "The threshold comes from those years. Pass {.arg ref_start} and {.arg ref_end} to choose a period the record covers."
+    ))
+  }
+  in_ref
+}
+
 #' Validate and parse period argument
 #' @noRd
 validate_period <- function(period) {
@@ -378,6 +423,7 @@ count_by_period <- function(condition, dates, period,
       "i" = "Its sign picks the hemisphere: May-September or November-March."
     ))
   }
+  if (!is.null(lat)) validate_lat(lat)
   invisible(TRUE)
 }
 
@@ -435,15 +481,8 @@ count_by_period <- function(condition, dates, period,
     cli::cli_abort("{.arg window} must be a positive odd integer.")
   }
 
-  years <- as.integer(format(dates, "%Y"))
   day <- .calendar_day(dates)
-
-  in_ref <- years >= ref_start & years <= ref_end
-  if (!any(in_ref)) {
-    cli::cli_abort(
-      "No data in reference period {ref_start}-{ref_end}; supply data covering the period or pass {.arg ref_start} / {.arg ref_end}."
-    )
-  }
+  in_ref <- .in_reference(dates, values, ref_start, ref_end)
 
   # 29 February has no calendar day of its own, so it is left out of the
   # base sample, as in climdex.pcic.

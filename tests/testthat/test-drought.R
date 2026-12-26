@@ -30,7 +30,7 @@ test_that("ck_spi rejects too-short data", {
 test_that("ck_spi rejects invalid scale", {
   dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
   precip <- rep(1, length(dates))
-  expect_error(ck_spi(precip, dates, scale = -1), "positive integer")
+  expect_error(ck_spi(precip, dates, scale = -1), "whole number")
 })
 
 test_that("ck_spei returns data frame", {
@@ -69,7 +69,7 @@ test_that("ck_pet rejects mismatched lengths", {
 
 test_that("ck_pet rejects non-numeric lat", {
   dates <- as.Date("2024-07-01") + 0:4
-  expect_error(ck_pet(1:5, 6:10, lat = "a", dates = dates), "numeric")
+  expect_error(ck_pet(1:5, 6:10, lat = "a", dates = dates), "single number")
 })
 
 test_that("ck_pet at equator produces positive values", {
@@ -234,7 +234,7 @@ test_that("ck_pet_pm rejects invalid arguments", {
   dates <- as.Date("2024-07-01") + 0:4
   tmin <- rep(15, 5)
   tmax <- rep(30, 5)
-  expect_error(ck_pet_pm(tmin, tmax, lat = "x", dates = dates), "numeric")
+  expect_error(ck_pet_pm(tmin, tmax, lat = "x", dates = dates), "single number")
   expect_error(ck_pet_pm(tmin, c(30, 30), lat = 45, dates = dates),
                "same length")
   expect_error(ck_pet_pm(tmin, tmax, lat = 45, dates = dates, albedo = 1.5),

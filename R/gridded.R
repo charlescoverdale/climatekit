@@ -136,6 +136,7 @@ ck_apply_grid <- function(x, fun, dates, ...) {
   has_data <- logical(n_cells)
   failed <- logical(n_cells)
   first_error <- NULL
+  warned <- integer(0)
 
   blocks <- terra::blocks(x)
   terra::readStart(x)
@@ -149,7 +150,14 @@ ck_apply_grid <- function(x, fun, dates, ...) {
       vals <- as.numeric(block[i, ])
       if (all(is.na(vals))) next
       has_data[cell] <- TRUE
-      res <- tryCatch(run(vals), error = identity)
+      res <- tryCatch(
+        withCallingHandlers(run(vals), warning = function(w) {
+          msg <- conditionMessage(w)
+          warned[msg] <<- 1L + if (is.na(warned[msg])) 0L else warned[[msg]]
+          invokeRestart("muffleWarning")
+        }),
+        error = identity
+      )
       if (inherits(res, "error")) {
         failed[cell] <- TRUE
         if (is.null(first_error)) first_error <- res
@@ -179,6 +187,9 @@ ck_apply_grid <- function(x, fun, dates, ...) {
   }
   if (length(periods) == 0L) {
     cli::cli_abort("{.arg fun} returned no periods for any cell.")
+  }
+  for (msg in names(warned)) {
+    cli::cli_warn(c("In {warned[[msg]]} cell{?s}: {msg}"))
   }
   if (any(failed)) {
     cli::cli_warn(c(

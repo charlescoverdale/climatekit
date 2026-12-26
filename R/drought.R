@@ -68,10 +68,7 @@ ck_spi <- function(precip, dates, scale = 3,
                    distribution = c("gamma", "pearsonIII")) {
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
-  if (!is.numeric(scale) || length(scale) != 1 || scale < 1) {
-    cli::cli_abort("{.arg scale} must be a positive integer.")
-  }
-  scale <- as.integer(scale)
+  scale <- validate_scale(scale)
   distribution <- match.arg(distribution)
 
   monthly <- .drought_accumulation(precip, dates, scale)
@@ -164,10 +161,7 @@ ck_spei <- function(precip, pet, dates, scale = 3,
   if (length(precip) != length(pet)) {
     cli::cli_abort("{.arg precip} and {.arg pet} must have the same length.")
   }
-  if (!is.numeric(scale) || length(scale) != 1 || scale < 1) {
-    cli::cli_abort("{.arg scale} must be a positive integer.")
-  }
-  scale <- as.integer(scale)
+  scale <- validate_scale(scale)
   distribution <- match.arg(distribution)
 
   wb <- precip - pet
@@ -230,9 +224,7 @@ ck_pet <- function(tmin, tmax, lat, dates) {
     cli::cli_abort("{.arg tmin} and {.arg tmax} must have the same length.")
   }
   validate_tmin_tmax(tmin, tmax)
-  if (!is.numeric(lat) || length(lat) != 1) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
 
   tavg <- (tmin + tmax) / 2
   td <- tmax - tmin
@@ -328,9 +320,7 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     cli::cli_abort("{.arg tmin} and {.arg tmax} must have the same length.")
   }
   validate_tmin_tmax(tmin, tmax)
-  if (!is.numeric(lat) || length(lat) != 1L) {
-    cli::cli_abort("{.arg lat} must be a single numeric value.")
-  }
+  validate_lat(lat)
   if (!is.numeric(elev) || length(elev) != 1L) {
     cli::cli_abort("{.arg elev} must be a single numeric value.")
   }
