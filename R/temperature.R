@@ -553,6 +553,7 @@ ck_growing_season <- function(tavg, dates, lat = 50) {
 #' tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_heating_degree_days(tavg, dates)
 ck_heating_degree_days <- function(tavg, dates, base = 18, period = "annual") {
+  validate_number(base, "base")
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
   period <- validate_period(period)
@@ -584,6 +585,7 @@ ck_heating_degree_days <- function(tavg, dates, base = 18, period = "annual") {
 #' tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_cooling_degree_days(tavg, dates)
 ck_cooling_degree_days <- function(tavg, dates, base = 18, period = "annual") {
+  validate_number(base, "base")
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
   period <- validate_period(period)
@@ -615,6 +617,7 @@ ck_cooling_degree_days <- function(tavg, dates, base = 18, period = "annual") {
 #' tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 #' ck_growing_degree_days(tavg, dates)
 ck_growing_degree_days <- function(tavg, dates, base = 10, period = "annual") {
+  validate_number(base, "base")
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
   period <- validate_period(period)
@@ -697,7 +700,8 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
   thresholds <- .calendar_day_percentile(tmax, dates, 0.90,
                                          ref_start, ref_end, window = 5L)
   above <- tmax > thresholds[.calendar_day(dates)]
-  in_spell <- .find_spells(above, as.integer(min_spell))
+  min_spell <- validate_min_spell(min_spell)
+  in_spell <- .find_spells(above, min_spell)
 
   # A day without a value or a threshold cannot be judged, so it is missing
   result <- count_by_period(in_spell, dates, "annual", ok = !is.na(above))
@@ -736,7 +740,8 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
   thresholds <- .calendar_day_percentile(tmin, dates, 0.10,
                                          ref_start, ref_end, window = 5L)
   below <- tmin < thresholds[.calendar_day(dates)]
-  in_spell <- .find_spells(below, as.integer(min_spell))
+  min_spell <- validate_min_spell(min_spell)
+  in_spell <- .find_spells(below, min_spell)
 
   result <- count_by_period(in_spell, dates, "annual", ok = !is.na(below))
   build_result(result$periods, result$values, "csdi", "days", "annual")
@@ -775,6 +780,10 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #' tmax <- rnorm(365, mean = 20, sd = 5)
 #' ck_warm_spell(tmax, dates)
 ck_warm_spell <- function(tmax, dates, threshold = 0.9, period = "annual") {
+  validate_number(threshold, "threshold")
+  if (threshold <= 0 || threshold >= 1) {
+    cli::cli_abort("{.arg threshold} must be between 0 and 1, such as 0.9.")
+  }
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   period <- validate_period(period)

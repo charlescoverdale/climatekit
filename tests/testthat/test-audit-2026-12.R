@@ -791,3 +791,50 @@ test_that("ck_apply_grid says a warning once, with the number of cells", {
   expect_length(said, 1L)
   expect_match(said, "In 4 cells: The reference period")
 })
+
+test_that("humidity, wind, radiation and dewpoint are checked", {
+  expect_warning(ck_heat_index(35, 0.6), "looks like a share")
+  expect_warning(ck_heat_index(35, 103), "above 100")
+  expect_error(ck_heat_index(35, -999), "negative or infinite")
+  expect_silent(ck_heat_index(c(35, 30, NA), c(60, NA, 100)))
+  expect_silent(ck_heat_index(numeric(), numeric()))
+  expect_error(ck_wind_chill(-5, -10), "negative or infinite")
+  expect_error(ck_fire_danger(35, 30, Inf, 0), "negative or infinite")
+  expect_warning(ck_humidex(15, 30), "swapped")
+  expect_silent(ck_humidex(c(15, NA), c(15.4, 10)))
+  day <- as.Date("2015-07-06")
+  pm <- function(...) ck_pet_pm(12.3, 21.5, lat = 50.8, dates = day, ...)
+  expect_error(pm(wind = -5), "negative or infinite")
+  expect_error(pm(rs = -999), "negative or infinite")
+  expect_error(pm(rh_min = 84, rh_max = 63), "exceeds")
+  expect_error(pm(rh_min = 60), "both")
+  expect_error(pm(rh_max = 60), "both")
+  expect_error(pm(elev = 20000), "metres")
+  # A July that is very wet, dry, calm or without sun is not an error
+  expect_silent(pm(wind = 0, rh_min = 100, rh_max = 100, rs = 0))
+})
+
+test_that("bases, thresholds, reference years and spells are checked", {
+  d <- seq(as.Date("1961-01-01"), as.Date("1962-12-31"), by = "day")
+  x <- rep(12, length(d))
+  for (f in list(ck_heating_degree_days, ck_cooling_degree_days,
+                 ck_growing_degree_days)) {
+    expect_error(f(x, d, base = NA), "single number")
+    expect_error(f(x, d, base = c(10, 18)), "single number")
+  }
+  for (f in list(ck_heavy_precip, ck_very_heavy_precip, ck_dry_days,
+                 ck_wet_days)) {
+    expect_error(f(x, d, threshold = NA), "single number")
+  }
+  expect_error(ck_total_precip(x, d, wet_day_threshold = NA), "single")
+  expect_error(ck_warm_spell(x, d, threshold = 90), "between 0 and 1")
+  for (bad in list(0, 2.5, NA, c(3, 6))) {
+    expect_error(ck_hwn(x, d, 1961, 1962, min_spell = bad), "whole number")
+    expect_error(ck_cwa(x, d, 1961, 1962, min_spell = bad), "whole number")
+    expect_error(ck_wsdi(x, d, 1961, 1962, min_spell = bad), "whole number")
+    expect_error(ck_csdi(x, d, 1961, 1962, min_spell = bad), "whole number")
+  }
+  expect_error(ck_tx90p(x, d, 1962, 1961), "must not be after")
+  expect_error(ck_r95p(x, d, NA, 1962), "single number")
+  expect_error(ck_ehf(x, x, d, "1961", 1962), "single number")
+})

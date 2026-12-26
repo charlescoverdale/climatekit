@@ -81,6 +81,11 @@ Version: 0.2.4.9000. License: MIT.
 
 - [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.html): Warm Spell Days (Series-Quantile Approximation) (WSDI*)
 
+## Trends and missing data
+
+- [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.html): Trend test and slope for a climate index series
+- [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.html): Data completeness by period
+
 ## Discovery, dispatch, conversion
 
 - [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.html): List All Available Climate Indices

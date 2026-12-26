@@ -176,6 +176,17 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 * `scale` in `ck_spi()` and `ck_spei()` must be a whole number. 2.7 was cut
   to 2.
 
+* Humidity, wind and radiation are checked. A negative or infinite value, a
+  `rh_min` above its `rh_max`, or only one of the two in `ck_pet_pm()` is an
+  error; humidity above 100 per cent, humidity that looks like a share and
+  a dewpoint above the temperature warn. A humidity of 0.6 instead of 60 at
+  35 degrees C gave a heat index of 30.8 in place of 45.1, and a lone
+  `rh_min` was ignored.
+
+* Base temperatures, thresholds, reference years and spell lengths must be
+  single numbers. `min_spell` must be a whole number of days: 2.5 was cut
+  to 2. `ck_wsdi()` and the heatwave indices accepted 0.
+
 * `ck_wind_chill()`, `ck_heat_index()`, `ck_humidex()` and
   `ck_fire_danger()` return an empty table for empty input. They stopped
   with an internal error.

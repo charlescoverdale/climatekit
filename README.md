@@ -329,12 +329,12 @@ ck_first_frost(tmin_year, dates_year)
 
 ```r
 # Heat index = apparent temperature from T + RH. Above ~40C is dangerous.
-ck_heat_index(tavg = c(30, 33, 36, 39), humidity = c(60, 65, 70, 75))
+ck_heat_index(tavg = c(30, 33, 36, 39), humidity = c(60, 55, 50, 40))
 #>     value      index unit
 #>  32.83203 heat_index   °C
-#>  41.40348 heat_index   °C
-#>  54.15086 heat_index   °C
-#>  71.75599 heat_index   °C
+#>  37.81307 heat_index   °C
+#>  43.13664 heat_index   °C
+#>  45.77358 heat_index   °C
 
 # Wind chill for cold conditions
 ck_wind_chill(tavg = c(-5, -10, -15), wind_speed = c(20, 30, 40))

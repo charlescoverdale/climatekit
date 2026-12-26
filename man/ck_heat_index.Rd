@@ -21,6 +21,12 @@ adjustments for very dry and very humid air. As in the NWS procedure, a
 simpler formula is used, without adjustment, when it gives less than 80
 degrees F (26.7 degrees C).
 }
+\details{
+The NWS says that the regression does not hold in extreme heat and
+humidity, beyond the data behind it, and its chart stops at 137 degrees F
+(58.3 degrees C). Take higher values as a sign of danger, not a
+measurement.
+}
 \examples{
 ck_heat_index(tavg = c(30, 35, 40), humidity = c(60, 70, 50))
 }

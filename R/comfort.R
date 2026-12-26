@@ -14,7 +14,7 @@
 #' ck_wind_chill(tavg = c(-5, -10, 0), wind_speed = c(20, 30, 15))
 ck_wind_chill <- function(tavg, wind_speed) {
   validate_temperature(tavg, "tavg")
-  validate_numeric(wind_speed, "wind_speed")
+  validate_nonnegative(wind_speed, "wind_speed")
   if (length(tavg) != length(wind_speed)) {
     cli::cli_abort("{.arg tavg} and {.arg wind_speed} must have the same length.")
   }
@@ -45,6 +45,11 @@ ck_wind_chill <- function(tavg, wind_speed) {
 #' simpler formula is used, without adjustment, when it gives less than 80
 #' degrees F (26.7 degrees C).
 #'
+#' The NWS says that the regression does not hold in extreme heat and
+#' humidity, beyond the data behind it, and its chart stops at 137 degrees F
+#' (58.3 degrees C). Take higher values as a sign of danger, not a
+#' measurement.
+#'
 #' @param tavg Numeric vector of temperatures (degrees C).
 #' @param humidity Numeric vector of relative humidity (percent, 0-100).
 #'
@@ -58,7 +63,7 @@ ck_wind_chill <- function(tavg, wind_speed) {
 #' ck_heat_index(tavg = c(30, 35, 40), humidity = c(60, 70, 50))
 ck_heat_index <- function(tavg, humidity) {
   validate_temperature(tavg, "tavg")
-  validate_numeric(humidity, "humidity")
+  validate_humidity(humidity, "humidity")
   if (length(tavg) != length(humidity)) {
     cli::cli_abort("{.arg tavg} and {.arg humidity} must have the same length.")
   }
@@ -124,9 +129,17 @@ ck_heat_index <- function(tavg, humidity) {
 #' ck_humidex(tavg = c(30, 35), dewpoint = c(20, 25))
 ck_humidex <- function(tavg, dewpoint) {
   validate_temperature(tavg, "tavg")
-  validate_numeric(dewpoint, "dewpoint")
+  validate_temperature(dewpoint, "dewpoint")
   if (length(tavg) != length(dewpoint)) {
     cli::cli_abort("{.arg tavg} and {.arg dewpoint} must have the same length.")
+  }
+  # Rounded readings can put the dewpoint a little above the temperature
+  above <- !is.na(tavg) & !is.na(dewpoint) & dewpoint > tavg + 1
+  if (any(above)) {
+    cli::cli_warn(c(
+      "{.arg dewpoint} is above {.arg tavg} in {sum(above)} reading{?s}, which cannot happen.",
+      "i" = "Check that the two have not been swapped."
+    ))
   }
 
   # Vapour pressure from dewpoint
@@ -165,8 +178,8 @@ ck_humidex <- function(tavg, dewpoint) {
 #' )
 ck_fire_danger <- function(tavg, humidity, wind_speed, precip) {
   validate_temperature(tavg, "tavg")
-  validate_numeric(humidity, "humidity")
-  validate_numeric(wind_speed, "wind_speed")
+  validate_humidity(humidity, "humidity")
+  validate_nonnegative(wind_speed, "wind_speed")
   validate_precip(precip, "precip")
 
   lens <- c(length(tavg), length(humidity), length(wind_speed), length(precip))

@@ -10,6 +10,62 @@ if (!is.numeric(x)) {
   invisible(x)
 }
 
+#' Validate a single number, such as a base temperature or a threshold
+#' @noRd
+validate_number <- function(x, name) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x)) {
+    cli::cli_abort("{.arg {name}} must be a single number.")
+  }
+  invisible(x)
+}
+
+#' Validate a vector that cannot be negative, such as wind speed
+#' @noRd
+validate_nonnegative <- function(x, name) {
+  validate_numeric(x, name)
+  bad <- !is.na(x) & (x < 0 | is.infinite(x))
+  if (any(bad)) {
+    cli::cli_abort(c(
+      "{.arg {name}} contains {sum(bad)} negative or infinite value{?s}.",
+      "i" = "Convert missing-data sentinels such as -999 to {.val NA} before calling."
+    ))
+  }
+  invisible(x)
+}
+
+#' Validate relative humidity in per cent
+#'
+#' Sensors can read a little over 100, so that warns. So does a vector with
+#' nothing above 1, which is a share: air is never that dry.
+#' @noRd
+validate_humidity <- function(x, name) {
+  validate_nonnegative(x, name)
+  over <- !is.na(x) & x > 100
+  if (any(over)) {
+    cli::cli_warn(
+      "{.arg {name}} contains {sum(over)} value{?s} above 100 per cent."
+    )
+  }
+  if (any(x > 0, na.rm = TRUE) && all(x <= 1, na.rm = TRUE)) {
+    cli::cli_warn(c(
+      "{.arg {name}} has no value above 1, so it looks like a share.",
+      "i" = "Give relative humidity in per cent: 60, not 0.6."
+    ))
+  }
+  invisible(x)
+}
+
+#' Validate the length of a spell in days
+#' @noRd
+validate_min_spell <- function(min_spell) {
+  if (!is.numeric(min_spell) || length(min_spell) != 1L ||
+      !is.finite(min_spell) || min_spell < 1 ||
+      min_spell != round(min_spell)) {
+    cli::cli_abort("{.arg min_spell} must be a whole number of days, 1 or more.")
+  }
+  as.integer(min_spell)
+}
+
 #' Validate a precipitation vector
 #'
 #' Precipitation cannot be negative, so a negative value always signals bad
@@ -157,6 +213,13 @@ validate_scale <- function(scale) {
 #'   counted.
 #' @noRd
 .in_reference <- function(dates, values, ref_start, ref_end) {
+  validate_number(ref_start, "ref_start")
+  validate_number(ref_end, "ref_end")
+  if (ref_start > ref_end) {
+    cli::cli_abort(
+      "{.arg ref_start} ({ref_start}) must not be after {.arg ref_end} ({ref_end})."
+    )
+  }
   years <- as.integer(format(dates, "%Y"))
   in_ref <- years >= ref_start & years <= ref_end
   if (!any(in_ref)) {

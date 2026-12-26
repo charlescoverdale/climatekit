@@ -39,6 +39,7 @@
 #' ck_dry_days(precip, dates)
 ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
                         span_years = TRUE) {
+  validate_number(threshold, "threshold")
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
@@ -99,6 +100,7 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
 #' ck_wet_days(precip, dates)
 ck_wet_days <- function(precip, dates, threshold = 1, period = "annual",
                         span_years = TRUE) {
+  validate_number(threshold, "threshold")
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
@@ -159,7 +161,7 @@ ck_total_precip <- function(precip, dates, period = "annual",
   validate_dates(dates, length(precip))
   period <- validate_period(period)
   if (!is.numeric(wet_day_threshold) || length(wet_day_threshold) != 1L ||
-      wet_day_threshold < 0) {
+      !is.finite(wet_day_threshold) || wet_day_threshold < 0) {
     cli::cli_abort("{.arg wet_day_threshold} must be a single non-negative numeric value.")
   }
 
@@ -194,6 +196,7 @@ ck_total_precip <- function(precip, dates, period = "annual",
 #'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_heavy_precip(precip, dates)
 ck_heavy_precip <- function(precip, dates, threshold = 10, period = "annual") {
+  validate_number(threshold, "threshold")
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
@@ -224,6 +227,7 @@ ck_heavy_precip <- function(precip, dates, threshold = 10, period = "annual") {
 #'                  rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 #' ck_very_heavy_precip(precip, dates)
 ck_very_heavy_precip <- function(precip, dates, threshold = 20, period = "annual") {
+  validate_number(threshold, "threshold")
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)

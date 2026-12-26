@@ -34,7 +34,7 @@ ck_apply_grid(x, fun, dates, ...)
 
 **Returns**
 
-A SpatRaster with one layer per output period (layer names are the period labels).
+A SpatRaster with one layer for each period returned for any cell (layer names are the period labels).
 
 **Example**
 
@@ -172,6 +172,40 @@ table(tab$standard)
 
 ---
 
+## `ck_completeness()`
+
+**Data completeness by period**
+
+Counts the missing days in each year or month of a daily series and says whether the period passes the completeness rule that every period-aggregated `climatekit` index applies.
+
+**Usage**
+
+```r
+ck_completeness(x, dates, period = "annual")
+```
+
+**Arguments**
+
+- `x`: Numeric vector of daily values.
+- `dates`: Date vector of the same length as `x`.
+- `period`: Character. `"annual"` (default) or `"monthly"`.
+
+**Returns**
+
+A data frame with columns `period`, `n_days` (days in the calendar period), `n_missing` and `complete`. A year with 15 or fewer missing days is still not complete if more than 3 fall in one month.
+
+**Example**
+
+```r
+dates <- seq(as.Date("2020-01-01"), as.Date("2021-12-31"), by = "day")
+tmin <- rep(1, length(dates))
+tmin[1:40] <- NA # 40 days missing in 2020
+ck_completeness(tmin, dates)
+ck_completeness(tmin, dates, period = "monthly")[1:3, ]
+```
+
+---
+
 ## `ck_compute()`
 
 **Compute a Climate Index by Name**
@@ -186,9 +220,9 @@ ck_compute(data, index, ...)
 
 **Arguments**
 
-- `data`: A named list or data frame containing the required input vectors. Column names should match function argument names (e.g. `tmin`, `tmax`, `precip`, `dates`).
+- `data`: A named list or data frame containing the required input vectors. Names should match function argument names (e.g. `tmin`, `tmax`, `precip`, `dates`). Any other element that matches an argument of the index function is passed on too, such as `lat`, `wind` or `rh_min`; the rest are ignored. In a data frame, a column for an argument that takes one value, such as `lat`, must be constant.
 - `index`: Character. Name of the index to compute (e.g. `"frost_days"`). Use `ck_available()` to see valid names. Where ETCCDI and ET-SCI share an acronym, `climatekit` follows the meaning its own ck_* function carries: `"cwd"` is ET-SCI cold-wave duration (`ck_cwd()`), not ETCCDI consecutive wet days, and `"cdd"` is ETCCDI consecutive dry days (`ck_dry_days()`), not cooling degree days. The unambiguous aliases `"consecutive_wet_days"`, `"consecutive_dry_days"` and `"cold_wave_duration"` are also accepted.
-- `...`: Additional arguments passed to the underlying function (e.g. `period`, `threshold`, `base`).
+- `...`: Additional arguments passed to the underlying function (e.g. `period`, `threshold`, `base`). These take precedence over elements of `data` with the same name.
 
 **Returns**
 
@@ -197,9 +231,12 @@ A data frame as returned by the underlying ck_* function.
 **Example**
 
 ```r
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
 d <- data.frame(
-  dates = as.Date("2024-01-01") + 0:9,
-  tmin = c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+  dates = dates,
+  tmin = 4 - 7 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+    rnorm(length(dates), sd = 3)
 )
 ck_compute(d, "frost_days")
 ```
@@ -263,8 +300,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-07-01") + 0:9
-tavg <- c(25, 30, 22, 20, 28, 19, 32, 17, 35, 27)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 ck_cooling_degree_days(tavg, dates)
 ```
 
@@ -309,7 +348,7 @@ tail(ck_csdi(tmin, dates))
 
 **Cold-Wave Amplitude (CWA)**
 
-ET-SCI cold-wave family index. `mode = "excess"` (default) returns the peak (threshold - Tmin) across cold-wave days, expressed as a positive magnitude. `mode = "absolute"` returns the minimum raw Tmin across cold-wave days (the coldest event-day value). Returns `NA` for years with no cold waves.
+Peak intensity of the year's cold waves. `mode = "excess"` (default) gives the largest (threshold - Tmin) on any cold-wave day, a positive number. `mode = "absolute"` gives the lowest Tmin in the coldest cold wave, which is the one with the lowest mean Tmin, the mirror image of `ck_hwa()`. Returns `NA` for years with no cold waves.
 
 **Usage**
 
@@ -320,7 +359,9 @@ ck_cwa(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute")
+  mode = c("excess", "absolute"),
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
 )
 ```
 
@@ -330,7 +371,9 @@ ck_cwa(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `mode`: One of `"excess"` (default) or `"absolute"`. See details.
+- `mode`: One of `"excess"` (default), in degrees below the threshold, or `"absolute"`, in degrees C.
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -357,7 +400,15 @@ ET-SCI cold-wave family index. Length in days of the longest cold-wave event in 
 **Usage**
 
 ```r
-ck_cwd(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_cwd(
+  tmin,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
+)
 ```
 
 **Arguments**
@@ -366,6 +417,8 @@ ck_cwd(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -392,7 +445,15 @@ ET-SCI cold-wave family index. Annual total number of days inside any cold-wave 
 **Usage**
 
 ```r
-ck_cwf(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_cwf(
+  tmin,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
+)
 ```
 
 **Arguments**
@@ -401,6 +462,8 @@ ck_cwf(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -422,7 +485,7 @@ tail(ck_cwf(tmin, dates))
 
 **Cold-Wave Magnitude (CWM)**
 
-ET-SCI cold-wave family index. `mode = "excess"` (default) returns the mean of (threshold - Tmin) across cold-wave days, expressed as a positive magnitude. `mode = "absolute"` returns the mean raw Tmin across cold-wave days. Returns `NA` for years with no cold waves.
+Mean intensity of the year's cold waves. `mode = "excess"` (default) gives the mean of (threshold - Tmin) over all cold-wave days, a positive number. `mode = "absolute"` gives the mean over cold waves of each one's mean Tmin, the mirror image of `ck_hwm()`. Returns `NA` for years with no cold waves.
 
 **Usage**
 
@@ -433,7 +496,9 @@ ck_cwm(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute")
+  mode = c("excess", "absolute"),
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
 )
 ```
 
@@ -443,7 +508,9 @@ ck_cwm(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `mode`: One of `"excess"` (default) or `"absolute"`. See details.
+- `mode`: One of `"excess"` (default), in degrees below the threshold, or `"absolute"`, in degrees C.
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -470,7 +537,15 @@ ET-SCI cold-wave family index. Annual count of distinct cold-wave events, where 
 **Usage**
 
 ```r
-ck_cwn(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_cwn(
+  tmin,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "winter"),
+  lat = NULL
+)
 ```
 
 **Arguments**
@@ -479,6 +554,8 @@ ck_cwn(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -522,9 +599,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tmin <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
-tmax <- c(5, 10, 6, 12, 4, 8, 9, 3, 7, 6)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmax <- 15 + 10 * season + rnorm(length(dates), sd = 3)
+tmin <- tmax - 8 - abs(rnorm(length(dates)))
 ck_diurnal_range(tmin, tmax, dates)
 ```
 
@@ -539,7 +618,7 @@ Maximum number of consecutive days with precipitation below a threshold. This is
 **Usage**
 
 ```r
-ck_dry_days(precip, dates, threshold = 1, period = "annual")
+ck_dry_days(precip, dates, threshold = 1, period = "annual", span_years = TRUE)
 ```
 
 **Arguments**
@@ -548,6 +627,7 @@ ck_dry_days(precip, dates, threshold = 1, period = "annual")
 - `dates`: Date vector of the same length as `precip`.
 - `threshold`: Numeric. Dry day threshold in mm (default 1).
 - `period`: Character. Aggregation period: `"annual"` (default) or `"monthly"`.
+- `span_years`: Logical. If `TRUE` (default), an annual value counts the whole of a spell that began in an earlier year. If `FALSE`, spells are cut at 31 December.
 
 **Returns**
 
@@ -556,8 +636,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 0, 5, 0, 0, 0, 2, 0, 0, 0)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_dry_days(precip, dates)
 ```
 
@@ -578,7 +661,8 @@ ck_ehf(
   dates,
   ref_start = 1961L,
   ref_end = 1990L,
-  stat = c("max", "n_positive", "sum_positive")
+  stat = c("max", "n_positive", "sum_positive"),
+  season = c("calendar", "july_june")
 )
 ```
 
@@ -589,6 +673,7 @@ ck_ehf(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `stat`: One of `"max"`, `"n_positive"`, or `"sum_positive"`.
+- `season`: Character. `"calendar"` (default) summarises calendar years. `"july_june"` summarises years starting 1 July, the Australian heatwave season, so a southern summer is not split at 31 December; `period` is then the 1 July on which the year starts.
 
 **Returns**
 
@@ -697,9 +782,10 @@ A data frame with columns `period`, `value` (day of year), `date` (the frost dat
 **Example**
 
 ```r
-dates <- seq(as.Date("2024-07-01"), as.Date("2024-12-31"), by = "day")
-set.seed(42)
-tmin <- 15 - seq_along(dates) * 0.15 + rnorm(length(dates), sd = 3)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 4 + 8 * season + rnorm(length(dates), sd = 3)
 ck_first_frost(tmin, dates)
 ```
 
@@ -760,9 +846,12 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tmin <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 4 + 7 * season + rnorm(length(dates), sd = 3)
 ck_frost_days(tmin, dates)
+head(ck_frost_days(tmin, dates, period = "monthly"))
 ```
 
 ---
@@ -793,8 +882,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-07-01") + 0:9
-tavg <- c(15, 20, 8, 12, 25, 9, 30, 11, 22, 18)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 ck_growing_degree_days(tavg, dates)
 ```
 
@@ -842,7 +933,7 @@ ck_growing_season(tavg_sh, dates_sh, lat = -35)
 
 **Heat Index**
 
-Compute the heat index (apparent temperature) using the Rothfusz regression equation used by the US National Weather Service.
+Compute the heat index (apparent temperature) using the Rothfusz regression equation used by the US National Weather Service, with its adjustments for very dry and very humid air. As in the NWS procedure, a simpler formula is used, without adjustment, when it gives less than 80 degrees F (26.7 degrees C).
 
 **Usage**
 
@@ -893,8 +984,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tavg <- c(5, 10, 15, 20, 8, 12, 18, 3, 25, 7)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tavg <- 12 + 9 * season + rnorm(length(dates), sd = 3)
 ck_heating_degree_days(tavg, dates)
 ```
 
@@ -926,8 +1019,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 12, 0, 15, 2, 0, 11, 4, 0)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_heavy_precip(precip, dates)
 ```
 
@@ -937,7 +1033,7 @@ ck_heavy_precip(precip, dates)
 
 **Huglin Heliothermal Index**
 
-The Huglin index is used in viticulture to characterise the thermal potential of a region for grape growing. It is computed over the growing season (April 1 to September 30 in the Northern Hemisphere; October 1 to March 31 in the Southern Hemisphere).
+The Huglin index is used in viticulture to characterise the thermal potential of a region for grape growing. It is computed over the growing season (April 1 to September 30 in the Northern Hemisphere; October 1 to March 31 in the Southern Hemisphere, reported under the year in which it starts).
 
 **Usage**
 
@@ -1001,7 +1097,7 @@ ck_humidex(tavg = c(30, 35), dewpoint = c(20, 25))
 
 **Heatwave Amplitude (HWA)**
 
-ET-SCI heatwave family index. Reports the peak magnitude of daily Tmax across all heatwave days in the year. `mode = "excess"` (default) gives the maximum of (Tmax - threshold). `mode = "absolute"` gives the maximum raw Tmax across heatwave days (matching Perkins-Alexander 2013). Returns `NA` for years with no heatwaves.
+Peak intensity of the year's heatwaves. `mode = "excess"` (default) gives the largest (Tmax - threshold) on any heatwave day. `mode = "absolute"` gives the ET-SCI index, the highest Tmax in the hottest heatwave, which is the one with the highest mean Tmax (Perkins and Alexander 2013), as climpact does. A hotter day in a heatwave with a lower mean does not count. Returns `NA` for years with no heatwaves.
 
 **Usage**
 
@@ -1012,7 +1108,9 @@ ck_hwa(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute")
+  mode = c("excess", "absolute"),
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
 )
 ```
 
@@ -1022,7 +1120,9 @@ ck_hwa(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `mode`: One of `"excess"` (default) or `"absolute"`. See details.
+- `mode`: One of `"excess"` (default), in degrees above the threshold, or `"absolute"`, the ET-SCI definition in degrees C.
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -1049,7 +1149,15 @@ ET-SCI heatwave family index. Length in days of the longest heatwave event in ea
 **Usage**
 
 ```r
-ck_hwd(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwd(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 ```
 
 **Arguments**
@@ -1058,6 +1166,8 @@ ck_hwd(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -1084,7 +1194,15 @@ ET-SCI heatwave family index. Annual total number of days inside any heatwave ev
 **Usage**
 
 ```r
-ck_hwf(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwf(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 ```
 
 **Arguments**
@@ -1093,6 +1211,8 @@ ck_hwf(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -1114,7 +1234,7 @@ tail(ck_hwf(tmax, dates))
 
 **Heatwave Magnitude (HWM)**
 
-ET-SCI heatwave family index. Reports the mean magnitude of daily Tmax across all heatwave days in the year. `mode = "excess"` (default) gives the mean of (Tmax - threshold), matching the ET-SCI / climpact convention. `mode = "absolute"` gives the mean raw Tmax across heatwave days, matching Perkins-Alexander (2013). Returns `NA` for years with no heatwaves.
+Mean intensity of the year's heatwaves. `mode = "excess"` (default) gives the mean of (Tmax - threshold) over all heatwave days. `mode = "absolute"` gives the ET-SCI index, the mean over heatwaves of each one's mean Tmax (Perkins and Alexander 2013), as climpact does: a short heatwave counts as much as a long one. Returns `NA` for years with no heatwaves.
 
 **Usage**
 
@@ -1125,7 +1245,9 @@ ck_hwm(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute")
+  mode = c("excess", "absolute"),
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
 )
 ```
 
@@ -1135,7 +1257,9 @@ ck_hwm(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `mode`: One of `"excess"` (default) or `"absolute"`. See details.
+- `mode`: One of `"excess"` (default), in degrees above the threshold, or `"absolute"`, the ET-SCI definition in degrees C.
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -1162,7 +1286,15 @@ ET-SCI heatwave family index. Annual count of distinct heatwave events, where a 
 **Usage**
 
 ```r
-ck_hwn(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
+ck_hwn(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 3L,
+  season = c("calendar", "july_june", "summer"),
+  lat = NULL
+)
 ```
 
 **Arguments**
@@ -1171,6 +1303,8 @@ ck_hwn(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 3L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
+- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
 
@@ -1184,6 +1318,9 @@ dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
         rnorm(length(dates))
 tail(ck_hwn(tmax, dates))
+
+# Southern Hemisphere extended summers (November to March)
+tail(ck_hwn(tmax, dates, season = "summer", lat = -34))
 ```
 
 ---
@@ -1213,8 +1350,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tmax <- c(-2, 3, -1, 5, -3, 0, 2, -4, 1, -1)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmax <- 6 + 8 * season + rnorm(length(dates), sd = 3)
 ck_ice_days(tmax, dates)
 ```
 
@@ -1224,7 +1363,7 @@ ck_ice_days(tmax, dates)
 
 **Last Frost Date**
 
-Day of year of the last spring frost (Tmin < 0 degrees C) in each year. Hemisphere is selected by `lat`: in the Northern Hemisphere the search runs up to July 1 (DOY 183); in the Southern Hemisphere up to October 1 (DOY 274), matching the spring boundary for each.
+Day of year of the last spring frost (Tmin < 0 degrees C) in each year. Hemisphere is selected by `lat`: in the Northern Hemisphere the search runs from 1 January to 1 July (30 June in a leap year); in the Southern Hemisphere it covers the whole calendar year, because southern spring frosts fall as late as December.
 
 **Usage**
 
@@ -1245,9 +1384,10 @@ A data frame with columns `period`, `value` (day of year), `date` (the frost dat
 **Example**
 
 ```r
-dates <- seq(as.Date("2024-01-01"), as.Date("2024-06-30"), by = "day")
-set.seed(42)
-tmin <- -10 + seq_along(dates) * 0.12 + rnorm(length(dates), sd = 3)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 4 + 8 * season + rnorm(length(dates), sd = 3)
 ck_last_frost(tmin, dates)
 ```
 
@@ -1278,8 +1418,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 22, 0, 15, 25, 0, 11, 4, 30)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_max_1day_precip(precip, dates)
 ```
 
@@ -1289,7 +1432,7 @@ ck_max_1day_precip(precip, dates)
 
 **Maximum 5-Day Precipitation**
 
-Maximum precipitation total over any 5 consecutive days per period.
+Maximum precipitation total over any 5 consecutive days per period. This is the ETCCDI Rx5day index.
 
 **Usage**
 
@@ -1310,8 +1453,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 22, 0, 15, 25, 0, 11, 4, 30)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_max_5day_precip(precip, dates)
 ```
 
@@ -1418,7 +1564,7 @@ ck_pet_pm(
 
 **Returns**
 
-A data frame with columns `date`, `value`, `index` (`"pet_pm"`), and `unit`.
+A data frame with columns `date`, `value`, `index` (`"pet_pm"`), and `unit`, one row per input row. `value` is `NA` on a day with a missing input.
 
 **Example**
 
@@ -1456,8 +1602,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 12, 0, 15, 2, 0, 11, 4, 0)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_precip_intensity(precip, dates)
 ```
 
@@ -1501,7 +1650,7 @@ tail(ck_r95p(precip, dates))
 
 **Extremely Wet Days Total (R99p)**
 
-ETCCDI canonical index R99p. Annual total precipitation on days where daily precipitation exceeds the 99th percentile of wet-day precipitation in a reference period (default 1961 to 1990). Same convention as `ck_r95p()`.
+ETCCDI canonical index R99p. Annual total precipitation on days where daily precipitation exceeds the 99th percentile of wet-day precipitation in a reference period (default 1961 to 1990). Same convention as `ck_r95p()`, including its missing-data rule.
 
 **Usage**
 
@@ -1549,7 +1698,7 @@ ck_spei(precip, pet, dates, scale = 3, distribution = c("log-logistic", "gev"))
 - `pet`: Numeric vector of daily potential evapotranspiration (mm).
 - `dates`: Date vector of the same length as `precip` and `pet`.
 - `scale`: Integer. Accumulation period in months (default 3).
-- `distribution`: Character. Either `"log-logistic"` (default, Vicente-Serrano et al. 2010) or `"gev"` (Generalised Extreme Value, fitted by L-moments; preferred for water-balance series with heavy upper or lower tails). A calendar month whose fit fails (for example, a constant water balance) warns and returns no values.
+- `distribution`: Character. Either `"log-logistic"` (default, Vicente-Serrano et al. 2010) or `"gev"` (Generalised Extreme Value, fitted by L-moments; recommended for SPEI in Europe by Stagge et al. 2015). A calendar month whose fit fails (for example, a constant water balance) warns and returns no values.
 
 **Returns**
 
@@ -1571,7 +1720,7 @@ ck_spei(precip, pet, dates, scale = 3)
 
 **Standardised Precipitation Index (SPI)**
 
-Compute the SPI by fitting a parametric distribution to rolling monthly precipitation accumulations and transforming to standard normal deviates. Two distributions are supported: the two-parameter gamma (default; WMO-1090 standard) and the three-parameter Pearson III. The Pearson III tail is heavier and is preferred in arid regions where the wet-day distribution is highly skewed (Stagge et al. 2015).
+Compute the SPI by fitting a parametric distribution to rolling monthly precipitation accumulations and transforming to standard normal deviates. Two distributions are supported: the two-parameter gamma (default; WMO-1090 standard) and the three-parameter Pearson III. Of the distributions that Stagge et al. (2015) compared, they recommend the gamma for SPI, at every accumulation period and in every region of Europe.
 
 **Usage**
 
@@ -1626,8 +1775,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-07-01") + 0:9
-tmax <- c(22, 26, 28, 24, 30, 25, 27, 23, 31, 29)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmax <- 18 + 9 * season + rnorm(length(dates), sd = 3)
 ck_summer_days(tmax, dates)
 ```
 
@@ -1744,8 +1895,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tmin <- c(-2, 3, -1, 5, -8, 0, 2, -12, 1, -1)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 5 + 8 * season + rnorm(length(dates), sd = 3)
 ck_tnn(tmin, dates)
 ```
 
@@ -1776,8 +1929,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-07-01") + 0:9
-tmin <- c(15, 18, 22, 19, 14, 21, 23, 17, 20, 19)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 5 + 8 * season + rnorm(length(dates), sd = 3)
 ck_tnx(tmin, dates)
 ```
 
@@ -1809,9 +1964,62 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 3, 0, 8, 2, 0, 1, 4, 0)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+precip <- rgamma(length(dates), shape = 0.5, rate = 0.2)
 ck_total_precip(precip, dates)
+
+# A year with more than 15 missing days has no total
+precip[1:20] <- NA
+ck_total_precip(precip, dates)
+```
+
+---
+
+## `ck_trend()`
+
+**Trend test and slope for a climate index series**
+
+Mann-Kendall test for a monotonic trend, with Sen's (1968) slope and its Gilbert (1987) confidence interval. Takes the tidy output of any ck_* function (or several stacked with `rbind()`) and returns one row per index, or per group given in `by`.
+
+**Usage**
+
+```r
+ck_trend(
+  x,
+  time = NULL,
+  per = c("decade", "year"),
+  correction = c("none", "pw", "tfpw", "hamed_rao"),
+  conf_level = 0.95,
+  by = NULL
+)
+```
+
+**Arguments**
+
+- `x`: A data frame returned by a ck_* function, with columns `period` and `value` (and usually `index` and `unit`), or a numeric vector of values with `time`.
+- `time`: Numeric or `Date` time points, used only when `x` is a numeric vector.
+- `per`: Character. Unit of the slope: `"decade"` (default) or `"year"`.
+- `correction`: Character. `"none"` (default), `"pw"`, `"tfpw"` or `"hamed_rao"`.
+- `conf_level`: Confidence level for the slope interval. Default 0.95.
+- `by`: Optional character vector of extra grouping columns in `x`, such as `"station"`. Results are always split by `index`. A period that appears twice within a group is an error.
+
+**Returns**
+
+A data frame with the grouping columns and `n`, `tau`, `s`, `z`, `p_value`, `slope`, `slope_lower`, `slope_upper`, `unit` and `correction`. `unit` is the index unit followed by "per decade" or "per year". `tau` is Kendall's tau-b, which allows for tied values.
+
+**Example**
+
+```r
+set.seed(1)
+dates <- seq(as.Date("1961-01-01"), as.Date("2020-12-31"), by = "day")
+yr <- as.integer(format(dates, "%Y")) - 1961
+tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
+  0.03 * yr + rnorm(length(dates), sd = 3)
+ck_trend(ck_frost_days(tmin, dates))
+
+# Several indices at once
+ck_trend(rbind(ck_frost_days(tmin, dates), ck_tnn(tmin, dates)))
 ```
 
 ---
@@ -1841,8 +2049,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-07-01") + 0:9
-tmin <- c(18, 21, 22, 19, 25, 20, 23, 17, 24, 21)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmin <- 15 + 7 * season + rnorm(length(dates), sd = 3)
 ck_tropical_nights(tmin, dates)
 ```
 
@@ -1959,8 +2169,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tmax <- c(5, 10, -3, 12, 4, 8, 22, -8, 7, 6)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmax <- 15 + 10 * season + rnorm(length(dates), sd = 3)
 ck_txn(tmax, dates)
 ```
 
@@ -1991,8 +2203,10 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-tmax <- c(5, 10, 18, 12, 4, 8, 22, 3, 7, 6)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+tmax <- 15 + 10 * season + rnorm(length(dates), sd = 3)
 ck_txx(tmax, dates)
 ```
 
@@ -2024,8 +2238,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(0, 5, 22, 0, 15, 25, 0, 11, 4, 30)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_very_heavy_precip(precip, dates)
 ```
 
@@ -2074,7 +2291,7 @@ Maximum number of consecutive days with precipitation at or above a threshold. T
 **Usage**
 
 ```r
-ck_wet_days(precip, dates, threshold = 1, period = "annual")
+ck_wet_days(precip, dates, threshold = 1, period = "annual", span_years = TRUE)
 ```
 
 **Arguments**
@@ -2083,6 +2300,7 @@ ck_wet_days(precip, dates, threshold = 1, period = "annual")
 - `dates`: Date vector of the same length as `precip`.
 - `threshold`: Numeric. Wet day threshold in mm (default 1).
 - `period`: Character. Aggregation period: `"annual"` (default) or `"monthly"`.
+- `span_years`: Logical. If `TRUE` (default), an annual value counts the whole of a spell that began in an earlier year. If `FALSE`, spells are cut at 31 December.
 
 **Returns**
 
@@ -2091,8 +2309,11 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 **Example**
 
 ```r
-dates <- as.Date("2024-01-01") + 0:9
-precip <- c(5, 3, 0, 2, 8, 1, 0, 0, 4, 6)
+set.seed(1)
+dates <- seq(as.Date("2023-01-01"), as.Date("2024-12-31"), by = "day")
+season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+precip <- ifelse(runif(length(dates)) < 0.4,
+                 rgamma(length(dates), shape = 0.8, rate = 0.15), 0)
 ck_wet_days(precip, dates)
 ```
 
@@ -2131,18 +2352,19 @@ ck_wind_chill(tavg = c(-5, -10, 0), wind_speed = c(20, 30, 15))
 
 **Winkler Index**
 
-The Winkler index (also called growing degree days for viticulture) accumulates daily mean temperature above 10 degrees C during the growing season (April-October in NH, October-April in SH).
+The Winkler index (also called growing degree days for viticulture) accumulates daily mean temperature above 10 degrees C during the growing season: April to October in the Northern Hemisphere, October to April in the Southern Hemisphere. The southern season spans two calendar years and is reported under the year in which it starts.
 
 **Usage**
 
 ```r
-ck_winkler(tavg, dates)
+ck_winkler(tavg, dates, lat = 50)
 ```
 
 **Arguments**
 
 - `tavg`: Numeric vector of daily average temperatures (degrees C).
 - `dates`: Date vector of the same length as `tavg`.
+- `lat`: Numeric. Latitude in decimal degrees, used to select the growing season. Default 50 (Northern Hemisphere).
 
 **Returns**
 

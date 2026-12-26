@@ -321,8 +321,9 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   }
   validate_tmin_tmax(tmin, tmax)
   validate_lat(lat)
-  if (!is.numeric(elev) || length(elev) != 1L) {
-    cli::cli_abort("{.arg elev} must be a single numeric value.")
+  if (!is.numeric(elev) || length(elev) != 1L || is.na(elev) ||
+      elev < -500 || elev > 9000) {
+    cli::cli_abort("{.arg elev} must be a single height in metres, from -500 to 9000.")
   }
   if (!is.numeric(albedo) || length(albedo) != 1L ||
       albedo < 0 || albedo > 1) {
@@ -336,7 +337,7 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 
   # Wind: scalar or vector of length n
   if (length(wind) == 1L) wind <- rep(as.numeric(wind), n)
-  validate_numeric(wind, "wind")
+  validate_nonnegative(wind, "wind")
   if (length(wind) != n) {
     cli::cli_abort("{.arg wind} must be length 1 or length {n}.")
   }
@@ -358,11 +359,21 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   gamma <- 0.000665 * P
 
   # Actual vapour pressure
-  if (!is.null(rh_min) && !is.null(rh_max)) {
-    validate_numeric(rh_min, "rh_min")
-    validate_numeric(rh_max, "rh_max")
+  if (is.null(rh_min) != is.null(rh_max)) {
+    cli::cli_abort(
+      "Supply both {.arg rh_min} and {.arg rh_max}, or neither to take the dewpoint as {.arg tmin}."
+    )
+  }
+  if (!is.null(rh_min)) {
+    validate_humidity(rh_min, "rh_min")
+    validate_humidity(rh_max, "rh_max")
     if (length(rh_min) != n || length(rh_max) != n) {
       cli::cli_abort("{.arg rh_min} and {.arg rh_max} must be length {n}.")
+    }
+    if (any(rh_min > rh_max, na.rm = TRUE)) {
+      cli::cli_abort(
+        "{.arg rh_min} exceeds {.arg rh_max} on {sum(rh_min > rh_max, na.rm = TRUE)} day{?s}."
+      )
     }
     ea <- (e0_tmin * rh_max + e0_tmax * rh_min) / 200  # FAO-56 Eq. 17
   } else {
@@ -380,7 +391,7 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     td <- pmax(tmax - tmin, 0)
     rs_calc <- krs * ra_mj * sqrt(td)
   } else {
-    validate_numeric(rs, "rs")
+    validate_nonnegative(rs, "rs")
     if (length(rs) != n) {
       cli::cli_abort("{.arg rs} must be length {n}.")
     }

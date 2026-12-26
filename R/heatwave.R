@@ -69,7 +69,8 @@
     cli::cli_abort("Internal: unsupported {.arg op}.")
   }
   matches <- matches & !is.na(sy)
-  in_spell <- .find_spells(matches, as.integer(min_spell))
+  min_spell <- validate_min_spell(min_spell)
+  in_spell <- .find_spells(matches, min_spell)
 
   r <- rle(in_spell)
   ends <- cumsum(r$lengths)
