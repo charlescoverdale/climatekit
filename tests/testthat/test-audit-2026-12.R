@@ -275,3 +275,89 @@ test_that("spells and five-day totals match climdex.pcic", {
     )
   }
 })
+
+# Calendar-day thresholds ----------------------------------------------------
+
+# Thresholds worked out by month and day. `x` holds the values and `md` the
+# "mm-dd" labels of the base sample; the window wraps from 31 December to
+# 1 January.
+by_calendar_day <- function(x, md, p) {
+  keys <- format(audit_dates("2001-01-01", "2001-12-31"), "%m-%d")
+  day <- match(md, keys) # NA for 29 February, which is left out
+  thr <- vapply(seq_along(keys), function(k) {
+    near <- c(361:365, 1:365, 1:5)[k + 5 + (-2:2)]
+    stats::quantile(x[day %in% near], p, type = 8, names = FALSE, na.rm = TRUE)
+  }, numeric(1))
+  stats::setNames(c(thr, thr[59]), c(keys, "02-29"))
+}
+
+test_that("percentile thresholds follow the calendar date in leap years", {
+  x <- audit_climate(audit_dates("1961-01-01", "1972-12-31"))
+  md <- format(x$dates, "%m-%d")
+  base <- x$dates <= as.Date("1966-12-31")
+  for (hot in c(TRUE, FALSE)) {
+    v <- if (hot) x$tmax else x$tmin
+    thr <- by_calendar_day(v[base], md[base], if (hot) 0.9 else 0.1)[md]
+    beyond <- if (hot) v > thr else v < thr
+    ck <- if (hot) ck_tx90p else ck_tn10p
+    r <- ck(v, x$dates, ref_start = 1961L, ref_end = 1966L, period = "monthly")
+    expect_equal(r$value,
+                 100 * as.numeric(tapply(beyond, format(x$dates, "%Y-%m"), mean)))
+    spells <- rle(as.vector(beyond))
+    in_spell <- rep(spells$values & spells$lengths >= 6, spells$lengths)
+    ck <- if (hot) ck_wsdi else ck_csdi
+    expect_equal(ck(v, x$dates, ref_start = 1961L, ref_end = 1966L)$value,
+                 as.numeric(tapply(in_spell, format(x$dates, "%Y"), sum)))
+  }
+  # The heatwave family uses the same thresholds: days in heatwaves over the
+  # whole record, so that the season they belong to does not matter
+  thr <- by_calendar_day(x$tmax[base], md[base], 0.9)[md]
+  spells <- rle(as.vector(x$tmax > thr))
+  r <- ck_hwf(x$tmax, x$dates, ref_start = 1961L, ref_end = 1966L)
+  expect_equal(sum(r$value),
+               sum(spells$lengths[spells$values & spells$lengths >= 3]))
+})
+
+test_that("the bootstrap uses calendar-day thresholds too", {
+  x <- audit_climate(audit_dates("1961-01-01", "1965-12-31"))
+  md <- format(x$dates, "%m-%d")
+  year <- as.integer(format(x$dates, "%Y"))
+  # Zhang et al. (2005): leave the year out, repeat each other year in turn,
+  # and average the exceedances
+  share <- numeric(length(x$dates))
+  for (y in 1961:1964) {
+    others <- setdiff(1961:1964, y)
+    for (w in others) {
+      pool <- c(which(year %in% others), which(year == w))
+      thr <- by_calendar_day(x$tmax[pool], md[pool], 0.9)[md]
+      share <- share + (year == y) * (x$tmax > thr) / 3
+    }
+  }
+  base <- year <= 1964
+  thr <- by_calendar_day(x$tmax[base], md[base], 0.9)[md]
+  share[!base] <- (x$tmax > thr)[!base]
+  r <- ck_tx90p(x$tmax, x$dates, ref_start = 1961L, ref_end = 1964L,
+                period = "monthly", bootstrap = TRUE)
+  expect_equal(r$value,
+               100 * as.numeric(tapply(share, format(x$dates, "%Y-%m"), mean)))
+})
+
+test_that("percentile indices match climdex.pcic", {
+  skip_if_not_installed("climdex.pcic")
+  x <- audit_climate(audit_dates("1961-01-01", "1968-12-31"))
+  # Data to one decimal can equal a threshold exactly, and climdex.pcic's
+  # quantiles are then off in the last binary digit. Break the ties.
+  x$tmax <- x$tmax + stats::runif(length(x$tmax), 0, 0.01)
+  x$tmin <- x$tmin - stats::runif(length(x$tmin), 0, 0.01)
+  ci <- climdex_input(x, base = c(1961, 1965))
+  same <- function(ck, v, name, ...) {
+    expect_equal(ck(x[[v]], x$dates, ref_start = 1961L, ref_end = 1965L, ...)$value,
+                 as.numeric(climdex(name)(ci)), info = name)
+  }
+  same(ck_tx90p, "tmax", "climdex.tx90p", bootstrap = TRUE, period = "monthly")
+  same(ck_tx10p, "tmax", "climdex.tx10p", bootstrap = TRUE, period = "monthly")
+  same(ck_tn90p, "tmin", "climdex.tn90p", bootstrap = TRUE, period = "monthly")
+  same(ck_tn10p, "tmin", "climdex.tn10p", bootstrap = TRUE, period = "monthly")
+  expect_equal(ck_wsdi(x$tmax, x$dates, 1961L, 1965L)$value,
+               as.numeric(climdex("climdex.wsdi")(ci, spells.can.span.years = TRUE)))
+})

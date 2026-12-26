@@ -37,6 +37,17 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   `complete` in `ck_completeness()`. The heatwave and cold-wave families
   and `ck_ehf()` keep the 15-day rule alone.
 
+### Percentile thresholds
+
+* `ck_tx10p()`, `ck_tn10p()`, `ck_tx90p()`, `ck_tn90p()`, `ck_wsdi()`,
+  `ck_csdi()` and the heatwave and cold-wave families match each day to its
+  threshold by calendar date, with 29 February using 28 February's, as in
+  climdex.pcic. They used day of year, which is one day out after February
+  in a leap year, both when building the thresholds and when applying them.
+  **Results change** slightly, up or down: in a 120-month test, 14 monthly
+  TX90p values moved, by up to 6.5 percentage points. The percentile-day
+  indices now equal climdex.pcic's to rounding error.
+
 ### Precipitation
 
 * `ck_dry_days()` (CDD) and `ck_wet_days()` (CWD) keep a spell whole across

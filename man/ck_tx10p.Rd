@@ -40,6 +40,11 @@ computed using a 5-day window centred on each calendar day, pooled
 across the reference period.
 }
 \details{
+Thresholds follow the calendar date on a 365-day calendar, as in
+climdex.pcic: 29 February uses the threshold of 28 February and is left
+out of the reference sample, so other dates keep the same threshold in
+leap years.
+
 Set \code{bootstrap = TRUE} to apply the Zhang et al. (2005) in-base
 leave-one-out bootstrap, which removes the self-inclusion bias for
 years inside the reference period. The bootstrap is computationally

@@ -399,13 +399,26 @@ count_by_period <- function(condition, dates, period,
   expected - observed > .max_missing_days("annual")
 }
 
+#' Calendar day on a 365-day calendar
+#'
+#' 1 to 365, the same date having the same number in every year. 29 February
+#' takes the number of 28 February, as in climdex.pcic. Day of year would
+#' shift every date after February by one in a leap year.
+#' @noRd
+.calendar_day <- function(dates) {
+  lt <- as.POSIXlt(dates)
+  doy <- lt$yday + 1L
+  doy - as.integer(.is_leap(lt$year + 1900L) & doy >= 60L)
+}
+
 #' Calendar-day percentile thresholds for a daily series
 #'
-#' Returns a length-366 vector of thresholds, one per day of year, computed
+#' Returns a length-365 vector of thresholds, one per calendar day, computed
 #' from the supplied reference window pooled across the reference period.
 #' Used by the ETCCDI percentile indices (TX10p, TN10p, TX90p, TN90p, CSDI,
 #' WSDI). Follows the ETCCDI +/-2-day window convention (a 5-day window
-#' centred on each calendar day, wrapped at year boundaries). Does not
+#' centred on each calendar day, wrapped at year boundaries). Index the
+#' result with `.calendar_day()`. Does not
 #' implement the Zhang et al. (2005) in-base bootstrap; thresholds are
 #' applied directly, so values inside the reference period have a small
 #' self-inclusion bias.
@@ -423,7 +436,7 @@ count_by_period <- function(condition, dates, period,
   }
 
   years <- as.integer(format(dates, "%Y"))
-  doy <- as.integer(format(dates, "%j"))
+  day <- .calendar_day(dates)
 
   in_ref <- years >= ref_start & years <= ref_end
   if (!any(in_ref)) {
@@ -432,15 +445,18 @@ count_by_period <- function(condition, dates, period,
     )
   }
 
+  # 29 February has no calendar day of its own, so it is left out of the
+  # base sample, as in climdex.pcic.
+  in_ref <- in_ref & format(dates, "%m-%d") != "02-29"
   ref_values <- values[in_ref]
-  ref_doy <- doy[in_ref]
+  ref_day <- day[in_ref]
 
   half <- (window - 1L) %/% 2L
-  thresholds <- rep(NA_real_, 366L)
+  thresholds <- rep(NA_real_, 365L)
 
-  for (d in seq_len(366L)) {
-    target_doys <- ((d - half - 1L):(d + half - 1L)) %% 366L + 1L
-    pool <- ref_values[ref_doy %in% target_doys]
+  for (d in seq_len(365L)) {
+    target_days <- ((d - half - 1L):(d + half - 1L)) %% 365L + 1L
+    pool <- ref_values[ref_day %in% target_days]
     if (length(pool) > 0L && !all(is.na(pool))) {
       thresholds[d] <- stats::quantile(pool, percentile, na.rm = TRUE,
                                        names = FALSE, type = 8L)

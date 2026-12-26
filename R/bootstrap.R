@@ -24,7 +24,8 @@
 #' @noRd
 .bootstrap_pct_exceedance <- function(values, dates, percentile, op,
                                       ref_start, ref_end, window = 5L) {
-  doy <- as.integer(format(dates, "%j"))
+  day <- .calendar_day(dates)
+  leap_day <- format(dates, "%m-%d") == "02-29"
   years <- as.integer(format(dates, "%Y"))
 
   in_ref <- years >= ref_start & years <= ref_end
@@ -43,7 +44,7 @@
   # --- Out-of-base years: standard binary exceedance ---
   oob_idx <- which(!in_ref)
   if (length(oob_idx) > 0L) {
-    oob_thr <- std_thresh[doy[oob_idx]]
+    oob_thr <- std_thresh[day[oob_idx]]
     oob_vals <- values[oob_idx]
     valid <- !is.na(oob_vals) & !is.na(oob_thr)
     if (identical(op, ">")) {
@@ -57,33 +58,34 @@
   #
   # The naive implementation rebuilds the calendar-day percentile pool
   # from the full `values` vector for every (y, w) pair, costing
-  # O(N^2 * 366 * N_window) operations for an N-year reference. The
-  # optimised implementation precomputes per-year-per-DOY contribution
+  # O(N^2 * 365 * N_window) operations for an N-year reference. The
+  # optimised implementation precomputes per-year-per-day contribution
   # vectors once, then for each (y, w) simply concatenates the slices
   # for "all years except y, plus year w again" and runs `quantile` on
-  # the result. That cuts the inner cost to O(366) per (y, w) and the
-  # total to O(N^2 * 366), roughly a 30x speedup for a 30-year base.
+  # the result. That cuts the inner cost to O(365) per (y, w) and the
+  # total to O(N^2 * 365), roughly a 30x speedup for a 30-year base.
   ref_years <- seq(ref_start, ref_end)
   n_ref <- length(ref_years)
   half  <- (window - 1L) %/% 2L
 
-  # Per-year-per-DOY contribution: year_doy_pool[[i]][[d]] = numeric
-  # vector of values from ref-year `ref_years[i]` whose day-of-year
-  # falls in the (window)-day window centred on calendar day d.
-  year_doy_pool <- vector("list", n_ref)
+  # Per-year-per-day contribution: year_day_pool[[i]][[d]] = numeric
+  # vector of values from ref-year `ref_years[i]` whose calendar day
+  # falls in the (window)-day window centred on calendar day d. 29
+  # February is left out of the pools, as in `.calendar_day_percentile()`.
+  year_day_pool <- vector("list", n_ref)
   for (i in seq_along(ref_years)) {
     yr <- ref_years[i]
-    yr_idx_full <- which(years == yr)
-    yr_doy_full <- doy[yr_idx_full]
+    yr_idx_full <- which(years == yr & !leap_day)
+    yr_day_full <- day[yr_idx_full]
     yr_vals_full <- values[yr_idx_full]
-    pool_i <- vector("list", 366L)
-    for (d in seq_len(366L)) {
-      target_doys <- ((d - half - 1L):(d + half - 1L)) %% 366L + 1L
-      slice <- yr_vals_full[yr_doy_full %in% target_doys]
+    pool_i <- vector("list", 365L)
+    for (d in seq_len(365L)) {
+      target_days <- ((d - half - 1L):(d + half - 1L)) %% 365L + 1L
+      slice <- yr_vals_full[yr_day_full %in% target_days]
       slice <- slice[!is.na(slice)]
       pool_i[[d]] <- slice
     }
-    year_doy_pool[[i]] <- pool_i
+    year_day_pool[[i]] <- pool_i
   }
 
   for (i_y in seq_along(ref_years)) {
@@ -91,14 +93,14 @@
     yr_idx <- which(years == yr)
     if (length(yr_idx) == 0L) next
 
-    yr_doy <- doy[yr_idx]
+    yr_day <- day[yr_idx]
     yr_vals <- values[yr_idx]
 
     other_idx <- setdiff(seq_along(ref_years), i_y)
 
     # Single-year reference: bootstrap is undefined; fall back to standard.
     if (length(other_idx) == 0L) {
-      yr_thr <- std_thresh[yr_doy]
+      yr_thr <- std_thresh[yr_day]
       valid <- !is.na(yr_vals) & !is.na(yr_thr)
       if (identical(op, ">")) {
         out[yr_idx] <- ifelse(valid, as.numeric(yr_vals > yr_thr), NA_real_)
@@ -108,11 +110,11 @@
       next
     }
 
-    # Pool with year `i_y` removed, per DOY (one-time per y).
-    minus_y_pool <- vector("list", 366L)
-    for (d in seq_len(366L)) {
+    # Pool with year `i_y` removed, per calendar day (one-time per y).
+    minus_y_pool <- vector("list", 365L)
+    for (d in seq_len(365L)) {
       minus_y_pool[[d]] <- unlist(
-        lapply(other_idx, function(j) year_doy_pool[[j]][[d]]),
+        lapply(other_idx, function(j) year_day_pool[[j]][[d]]),
         use.names = FALSE
       )
     }
@@ -123,14 +125,14 @@
     for (i_w in other_idx) {
       # Synthetic ref pool: everything except year y, with year w's
       # values appended (representing the substitution for year y).
-      mod_thresh <- vapply(seq_len(366L), function(d) {
-        pool <- c(minus_y_pool[[d]], year_doy_pool[[i_w]][[d]])
+      mod_thresh <- vapply(seq_len(365L), function(d) {
+        pool <- c(minus_y_pool[[d]], year_day_pool[[i_w]][[d]])
         if (length(pool) == 0L) return(NA_real_)
         stats::quantile(pool, percentile, na.rm = TRUE,
                         names = FALSE, type = 8L)
       }, numeric(1))
 
-      yr_thr <- mod_thresh[yr_doy]
+      yr_thr <- mod_thresh[yr_day]
       valid <- !is.na(yr_vals) & !is.na(yr_thr)
       if (identical(op, ">")) {
         ex <- ifelse(valid, as.numeric(yr_vals > yr_thr), NA_real_)
@@ -164,8 +166,7 @@
 
   thresholds <- .calendar_day_percentile(values, dates, percentile,
                                          ref_start, ref_end, window = window)
-  doy <- as.integer(format(dates, "%j"))
-  thr <- thresholds[doy]
+  thr <- thresholds[.calendar_day(dates)]
   valid <- !is.na(values) & !is.na(thr)
 
   if (identical(op, ">")) {

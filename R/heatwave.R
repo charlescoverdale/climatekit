@@ -50,7 +50,7 @@
   thresholds <- .calendar_day_percentile(v, grid, percentile,
                                          ref_start, ref_end, window = 5L)
 
-  thr <- thresholds[as.integer(format(grid, "%j"))]
+  thr <- thresholds[.calendar_day(grid)]
   sy <- .season_years(grid, season, lat)
 
   if (identical(op, ">")) {

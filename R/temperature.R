@@ -235,6 +235,11 @@ ck_tnn <- function(tmin, dates, period = "annual") {
 #' computed using a 5-day window centred on each calendar day, pooled
 #' across the reference period.
 #'
+#' Thresholds follow the calendar date on a 365-day calendar, as in
+#' climdex.pcic: 29 February uses the threshold of 28 February and is left
+#' out of the reference sample, so other dates keep the same threshold in
+#' leap years.
+#'
 #' Set `bootstrap = TRUE` to apply the Zhang et al. (2005) in-base
 #' leave-one-out bootstrap, which removes the self-inclusion bias for
 #' years inside the reference period. The bootstrap is computationally
@@ -693,8 +698,7 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 
   thresholds <- .calendar_day_percentile(tmax, dates, 0.90,
                                          ref_start, ref_end, window = 5L)
-  doy <- as.integer(format(dates, "%j"))
-  above <- !is.na(tmax) & tmax > thresholds[doy]
+  above <- !is.na(tmax) & tmax > thresholds[.calendar_day(dates)]
   in_spell <- .find_spells(above, as.integer(min_spell))
 
   result <- count_by_period(in_spell, dates, "annual", ok = !is.na(tmax))
@@ -732,8 +736,7 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 
   thresholds <- .calendar_day_percentile(tmin, dates, 0.10,
                                          ref_start, ref_end, window = 5L)
-  doy <- as.integer(format(dates, "%j"))
-  below <- !is.na(tmin) & tmin < thresholds[doy]
+  below <- !is.na(tmin) & tmin < thresholds[.calendar_day(dates)]
   in_spell <- .find_spells(below, as.integer(min_spell))
 
   result <- count_by_period(in_spell, dates, "annual", ok = !is.na(tmin))
