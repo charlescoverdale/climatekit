@@ -158,20 +158,32 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   suggests `by`. On two stacked stations the test statistic depended on
   which came first (new since 0.2.4).
 
+### Documentation
+
+* The vignette on moving from climdex.pcic said that the bootstrap was not
+  implemented; it is, as `bootstrap = TRUE`. It now lists the settings
+  under which all 27 ETCCDI indices agree, and what still differs.
+
+* The first README example converts text dates with `as.Date()`, and the
+  Winkler example includes October. `?ck_humidex` cites Masterton, not
+  "Masterson", and `ck_metadata("total_precip")` says that only days of 1
+  mm or more count.
+
 ## Changes to results
 
 * A missing day is no longer counted as a dry, frost-free or average day.
   Every index that aggregates daily data over a period now follows the
   ETCCDI completeness rule (Zhang et al. 2011; `max.missing.days` in
   climdex.pcic): a month with more than 3 missing days is `NA`, and so is
-  a year with more than 15 or with any month that fails. Before, a year with no data returned 0 frost days
-  or 0 mm of rain, and a year with gaps returned a count or total biased
-  low. Days absent from `dates` count as missing, so the partial first and
-  last years of a record are `NA`. The viticulture indices (`ck_huglin()`,
-  `ck_winkler()`, `ck_branas()`) need every month of their season to pass
-  the monthly rule, and the heatwave and cold-wave families and `ck_ehf()`
-  need no more than 15 missing days in the year or season. Results on a complete record are unchanged. Set
-  `options(climatekit.missing = "ignore")` to get the old behaviour.
+  a year with more than 15 or with any month that fails. Before, a year
+  with no data returned 0 frost days or 0 mm of rain, and a year with gaps
+  returned a count or total biased low. Days absent from `dates` count as
+  missing, so the partial first and last years of a record are `NA`. The
+  viticulture indices (`ck_huglin()`, `ck_winkler()`, `ck_branas()`) need
+  every month of their season to pass the monthly rule, and the heatwave
+  and cold-wave families and `ck_ehf()` need no more than 15 missing days
+  in the year or season. The rule does not affect complete records. Set
+  `options(climatekit.missing = "ignore")` to switch it off.
 
 * `ck_total_precip()` (PRCPTOT), `ck_r95p()` and `ck_r99p()` also stop
   turning a missing day into 0 mm before summing.

@@ -17,6 +17,7 @@ You bring the data, `climatekit` does the maths. If you already have a CSV:
 ```r
 library(climatekit)
 weather <- read.csv("my_weather_station.csv")
+weather$date <- as.Date(weather$date)  # read.csv() gives text; dates must be Dates
 ck_frost_days(weather$tmin, weather$date)
 ```
 
@@ -179,7 +180,7 @@ Period of >= 3 consecutive days with TX above the calendar-day 90th percentile, 
 | `ck_trend(x, correction = "none" / "pw" / "tfpw" / "hamed_rao")` | Mann-Kendall test and Sen's slope for any index series |
 | `ck_completeness()` | Missing days per year or month, against the ETCCDI completeness rule |
 
-A missing day is not a dry or frost-free day: a month with more than 3 missing days is `NA`, and so is a year with more than 15 or with any month that fails (the ETCCDI rule). `options(climatekit.missing = "ignore")` turns this off.
+A missing day is not a dry or frost-free day: a month with more than 3 missing days is `NA`, and so is a year with more than 15 or with any month that fails (the ETCCDI rule). Rows can be in any order; a missing or repeated date is an error. `options(climatekit.missing = "ignore")` turns this off.
 
 ### Discovery, dispatch, gridded
 
@@ -266,7 +267,7 @@ tmax_long <- tmin_long + 9
 pet <- ck_pet(tmin_long, tmax_long, lat = 51.5, dates = dates_long)
 
 # The default is the log-logistic of Vicente-Serrano et al. (2010); the GEV
-# is an alternative for water balances with heavy tails.
+# is the choice of Stagge et al. (2015) for Europe.
 spei <- ck_spei(precip, pet$value, dates_long, scale = 3, distribution = "gev")
 head(spei, 3)
 #>      period      value index          unit
@@ -296,9 +297,14 @@ ck_huglin(tmin_gs, tmax_gs, dates_gs, lat = 45)
 #>      period    value  index        unit
 #>  2024-01-01 1976.338 huglin degree-days
 
-# Winkler index (wine region classification)
-tavg_gs <- (tmin_gs + tmax_gs) / 2
-ck_winkler(tavg_gs, dates_gs)
+# Winkler index (wine region classification): April to October, or October to
+# April with a southern latitude such as lat = -35
+dates_wk <- seq(as.Date("2024-04-01"), as.Date("2024-10-31"), by = "day")
+set.seed(42)
+tavg_wk <- rnorm(length(dates_wk), mean = 17, sd = 4)
+ck_winkler(tavg_wk, dates_wk)
+#>      period    value   index        unit
+#>  2024-01-01 1481.527 winkler degree-days
 ```
 
 ---

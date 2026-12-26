@@ -97,9 +97,17 @@ The tidy shape composes directly with `rbind()`, `ggplot2`, and downstream tabul
 ck_tx90p(tmax, dates, ref_start = 1981L, ref_end = 2010L)
 ```
 
-**In-base bootstrap.** `climdex.pcic` implements the Zhang et al. (2005) in-base bootstrap to remove the self-inclusion bias for years inside the reference period. `climatekit` does **not** implement the bootstrap in v0.2.0. Years inside the reference period therefore show a small bias (this is documented in each function's roxygen). For climate-change attribution work, restrict interpretation to years outside the reference window, or apply the bootstrap externally. Future versions may add it.
+**In-base bootstrap.** `climdex.pcic` always applies the Zhang et al. (2005) in-base bootstrap, which removes the self-inclusion bias for years inside the reference period. In `climatekit` it is an option, off by default because it is slow. Turn it on to reproduce `climdex.pcic`, and for any trend that runs across the end of the reference period:
 
-**Calendar-day window.** Both packages use a 5-day window centred on each day of year for percentile estimation, pooled across the reference period.
+```{r, eval = FALSE}
+ck_tx90p(tmax, dates, bootstrap = TRUE)
+```
+
+**Calendar-day window.** Both packages use a 5-day window centred on each day of year for percentile estimation, pooled across the reference period. Both work on a 365-day calendar: 29 February uses the threshold of 28 February and is left out of the reference sample.
+
+**Five-day precipitation.** `ck_max_5day_precip()` gives each five-day total to the month or year that holds its last day, the ETCCDI definition. `climdex.rx5day()` uses the middle day unless you pass `center.mean.on.last.day = TRUE`, so the two can differ when a storm crosses a month or year end.
+
+**Spells across the year end.** `ck_dry_days()` and `ck_wet_days()` count a spell at its full length in the year it ends, the `climdex.pcic` default. `span_years = FALSE` matches `spells.can.span.years = FALSE`. `ck_wsdi()` and `ck_csdi()` also let a spell run across 31 December and count its days in the year they fall in, which is `spells.can.span.years = TRUE`; for those two, the `climdex.pcic` default is `FALSE`.
 
 **Spell-counting conventions.** Both packages use 6 days minimum for WSDI / CSDI. `climatekit`'s ET-SCI heatwave family uses 3 days minimum (`min_spell = 3L`), matching ET-SCI / `climpact`.
 
@@ -116,22 +124,16 @@ old_txx <- climdex.txx(ci)
 new_fd  <- ck_frost_days(tmin, dates)
 new_txx <- ck_txx(tmax, dates)
 
-# Compare; expect agreement up to NA-handling and base-period self-inclusion
-all.equal(old_fd, new_fd$value)
-all.equal(old_txx, new_txx$value)
+# Compare
+all.equal(as.numeric(old_fd), new_fd$value)
+all.equal(as.numeric(old_txx), new_txx$value)
 ```
 
-Most ETCCDI indices are NA-handling-tolerant by construction. Differences typically come from:
+On a complete record all 27 indices agree to rounding error, once the options below are set to match. Where results differ, check these first:
 
-1. **Default missing-day handling.** Both packages make a month `NA` when more than 3 days are missing and a year `NA` when more than 15 are (from `climatekit` 0.3.0; earlier versions computed over whatever days were present). `ck_completeness()` shows which periods pass. `options(climatekit.missing = "ignore")` reproduces the old `climatekit` behaviour.
-2. **In-base bootstrap.** Percentile indices differ inside the base period
-   unless you ask for the correction. Pass `bootstrap = TRUE` to
-   `ck_tx10p()`, `ck_tn10p()`, `ck_tx90p()` or `ck_tn90p()` to apply the
-   Zhang et al. (2005) leave-one-out resampling that `climdex.pcic` uses
-   by default. It is off by default here because it is expensive.
-3. **Calendar leap-day handling.** Both packages handle DOY 60 (29 February) without special-casing in v0.2.0.
-
-For all other ETCCDI 27 indices, `climatekit` and `climdex.pcic` should agree to within numerical noise on the same input.
+1. **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p; `center.mean.on.last.day = TRUE` in `climdex.rx5day()`; `spells.can.span.years = TRUE` in `climdex.wsdi()` and `climdex.csdi()`.
+2. **Missing days.** Both packages make a month `NA` when more than 3 days are missing, and a year `NA` when more than 15 are or when any of its months fails (from `climatekit` 0.3.0; earlier versions computed over whatever days were present). `ck_completeness()` shows which periods pass, and `options(climatekit.missing = "ignore")` turns the rule off. Two differences remain in periods that pass. `climdex.rx5day()` counts a missing day as 0 mm, while `ck_max_5day_precip()` leaves out five-day totals that contain one. In the Southern Hemisphere, `climdex.gsl()` applies only the 15-day limit, while `ck_growing_season()` applies the monthly one too.
+3. **Ties.** A day that equals its percentile threshold exactly can count as an exceedance in `climdex.pcic`, whose thresholds are sometimes off in the last binary digit. This can move a monthly percentage by one day.
 
 ## See also
 
