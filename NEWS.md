@@ -2,8 +2,13 @@
 
 ## Bug fixes
 
-These came from an audit of every exported function against independent
+These come from checking every exported function against independent
 calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
+
+### Installing
+
+* `rlang` is now installed with the package. On a computer without it, every
+  error message was replaced by "there is no package called 'rlang'".
 
 ### Dates
 

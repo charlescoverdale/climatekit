@@ -66,6 +66,7 @@ export(ck_wind_chill)
 export(ck_winkler)
 export(ck_wsdi)
 export(clear_cache)
+importFrom(rlang,abort)
 importFrom(stats,
   pnorm,
   qnorm

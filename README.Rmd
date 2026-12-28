@@ -1,0 +1,284 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file. -->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "man/figures/README-", fig.width = 8,
+                      fig.height = 4.2, dpi = 150, out.width = "100%")
+library(climatekit)
+# NOAA's daily file for Central Park, cut to rain and temperature (paper/make_figures.R)
+weather <- read.csv("paper/data/ny_central_park.csv")
+weather$date <- as.Date(weather$date)
+year_of <- function(x) as.integer(format(x, "%Y"))
+```
+
+# climatekit
+
+[![CRAN status](https://www.r-pkg.org/badges/version/climatekit)](https://CRAN.R-project.org/package=climatekit) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/climatekit)](https://CRAN.R-project.org/package=climatekit) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/climatekit)](https://CRAN.R-project.org/package=climatekit) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
+**climatekit** turns daily weather records into climate indices: frost days, heatwaves, droughts, growing seasons and `r nrow(ck_available()) - 4L` more.
+
+## Seventy-five years of weather is a lot of rows
+
+A weather station writes down the same few numbers every day: the highest temperature, the lowest, and the rain. Seventy-five years of that is more than 27,000 rows, and nobody can read a trend in them.
+
+A climate index boils those rows down to one number a year that means something. How many nights froze? How long was the longest dry spell? How hot was the worst heatwave? Two expert teams working under the World Meteorological Organization have written down exact definitions, so that an answer from Kenya can be set beside one from Kent:
+
+- **ETCCDI**, the Expert Team on Climate Change Detection and Indices, has the best known set: `r nrow(ck_etccdi_27())` indices of extreme heat, cold and rain
+- **ET-SCI**, the Expert Team on Sector-specific Climate Indices, added others for health, farming and water, such as heatwaves
+
+The definitions look simple until you compute them. What happens to a dry spell that runs over New Year? Is a missing day a day without frost? Which part of the year is summer in Adelaide? Two scripts that answer these differently give different climates. `climatekit` follows the published definitions, says what it does in each case, and works on ordinary columns of a data frame.
+
+## How is this different from what already exists?
+
+Each index is one function. Give it numbers and dates, and it returns a data frame:
+
+```{r, eval = FALSE}
+ck_frost_days(weather$tmin, weather$date)
+```
+
+R has several good packages for this, and the best choice depends on the job:
+
+| Package | What it is best at |
+|---|---|
+| [climdex.pcic](https://github.com/pacificclimate/climdex.pcic) | The reference code for the 27 ETCCDI indices. Data go into an object of its own first. It left CRAN in 2023 and is maintained on GitHub |
+| [climpact](https://github.com/ARCCSS-extremes/climpact) | The ET-SCI indices, with an app you can use without writing code. On GitHub |
+| [ClimInd](https://CRAN.R-project.org/package=ClimInd) | The widest choice, 138 indices, including snow, wind and cloud. Last updated in 2021 |
+| [SPEI](https://CRAN.R-project.org/package=SPEI) | Drought indices, with more ways of fitting them, by the authors of the SPEI |
+| [xclim](https://github.com/Ouranosinc/xclim) | Large gridded data sets, in Python |
+
+`climatekit` is for the case in between: an analyst with a table of daily weather who wants standard indices on CRAN, a trend test and a check for missing days, without learning a new class of object. The 27 ETCCDI indices have been compared with climdex.pcic: they agree once the same options are set, and `vignette("climdex-migration")` lists where the defaults differ.
+
+## Installation
+
+```{r, eval = FALSE}
+install.packages("climatekit")
+
+# Or install the development version from GitHub
+# install.packages("pak")
+pak::pak("charlescoverdale/climatekit")
+```
+
+This page describes the development version. Some results differ from version 0.2.4 on CRAN: see the [change log](https://charlescoverdale.github.io/climatekit/news/).
+
+## Examples
+
+All five use one record: Central Park in New York, every day from 1950 to 2024. Its companion [readnoaa](https://github.com/charlescoverdale/readnoaa) downloads it from NOAA, the US weather agency, with no key:
+
+```{r, eval = FALSE}
+library(climatekit)
+library(readnoaa)
+
+weather <- noaa_daily("USW00094728", "1950-01-01", "2024-12-31",
+                      datatypes = c("TMAX", "TMIN", "PRCP"))
+```
+
+Any table with a column of dates and columns of numbers will do. Temperatures are in degrees Celsius and rain is in millimetres.
+
+### 1. Is New York losing its frosty nights?
+
+```{r}
+frost <- ck_frost_days(weather$tmin, weather$date)
+tail(frost, 3)
+```
+
+```{r frost, fig.alt = "Bar chart of the number of nights below freezing in Central Park each year from 1950 to 2024, with the average of the first and last thirty years. The average falls from about 71 to about 59 nights."}
+year <- as.integer(format(frost$period, "%Y"))
+early <- mean(frost$value[year <= 1979])
+late <- mean(frost$value[year >= 1995])
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(year, frost$value, type = "h", lwd = 5, lend = 1, col = "#a9bfd8", ylim = c(0, 110), yaxs = "i",
+     xlab = "", ylab = "Nights below 0\u00b0C")
+segments(c(1950, 1995), c(early, late), c(1979, 2024), lwd = 3, col = "#1f4e79")
+text(c(1964.5, 2009.5), 102, sprintf("Average: %.0f", c(early, late)), col = "#1f4e79", font = 2)
+title("Frosty nights in Central Park, New York", adj = 0, font.main = 1)
+```
+
+```{r, include = FALSE}
+stopifnot(length(unique(year)) == 75, !anyNA(frost$value), max(frost$value) < 98)
+```
+
+New York averaged `r round(early)` nights below freezing a year in the first 30 years, and `r round(late)` in the last 30. Part of that may be the city itself, which stores heat and gives it back at night.
+
+### 2. Could that just be luck?
+
+Single years jump about, so test the whole series. `ck_trend()` runs the Mann-Kendall test, a common choice for climate records, and gives the slope with a 95 per cent interval:
+
+```{r}
+indices <- rbind(frost,
+                 ck_tropical_nights(weather$tmin, weather$date),
+                 ck_total_precip(weather$prcp, weather$date),
+                 ck_txx(weather$tmax, weather$date))
+trends <- ck_trend(indices, correction = "pw")
+trends[c("index", "p_value", "slope", "slope_lower", "slope_upper", "unit")]
+```
+
+```{r, include = FALSE}
+get <- function(i, col = "slope") trends[[col]][trends$index == i]
+stopifnot(all(sapply(c("frost_days", "tropical_nights", "total_precip"), get, col = "p_value") < 0.05),
+          get("txx", "p_value") > 0.05, get("frost_days") < 0, get("tropical_nights") > 0, get("total_precip") > 0)
+```
+
+Frosty nights have fallen by `r sprintf("%.1f", -get("frost_days"))` a decade, and nights that never drop to 20°C (`tropical_nights`) have risen by `r sprintf("%.1f", get("tropical_nights"))`. It has become wetter, by `r round(get("total_precip"))` mm a decade. The hottest day of the year (`txx`) shows no clear trend: here the cold nights have changed more clearly than the hottest days. `correction = "pw"` allows for one year being like the next, which otherwise makes luck look like a trend.
+
+### 3. How bad was the worst heatwave?
+
+The Excess Heat Factor (EHF), devised for heatwave forecasts in Australia, compares three days in a row with two things: the hottest 5 per cent of days in the past, and the month just gone, because sudden heat does more harm. Anything above zero is a heatwave.
+
+```{r}
+heat <- ck_ehf(weather$tmax, weather$tmin, weather$date, ref_start = 1961, ref_end = 1990, stat = "max")
+head(heat[order(-heat$value), c("period", "value", "unit")], 3)
+```
+
+```{r, include = FALSE}
+worst <- year_of(heat$period[which.max(heat$value)])
+three <- stats::filter((weather$tmax + weather$tmin) / 2, rep(1, 3), sides = 2) / 3
+days <- weather[year_of(weather$date) == worst, ]
+peak <- which.max(ifelse(year_of(weather$date) == worst, three, NA))
+stopifnot(worst == 1999)
+```
+
+The most intense since 1950 was in `r worst`. `ck_hwn()`, `ck_hwd()` and their relatives count heatwaves and measure how long they last, and `season = "july_june"` keeps a southern summer in one piece.
+
+### 4. How deep was the worst drought?
+
+The Standardised Precipitation Index (SPI) compares the rain of the last twelve months with what is normal for that time of year. Zero is normal, -1 is dry and -2 is extremely dry:
+
+```{r drought, fig.alt = "Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the mid 1960s."}
+spi <- ck_spi(weather$prcp, weather$date, scale = 12)
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(spi$period, spi$value, type = "h", col = ifelse(spi$value < 0, "#c0392b", "#1f4e79"),
+     ylim = c(-3.2, 3.2), yaxs = "i", xlab = "", ylab = "SPI, 12 months")
+abline(h = 0)
+title("Wet and dry years in Central Park, New York", adj = 0, font.main = 1)
+```
+
+```{r}
+spi[which.min(spi$value), c("period", "value")]
+```
+
+```{r, include = FALSE}
+run <- rle(spi$value < 0); ends <- cumsum(run$lengths); i <- which.max(ifelse(run$values, run$lengths, 0))
+from <- spi$period[ends[i] - run$lengths[i] + 1]; to <- spi$period[ends[i]]
+stopifnot(all(abs(spi$value) < 3.2), spi$period[which.min(spi$value)] >= from, spi$period[which.min(spi$value)] <= to)
+```
+
+The index was lowest in `r format(spi$period[which.min(spi$value)], "%B %Y")`, late in a run below normal from `r format(from, "%B %Y")` to `r format(to, "%B %Y")`: `r run$lengths[i]` months. `ck_spei()` also counts the water lost to evaporation, which `ck_pet()` estimates from temperature.
+
+### 5. How do I get many indices at once?
+
+`ck_compute()` takes an index by name, so a loop does the rest:
+
+```{r}
+weather <- data.frame(dates = weather$date, precip = weather$prcp, tmax = weather$tmax, tmin = weather$tmin)
+wanted <- c("frost_days", "ice_days", "summer_days", "tropical_nights", "dry_days", "max_1day_precip")
+all <- do.call(rbind, lapply(wanted, function(i) ck_compute(weather, i)))
+subset(all, period == "2024-01-01")
+```
+
+`ck_available()` lists all `r nrow(ck_available())` names, and `ck_browse("health")` picks out those for one use.
+
+## Functions
+
+### Heat and cold
+
+| Function | Description |
+|---|---|
+| `ck_frost_days()`, `ck_ice_days()` | Days with a minimum, or a maximum, below 0°C |
+| `ck_summer_days()`, `ck_tropical_nights()` | Days above 25°C, and nights that stay above 20°C |
+| `ck_txx()`, `ck_tnx()`, `ck_txn()`, `ck_tnn()` | Hottest day, warmest night, coldest day, coldest night |
+| `ck_tx90p()`, `ck_tn90p()`, `ck_tx10p()`, `ck_tn10p()` | Share of days and nights that are unusually warm or cold for the date |
+| `ck_wsdi()`, `ck_csdi()`, `ck_warm_spell()` | Days in long warm or cold spells |
+| `ck_diurnal_range()` | Average gap between day and night |
+| `ck_growing_season()` | Length of the growing season |
+
+### Heatwaves and cold waves
+
+| Function | Description |
+|---|---|
+| `ck_hwn()`, `ck_hwf()`, `ck_hwd()` | Number of heatwaves, days in them, and length of the longest |
+| `ck_hwm()`, `ck_hwa()` | Average and peak intensity of heatwaves |
+| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | The same five for cold waves |
+| `ck_ehf()` | Excess Heat Factor |
+
+### Rain and drought
+
+| Function | Description |
+|---|---|
+| `ck_total_precip()`, `ck_precip_intensity()` | Total rain, and average rain on a wet day |
+| `ck_max_1day_precip()`, `ck_max_5day_precip()` | Wettest day, and wettest five days in a row |
+| `ck_heavy_precip()`, `ck_very_heavy_precip()` | Days with at least 10 mm, or 20 mm, or a limit of your own |
+| `ck_r95p()`, `ck_r99p()` | Rain that fell on very wet, and extremely wet, days |
+| `ck_dry_days()`, `ck_wet_days()` | Longest dry spell and longest wet spell |
+| `ck_spi()`, `ck_spei()` | Drought indices from rain, and from rain less evaporation |
+| `ck_pet()`, `ck_pet_pm()` | Evaporation from temperature alone (Hargreaves), or with humidity, wind and sun (Penman-Monteith) |
+
+### Farming, energy and comfort
+
+| Function | Description |
+|---|---|
+| `ck_last_frost()`, `ck_first_frost()` | Last frost of spring and first frost of autumn |
+| `ck_growing_degree_days()` | Warmth for crops, added up over the year |
+| `ck_huglin()`, `ck_winkler()`, `ck_branas()` | Wine-growing indices |
+| `ck_heating_degree_days()`, `ck_cooling_degree_days()` | Demand for heating and for cooling |
+| `ck_heat_index()`, `ck_humidex()`, `ck_wind_chill()` | What the temperature feels like |
+| `ck_fire_danger()` | A simple fire weather score |
+
+### Trends and missing days
+
+| Function | Description |
+|---|---|
+| `ck_trend()` | Mann-Kendall test and Sen's slope for any index |
+| `ck_completeness()` | Missing days in each month or year |
+
+### Finding and computing indices
+
+| Function | Description |
+|---|---|
+| `ck_available()`, `ck_metadata()` | Every index by name, with its unit and meaning |
+| `ck_browse()`, `ck_catalogue()` | The catalogue, whole or for one use or standard |
+| `ck_etccdi_27()` | The 27 ETCCDI codes and the function for each |
+| `ck_compute()` | Compute an index by name |
+| `ck_apply_grid()`, `ck_from_netcdf()` | Run an index over a grid, and read a netCDF file |
+| `ck_convert_temp()` | Celsius, Fahrenheit and Kelvin |
+
+### Good to know
+
+- **A missing day is not a frost-free day.** A month with more than 3 missing days is `NA`, and so is a year with more than 15, or with any month that fails. That is the ETCCDI rule. `ck_completeness()` shows where the gaps are, and `options(climatekit.missing = "ignore")` turns the rule off
+- **One station at a time.** Rows can be in any order, but a repeated or missing date is an error
+- **The reference period matters** for anything measured against a percentile. The default is 1961 to 1990
+- **South of the equator**, give `lat` to the frost, growing-season and wine functions, and `season = "july_june"` to the heatwave ones
+- **`ck_fire_danger()` is a rough guide only.** Use [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian Fire Weather Index
+- **`clear_cache()` does nothing** and will be removed: the package saves no files
+- **Two things share the letters CWD**: consecutive wet days (`ck_wet_days()`) and how long a cold wave lasts (`ck_cwd()`)
+
+## Academic references
+
+- Alexander, L. V., Zhang, X., Peterson, T. C. et al. (2006). Global observed changes in daily climate extremes of temperature and precipitation. *Journal of Geophysical Research: Atmospheres*, 111(D5), D05109. [doi:10.1029/2005JD006290](https://doi.org/10.1029/2005JD006290). Applied the indices worldwide, for 1951 to 2003.
+- Zhang, X., Alexander, L., Hegerl, G. C. et al. (2011). Indices for monitoring changes in extremes based on daily temperature and precipitation data. *WIREs Climate Change*, 2(6), 851-870. [doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147). The best introduction to what the indices are and how they go wrong.
+- Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding inhomogeneity in percentile-based indices of temperature extremes. *Journal of Climate*, 18(11), 1641-1651. [doi:10.1175/JCLI3366.1](https://doi.org/10.1175/JCLI3366.1). Why percentile indices jump at the edge of the reference period, and the cure that `bootstrap = TRUE` applies.
+- Nairn, J. R. and Fawcett, R. J. B. (2015). The Excess Heat Factor: a metric for heatwave intensity and its use in classifying heatwave severity. *International Journal of Environmental Research and Public Health*, 12(1), 227-253. [doi:10.3390/ijerph120100227](https://doi.org/10.3390/ijerph120100227). The method behind `ck_ehf()`.
+
+The help page of each index gives its own source. A [working paper](https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf) describes the package, and `citation("climatekit")` has the reference for it.
+
+## Related packages
+
+| Package | What it adds |
+|---|---|
+| [readnoaa](https://github.com/charlescoverdale/readnoaa) | Daily weather from more than 100,000 stations, in the shape climatekit wants |
+| [heatwaveR](https://CRAN.R-project.org/package=heatwaveR) | Heatwaves and cold spells in the sea and the air, one event at a time |
+| [cffdrs](https://CRAN.R-project.org/package=cffdrs) | The Canadian Forest Fire Danger Rating System |
+| [terra](https://CRAN.R-project.org/package=terra) | Maps and grids: `ck_apply_grid()` runs any index over one |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Prices and emissions in carbon markets |
+
+## Licence
+
+MIT. The weather in the examples is from NOAA's Global Historical Climatology Network Daily. Please report problems at [GitHub Issues](https://github.com/charlescoverdale/climatekit/issues).
+
+## Keywords
+
+climate indices, climate extremes, ETCCDI, ET-SCI, frost days, heatwave, excess heat factor, drought, SPI, SPEI, evapotranspiration, growing degree days, climate change
