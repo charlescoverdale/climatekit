@@ -105,13 +105,13 @@ ck_tx90p(tmax, dates, ref_start = 1981L, ref_end = 2010L)
 ck_tx90p(tmax, dates, bootstrap = TRUE)
 ```
 
-**Calendar-day window.** Both packages use a 5-day window centred on each day of year for percentile estimation, pooled across the reference period. Both work on a 365-day calendar: 29 February uses the threshold of 28 February and is left out of the reference sample.
+**Calendar-day window.** Both packages use a 5-day window centred on each day of year for the ETCCDI percentile indices, pooled across the reference period. The heatwave family uses a 15-day window, as `climpact` does. Both work on a 365-day calendar: 29 February uses the threshold of 28 February and is left out of the reference sample.
 
 **Five-day precipitation.** `ck_max_5day_precip()` gives each five-day total to the month or year that holds its last day, the ETCCDI definition. `climdex.rx5day()` uses the middle day unless you pass `center.mean.on.last.day = TRUE`, so the two can differ when a storm crosses a month or year end.
 
-**Spells across the year end.** `ck_dry_days()` and `ck_wet_days()` count a spell at its full length in the year it ends, the `climdex.pcic` default. `span_years = FALSE` matches `spells.can.span.years = FALSE`. `ck_wsdi()` and `ck_csdi()` also let a spell run across 31 December and count its days in the year they fall in, which is `spells.can.span.years = TRUE`; for those two, the `climdex.pcic` default is `FALSE`.
+**Spells across the year end.** `ck_dry_days()` and `ck_wet_days()` count a spell at its full length in the year it ends, the `climdex.pcic` default. `span_years = FALSE` matches `spells.can.span.years = FALSE`. `ck_wsdi()` and `ck_csdi()` do the same, the rule of the RClimDex manual. `climdex.pcic` does not offer it for those two: by default it cuts spells at 31 December, which `span_years = FALSE` matches, and with `spells.can.span.years = TRUE` it counts the days of a spell in the year they fall in.
 
-**Spell-counting conventions.** Both packages use 6 days minimum for WSDI / CSDI. The heatwave family uses 3 days minimum (`min_spell = 3L`), as `climpact` does.
+**Spell-counting conventions.** Both packages use 6 days minimum for WSDI / CSDI. The heatwave family uses 3 days minimum (`min_spell = 3L`) and looks only at the summer, as `climpact` does, so it needs `lat`.
 
 ## Sanity-check workflow
 
@@ -133,7 +133,7 @@ all.equal(as.numeric(old_txx), new_txx$value)
 
 On the daily record of Central Park in New York, 1950 to 2024, the 27 indices agree to rounding error once the options below are set to match, except for ties (point 3). The four percentile-day indices were compared month by month. Where results differ, check these first:
 
-1. **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p; `center.mean.on.last.day = TRUE` in `climdex.rx5day()`; `spells.can.span.years = TRUE` in `climdex.wsdi()` and `climdex.csdi()`.
+1. **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p; `center.mean.on.last.day = TRUE` in `climdex.rx5day()`; `span_years = FALSE` in `ck_wsdi()` and `ck_csdi()`.
 2. **Missing days.** Both packages make a month `NA` when more than 3 days are missing, and a year `NA` when more than 15 are or when any of its months fails (from `climatekit` 0.3.0; earlier versions computed over whatever days were present). `ck_completeness()` shows which periods pass, and `options(climatekit.missing = "ignore")` turns the rule off. Three differences remain in periods that pass. `climdex.rx5day()` counts a missing day as 0 mm, while `ck_max_5day_precip()` leaves out five-day totals that contain one. Inside the reference period, the bootstrap in `climdex.pcic` counts a missing day as a day that did not cross the threshold, which lowers TX10p, TN10p, TX90p and TN90p for that month, while `climatekit` leaves the day out of both sides of the percentage. In the Southern Hemisphere, `climdex.gsl()` applies only the 15-day limit, while `ck_growing_season()` applies the monthly one too.
 3. **Ties.** A day that equals its percentile threshold exactly is not beyond it, but it can count as beyond it in `climdex.pcic`, whose thresholds are sometimes off in the last binary digit. This can move a monthly percentage by a day or two. At Central Park it changed 22 of 900 months of TX10p, 1 of TN10p, and none of TX90p or TN90p.
 

@@ -61,7 +61,7 @@ install.packages("climatekit")
 pak::pak("charlescoverdale/climatekit")
 ```
 
-This page describes the development version. Some results differ from version 0.2.4 on CRAN: see the [change log](https://charlescoverdale.github.io/climatekit/news/).
+This page describes the development version. Version 0.2.4 on CRAN has errors that change some results, the heatwave counts most of all: see the [change log](https://charlescoverdale.github.io/climatekit/news/).
 
 ## Examples
 
@@ -141,7 +141,7 @@ peak <- which.max(ifelse(year_of(weather$date) == worst, three, NA))
 stopifnot(worst == 1999)
 ```
 
-The most intense in this record was in `r worst`. `ck_hwn()`, `ck_hwd()` and their relatives count heatwaves and measure how long they last, and `season = "july_june"` keeps a southern summer in one piece.
+The most intense in this record was in `r worst`. `ck_hwn()`, `ck_hwd()` and their relatives count the heatwaves of each summer and measure how long they last. They need `lat`, to know when summer is.
 
 ### 4. How deep was the worst drought?
 
@@ -200,9 +200,9 @@ subset(all, period == "2024-01-01")
 
 | Function | Description |
 |---|---|
-| `ck_hwn()`, `ck_hwf()`, `ck_hwd()` | Number of heatwaves, days in them, and length of the longest |
-| `ck_hwm()`, `ck_hwa()` | Average and peak intensity of heatwaves |
-| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | The same five for cold waves |
+| `ck_hwn()`, `ck_hwf()`, `ck_hwd()` | Number of heatwaves each summer, days in them, and length of the longest |
+| `ck_hwm()`, `ck_hwa()` | Average and peak temperature of heatwaves |
+| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | The same five for cold waves in winter |
 | `ck_ehf()` | Excess Heat Factor |
 
 ### Rain and drought
@@ -232,7 +232,7 @@ subset(all, period == "2024-01-01")
 
 | Function | Description |
 |---|---|
-| `ck_trend()` | Mann-Kendall test and Sen's slope for any index |
+| `ck_trend()` | Mann-Kendall test and Sen's slope for any index with one value a year |
 | `ck_completeness()` | Missing days in each month or year |
 
 ### Finding and computing indices
@@ -251,7 +251,7 @@ subset(all, period == "2024-01-01")
 - **A missing day is not a frost-free day.** A month with more than 3 missing days is `NA`, and so is a year with more than 15, or with any month that fails. That is the ETCCDI rule. `ck_completeness()` shows where the gaps are, and `options(climatekit.missing = "ignore")` turns the rule off
 - **One station at a time.** Rows can be in any order, but a date that is repeated, or is `NA`, is an error
 - **The reference period matters** for anything measured against a percentile. The default is 1961 to 1990
-- **South of the equator**, give `lat` to the frost, growing-season and wine functions, and `season = "july_june"` to the heatwave ones
+- **South of the equator**, give a negative `lat` to the heatwave, frost, growing-season and wine functions, and `season = "july_june"` to `ck_ehf()`
 - **`ck_fire_danger()` is a rough guide only.** Use [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian Fire Weather Index
 - **`clear_cache()` does nothing** and will be removed: the package saves no files
 - **Two things share the letters CWD**: consecutive wet days (`ck_wet_days()`) and how long a cold wave lasts (`ck_cwd()`)

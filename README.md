@@ -80,9 +80,9 @@ install.packages("climatekit")
 pak::pak("charlescoverdale/climatekit")
 ```
 
-This page describes the development version. Some results differ from
-version 0.2.4 on CRAN: see the [change
-log](https://charlescoverdale.github.io/climatekit/news/).
+This page describes the development version. Version 0.2.4 on CRAN has
+errors that change some results, the heatwave counts most of all: see
+the [change log](https://charlescoverdale.github.io/climatekit/news/).
 
 ## Examples
 
@@ -181,8 +181,8 @@ head(heat[order(-heat$value), c("period", "value", "unit")], 3)
 ```
 
 The most intense in this record was in 1999. `ck_hwn()`, `ck_hwd()` and
-their relatives count heatwaves and measure how long they last, and
-`season = "july_june"` keeps a southern summer in one piece.
+their relatives count the heatwaves of each summer and measure how long
+they last. They need `lat`, to know when summer is.
 
 ### 4. How deep was the worst drought?
 
@@ -251,9 +251,9 @@ those for one use.
 
 | Function | Description |
 |----|----|
-| `ck_hwn()`, `ck_hwf()`, `ck_hwd()` | Number of heatwaves, days in them, and length of the longest |
-| `ck_hwm()`, `ck_hwa()` | Average and peak intensity of heatwaves |
-| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | The same five for cold waves |
+| `ck_hwn()`, `ck_hwf()`, `ck_hwd()` | Number of heatwaves each summer, days in them, and length of the longest |
+| `ck_hwm()`, `ck_hwa()` | Average and peak temperature of heatwaves |
+| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | The same five for cold waves in winter |
 | `ck_ehf()` | Excess Heat Factor |
 
 ### Rain and drought
@@ -281,10 +281,10 @@ those for one use.
 
 ### Trends and missing days
 
-| Function            | Description                                     |
-|---------------------|-------------------------------------------------|
-| `ck_trend()`        | Mann-Kendall test and Sen’s slope for any index |
-| `ck_completeness()` | Missing days in each month or year              |
+| Function | Description |
+|----|----|
+| `ck_trend()` | Mann-Kendall test and Sen’s slope for any index with one value a year |
+| `ck_completeness()` | Missing days in each month or year |
 
 ### Finding and computing indices
 
@@ -308,8 +308,9 @@ those for one use.
   is repeated, or is `NA`, is an error
 - **The reference period matters** for anything measured against a
   percentile. The default is 1961 to 1990
-- **South of the equator**, give `lat` to the frost, growing-season and
-  wine functions, and `season = "july_june"` to the heatwave ones
+- **South of the equator**, give a negative `lat` to the heatwave,
+  frost, growing-season and wine functions, and `season = "july_june"`
+  to `ck_ehf()`
 - **`ck_fire_danger()` is a rough guide only.** Use
   [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian
   Fire Weather Index

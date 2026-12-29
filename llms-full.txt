@@ -30,7 +30,7 @@ ck_apply_grid(x, fun, dates, ...)
 - `x`: A SpatRaster. Layers correspond one-to-one with `dates`.
 - `fun`: A ck_* function (or any function with the same signature: numeric vector + Date vector + optional named arguments, returning a data frame with `period` and `value`).
 - `dates`: Date vector of length `terra::nlyr(x)`.
-- `...`: Additional named arguments forwarded to `fun` (for example `period = "annual"`, `ref_start`, `ref_end`).
+- `...`: Additional named arguments forwarded to `fun` (for example `period = "annual"`, `ref_start`, `ref_end`). A `lat` given here is used for every cell.
 
 **Returns**
 
@@ -318,7 +318,14 @@ ETCCDI canonical index CSDI. Annual count of days in spans of at least six conse
 **Usage**
 
 ```r
-ck_csdi(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
+ck_csdi(
+  tmin,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 6L,
+  span_years = TRUE
+)
 ```
 
 **Arguments**
@@ -327,6 +334,7 @@ ck_csdi(tmin, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 6, the ETCCDI standard).
+- `span_years`: Logical. If `TRUE` (default), a spell that crosses 31 December counts in full in the year in which it ends. If `FALSE`, spells are cut at 31 December.
 
 **Returns**
 
@@ -348,7 +356,7 @@ tail(ck_csdi(tmin, dates))
 
 **Cold-Wave Amplitude (CWA)**
 
-Peak intensity of the year's cold waves. `mode = "excess"` (default) gives the largest (threshold - Tmin) on any cold-wave day, a positive number. `mode = "absolute"` gives the lowest Tmin in the coldest cold wave, which is the one with the lowest mean Tmin, the mirror image of `ck_hwa()`. Returns `NA` for years with no cold waves.
+Lowest Tmin in the winter's coldest cold wave, which is the one with the lowest mean Tmin, the mirror image of `ck_hwa()`. `mode = "excess"` gives the largest (threshold - Tmin) on any cold-wave day, a positive number. Returns `NA` for winters with no cold waves. See `ck_cwn()` for the definition, which is not the ET-SCI one.
 
 **Usage**
 
@@ -359,8 +367,8 @@ ck_cwa(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute"),
-  season = c("calendar", "july_june", "winter"),
+  mode = c("absolute", "excess"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -371,8 +379,8 @@ ck_cwa(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, as for heatwaves).
-- `mode`: One of `"excess"` (default), in degrees below the threshold, or `"absolute"`, in degrees C.
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `mode`: One of `"absolute"` (default), the temperature in degrees C, or `"excess"`, in degrees below the threshold.
+- `season`: Character. The part of the year searched. `"winter"` (default) is November to March in the north and May to September in the south, the mirror of the heatwave summer. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July, and so count unusually cool spells in summer too. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
 - `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
@@ -384,9 +392,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwa(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwa(tmin, dates, lat = 51))
 ```
 
 ---
@@ -395,7 +403,7 @@ tail(ck_cwa(tmin, dates))
 
 **Cold-Wave Duration (CWD)**
 
-Length in days of the longest cold wave in each year. See `ck_cwn()` for the definition, which is not the ET-SCI one.
+Length in days of the longest cold wave in each winter, or `NA` if there was none. See `ck_cwn()` for the definition, which is not the ET-SCI one.
 
 **Usage**
 
@@ -406,7 +414,7 @@ ck_cwd(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "winter"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -417,7 +425,7 @@ ck_cwd(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, as for heatwaves).
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `season`: Character. The part of the year searched. `"winter"` (default) is November to March in the north and May to September in the south, the mirror of the heatwave summer. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July, and so count unusually cool spells in summer too. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
 - `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
@@ -429,9 +437,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwd(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwd(tmin, dates, lat = 51))
 ```
 
 ---
@@ -440,7 +448,7 @@ tail(ck_cwd(tmin, dates))
 
 **Cold-Wave Frequency (CWF)**
 
-Annual total number of days inside any cold wave. See `ck_cwn()` for the definition, which is not the ET-SCI one.
+Number of days in cold waves in each winter. See `ck_cwn()` for the definition, which is not the ET-SCI one.
 
 **Usage**
 
@@ -451,7 +459,7 @@ ck_cwf(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "winter"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -462,7 +470,7 @@ ck_cwf(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, as for heatwaves).
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `season`: Character. The part of the year searched. `"winter"` (default) is November to March in the north and May to September in the south, the mirror of the heatwave summer. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July, and so count unusually cool spells in summer too. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
 - `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
@@ -474,9 +482,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwf(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwf(tmin, dates, lat = 51))
 ```
 
 ---
@@ -485,7 +493,7 @@ tail(ck_cwf(tmin, dates))
 
 **Cold-Wave Magnitude (CWM)**
 
-Mean intensity of the year's cold waves. `mode = "excess"` (default) gives the mean of (threshold - Tmin) over all cold-wave days, a positive number. `mode = "absolute"` gives the mean over cold waves of each one's mean Tmin, the mirror image of `ck_hwm()`. Returns `NA` for years with no cold waves.
+Average temperature of the winter's cold waves: the mean over cold waves of each one's mean Tmin, the mirror image of `ck_hwm()`. `mode = "excess"` gives the mean of (threshold - Tmin) over all cold-wave days, a positive number. Returns `NA` for winters with no cold waves. See `ck_cwn()` for the definition, which is not the ET-SCI one.
 
 **Usage**
 
@@ -496,8 +504,8 @@ ck_cwm(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute"),
-  season = c("calendar", "july_june", "winter"),
+  mode = c("absolute", "excess"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -508,8 +516,8 @@ ck_cwm(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, as for heatwaves).
-- `mode`: One of `"excess"` (default), in degrees below the threshold, or `"absolute"`, in degrees C.
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `mode`: One of `"absolute"` (default), the temperature in degrees C, or `"excess"`, in degrees below the threshold.
+- `season`: Character. The part of the year searched. `"winter"` (default) is November to March in the north and May to September in the south, the mirror of the heatwave summer. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July, and so count unusually cool spells in summer too. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
 - `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
@@ -521,9 +529,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwm(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwm(tmin, dates, lat = 51))
 ```
 
 ---
@@ -532,7 +540,7 @@ tail(ck_cwm(tmin, dates))
 
 **Cold-Wave Number (CWN)**
 
-Annual count of distinct cold waves, where a cold wave is a span of at least three consecutive days with daily Tmin below the 10th percentile of the calendar-day distribution from a reference period (default 1961 to 1990).
+Number of cold waves in each winter, where a cold wave is a run of at least three days with daily Tmin below the 10th percentile for the calendar day, taken over a 15-day window in a reference period (default 1961 to 1990). Winter is November to March in the north and May to September in the south, so `lat` is needed.
 
 **Usage**
 
@@ -543,7 +551,7 @@ ck_cwn(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "winter"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -554,7 +562,7 @@ ck_cwn(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, as for heatwaves).
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July. `"winter"` is the extended winter, November to March in the north and May to September in the south (the mirror of the heatwave extended summer): only days in it can be part of a cold wave. It keeps a Northern Hemisphere winter in one period. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
+- `season`: Character. The part of the year searched. `"winter"` (default) is November to March in the north and May to September in the south, the mirror of the heatwave summer. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July, and so count unusually cool spells in summer too. Seasons are labelled by their first day, so the 2009-10 northern winter is `period` 2009-11-01.
 - `lat`: Numeric latitude, needed for `season = "winter"`: its sign picks the hemisphere.
 
 **Returns**
@@ -566,9 +574,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwn(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwn(tmin, dates, lat = 51))
 ```
 
 ---
@@ -650,7 +658,7 @@ ck_dry_days(precip, dates)
 
 **Excess Heat Factor (EHF, Nairn & Fawcett 2013)**
 
-Annual summary of the daily Excess Heat Factor heatwave intensity metric. EHF combines a 3-day mean daily temperature anomaly above the 95th percentile of the reference period with an acclimatisation term (3-day mean minus previous 30-day mean). Positive EHF days indicate heatwave conditions; larger values indicate more severe or less-acclimatised events. This is the operational heatwave metric used by the Australian Bureau of Meteorology.
+Annual summary of the daily Excess Heat Factor heatwave intensity metric. EHF combines a 3-day mean daily temperature anomaly above the 95th percentile of the reference period with an acclimatisation term (3-day mean minus previous 30-day mean). A positive EHF indicates heatwave conditions; larger values indicate more severe or less-acclimatised events. This is the operational heatwave metric used by the Australian Bureau of Meteorology.
 
 **Usage**
 
@@ -933,7 +941,7 @@ ck_growing_season(tavg_sh, dates_sh, lat = -35)
 
 **Heat Index**
 
-Compute the heat index (apparent temperature) using the Rothfusz regression equation used by the US National Weather Service, with its adjustments for very dry and very humid air. As in the NWS procedure, a simpler formula is used, without adjustment, when it gives less than 80 degrees F (26.7 degrees C).
+Compute the heat index (apparent temperature) using the Rothfusz regression equation used by the US National Weather Service, with its adjustments for very dry and very humid air. As in the NWS procedure, a simpler formula is used, without adjustment, when it gives less than 80 degrees F (26.7 degrees C). Below 40 degrees F (4.4 degrees C) the heat index is the air temperature, the rule in the version of the algorithm published with the NCAR Command Language.
 
 **Usage**
 
@@ -1068,7 +1076,7 @@ ck_huglin(tmin, tmax, dates, lat = 45)
 
 **Humidex**
 
-Compute the Canadian humidex from temperature and dewpoint.
+Compute the Canadian humidex from temperature and dewpoint. A value is given at any temperature, but Environment and Climate Change Canada shows the humidex only when the air is at 20 degrees C or more and the humidex is at least 1 degree above it.
 
 **Usage**
 
@@ -1097,7 +1105,7 @@ ck_humidex(tavg = c(30, 35), dewpoint = c(20, 25))
 
 **Heatwave Amplitude (HWA)**
 
-Peak intensity of the year's heatwaves. `mode = "excess"` (default) gives the largest (Tmax - threshold) on any heatwave day. `mode = "absolute"` gives the ET-SCI index, the highest Tmax in the hottest heatwave, which is the one with the highest mean Tmax (Perkins and Alexander 2013), as climpact does. A hotter day in a heatwave with a lower mean does not count. Returns `NA` for years with no heatwaves.
+Peak temperature of the summer's hottest heatwave, the ET-SCI index Tx90-HWA: the highest Tmax in the heatwave with the highest mean Tmax. A hotter day in a heatwave with a lower mean does not count. Returns `NA` for summers with no heatwaves. See `ck_hwn()` for the heatwave definition.
 
 **Usage**
 
@@ -1108,8 +1116,8 @@ ck_hwa(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute"),
-  season = c("calendar", "july_june", "summer"),
+  mode = c("absolute", "excess"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -1120,8 +1128,8 @@ ck_hwa(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `mode`: One of `"excess"` (default), in degrees above the threshold, or `"absolute"`, the ET-SCI definition in degrees C.
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `mode`: One of `"absolute"` (default), the ET-SCI definition, or `"excess"`, in degrees above the threshold. Both are in degrees C.
+- `season`: Character. The part of the year searched. `"summer"` (default) is the ET-SCI extended summer: May to September in the north, November to March in the south. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July. They count unusually warm spells at any time of year, including mild spells in winter, and are not ET-SCI indices. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
 - `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
@@ -1133,9 +1141,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwa(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwa(tmax, dates, lat = 51))
 ```
 
 ---
@@ -1144,7 +1152,7 @@ tail(ck_hwa(tmax, dates))
 
 **Heatwave Duration (HWD)**
 
-ET-SCI heatwave family index. Length in days of the longest heatwave event in each year (see `ck_hwn()` for the heatwave definition).
+Length in days of the longest heatwave in each summer, the ET-SCI index Tx90-HWD. Returns `NA`, not 0, for summers with no heatwaves, as the definition says. See `ck_hwn()` for the heatwave definition.
 
 **Usage**
 
@@ -1155,7 +1163,7 @@ ck_hwd(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "summer"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -1166,7 +1174,7 @@ ck_hwd(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `season`: Character. The part of the year searched. `"summer"` (default) is the ET-SCI extended summer: May to September in the north, November to March in the south. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July. They count unusually warm spells at any time of year, including mild spells in winter, and are not ET-SCI indices. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
 - `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
@@ -1178,9 +1186,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwd(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwd(tmax, dates, lat = 51))
 ```
 
 ---
@@ -1189,7 +1197,7 @@ tail(ck_hwd(tmax, dates))
 
 **Heatwave Frequency (HWF)**
 
-ET-SCI heatwave family index. Annual total number of days inside any heatwave event (see `ck_hwn()` for the heatwave definition).
+Number of days in heatwaves in each summer, the ET-SCI index Tx90-HWF. See `ck_hwn()` for the heatwave definition.
 
 **Usage**
 
@@ -1200,7 +1208,7 @@ ck_hwf(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "summer"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -1211,7 +1219,7 @@ ck_hwf(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `season`: Character. The part of the year searched. `"summer"` (default) is the ET-SCI extended summer: May to September in the north, November to March in the south. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July. They count unusually warm spells at any time of year, including mild spells in winter, and are not ET-SCI indices. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
 - `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
@@ -1223,9 +1231,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwf(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwf(tmax, dates, lat = 51))
 ```
 
 ---
@@ -1234,7 +1242,7 @@ tail(ck_hwf(tmax, dates))
 
 **Heatwave Magnitude (HWM)**
 
-Mean intensity of the year's heatwaves. `mode = "excess"` (default) gives the mean of (Tmax - threshold) over all heatwave days. `mode = "absolute"` gives the ET-SCI index, the mean over heatwaves of each one's mean Tmax (Perkins and Alexander 2013), as climpact does: a short heatwave counts as much as a long one. Returns `NA` for years with no heatwaves.
+Average temperature of the summer's heatwaves, the ET-SCI index Tx90-HWM: the mean over heatwaves of each one's mean Tmax, so a short heatwave counts as much as a long one. Returns `NA` for summers with no heatwaves. See `ck_hwn()` for the heatwave definition.
 
 **Usage**
 
@@ -1245,8 +1253,8 @@ ck_hwm(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute"),
-  season = c("calendar", "july_june", "summer"),
+  mode = c("absolute", "excess"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -1257,8 +1265,8 @@ ck_hwm(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `mode`: One of `"excess"` (default), in degrees above the threshold, or `"absolute"`, the ET-SCI definition in degrees C.
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `mode`: One of `"absolute"` (default), the ET-SCI definition, or `"excess"`, in degrees above the threshold. Both are in degrees C.
+- `season`: Character. The part of the year searched. `"summer"` (default) is the ET-SCI extended summer: May to September in the north, November to March in the south. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July. They count unusually warm spells at any time of year, including mild spells in winter, and are not ET-SCI indices. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
 - `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
@@ -1270,9 +1278,9 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwm(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwm(tmax, dates, lat = 51))
 ```
 
 ---
@@ -1281,7 +1289,7 @@ tail(ck_hwm(tmax, dates))
 
 **Heatwave Number (HWN)**
 
-ET-SCI heatwave family index. Annual count of distinct heatwave events, where a heatwave is a span of at least three consecutive days with daily Tmax above the 90th percentile of the calendar-day distribution from a reference period (default 1961 to 1990).
+Number of heatwaves in each summer, the ET-SCI index Tx90-HWN. A heatwave is a run of at least three days with daily Tmax above the 90th percentile for the calendar day, taken over a 15-day window in a reference period (default 1961 to 1990). Summer is May to September in the north and November to March in the south, so `lat` is needed.
 
 **Usage**
 
@@ -1292,7 +1300,7 @@ ck_hwn(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "summer"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -1303,7 +1311,7 @@ ck_hwn(
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 3, the ET-SCI standard).
-- `season`: Character. The period each value covers. `"calendar"` (default) is the calendar year. `"july_june"` is the year starting 1 July, which keeps a Southern Hemisphere summer in one period. `"summer"` is the extended summer of Perkins and Alexander (2013) and climpact, May to September in the north and November to March in the south: only days in it can be part of a heatwave, as in climpact. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
+- `season`: Character. The part of the year searched. `"summer"` (default) is the ET-SCI extended summer: May to September in the north, November to March in the south. `"calendar"` and `"july_june"` search the whole year, from 1 January or from 1 July. They count unusually warm spells at any time of year, including mild spells in winter, and are not ET-SCI indices. Seasons are labelled by their first day, so the 2019-20 southern summer is `period` 2019-11-01.
 - `lat`: Numeric latitude, needed for `season = "summer"`: its sign picks the hemisphere.
 
 **Returns**
@@ -1315,12 +1323,12 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ```r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwn(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwn(tmax, dates, lat = 51))
 
-# Southern Hemisphere extended summers (November to March)
-tail(ck_hwn(tmax, dates, season = "summer", lat = -34))
+# Warm spells at any time of year, winter included
+tail(ck_hwn(tmax, dates, season = "calendar"))
 ```
 
 ---
@@ -2252,7 +2260,7 @@ ck_very_heavy_precip(precip, dates)
 
 **Warm Spell Days (Series-Quantile Approximation)**
 
-Count the number of days in warm spells, where a warm spell is defined as at least six consecutive days with Tmax above the `threshold` quantile of the full input series. This is a quick approximation driven by a single series-wide quantile, and does not require a reference period.
+Count the number of days in warm spells, where a warm spell is defined as at least six consecutive days with Tmax above the `threshold` quantile of the full input series. This is a quick approximation driven by a single series-wide quantile, and does not require a reference period. A spell can cross a month or year end, and each day counts in the period it falls in.
 
 **Usage**
 
@@ -2334,7 +2342,7 @@ ck_wind_chill(tavg, wind_speed)
 **Arguments**
 
 - `tavg`: Numeric vector of temperatures (degrees C).
-- `wind_speed`: Numeric vector of wind speeds (km/h).
+- `wind_speed`: Numeric vector of wind speeds (km/h), measured at 10 metres, the standard height of an anemometer.
 
 **Returns**
 
@@ -2385,12 +2393,19 @@ ck_winkler(tavg, dates)
 
 **Warm Spell Duration Index (WSDI)**
 
-ETCCDI canonical index WSDI. Annual count of days in spans of at least six consecutive days where daily Tmax exceeds the 90th percentile of the calendar-day distribution from a reference period (default 1961 to 1990). The threshold is computed using a 5-day window centred on each calendar day, pooled across the reference period.
+ETCCDI canonical index WSDI. Annual count of days in spans of at least six consecutive days where daily Tmax exceeds the 90th percentile of the calendar-day distribution from a reference period (default 1961 to 1990). The threshold is computed using a 5-day window centred on each calendar day, pooled across the reference period. Annual aggregation only.
 
 **Usage**
 
 ```r
-ck_wsdi(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
+ck_wsdi(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 6L,
+  span_years = TRUE
+)
 ```
 
 **Arguments**
@@ -2399,6 +2414,7 @@ ck_wsdi(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
 - `dates`: Date vector of the same length as `tmax`. Must contain data covering the reference period.
 - `ref_start, ref_end`: Integer. Reference period boundary years (inclusive). Defaults to 1961 and 1990.
 - `min_spell`: Integer. Minimum spell length in days (default 6, the ETCCDI standard).
+- `span_years`: Logical. If `TRUE` (default), a spell that crosses 31 December counts in full in the year in which it ends. If `FALSE`, spells are cut at 31 December.
 
 **Returns**
 
