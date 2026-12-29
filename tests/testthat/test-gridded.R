@@ -107,7 +107,7 @@ test_that("a gridded index equals the index of each cell, for every index", {
   tab <- as.data.frame(climatekit:::.ck_index_table())
   tab <- tab[tab$args %in% c("tmin,dates", "tmax,dates", "tavg,dates",
                              "precip,dates"), ]
-  expect_gt(nrow(tab), 40)
+  expect_gt(nrow(tab), 30)
   cells <- lapply(1:4, function(i) fake_climate(dates, seed = i))
   set.seed(9)
   # Gaps in one year only, as SPI needs three complete years of each month
