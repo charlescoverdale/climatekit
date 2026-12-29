@@ -10,8 +10,8 @@ ck_hwm(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  mode = c("excess", "absolute"),
-  season = c("calendar", "july_june", "summer"),
+  mode = c("absolute", "excess"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 }
@@ -27,17 +27,16 @@ data covering the reference period.}
 \item{min_spell}{Integer. Minimum spell length in days (default 3,
 the ET-SCI standard).}
 
-\item{mode}{One of \code{"excess"} (default), in degrees above the threshold,
-or \code{"absolute"}, the ET-SCI definition in degrees C.}
+\item{mode}{One of \code{"absolute"} (default), the ET-SCI definition, or
+\code{"excess"}, in degrees above the threshold. Both are in degrees C.}
 
-\item{season}{Character. The period each value covers.
-\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
-starting 1 July, which keeps a Southern Hemisphere summer in one
-period. \code{"summer"} is the extended summer of Perkins and Alexander
-(2013) and climpact, May to September in the north and November to
-March in the south: only days in it can be part of a heatwave, as in
-climpact. Seasons are labelled by their first day, so the 2019-20
-southern summer is \code{period} 2019-11-01.}
+\item{season}{Character. The part of the year searched. \code{"summer"}
+(default) is the ET-SCI extended summer: May to September in the north,
+November to March in the south. \code{"calendar"} and \code{"july_june"} search
+the whole year, from 1 January or from 1 July. They count unusually
+warm spells at any time of year, including mild spells in winter, and
+are not ET-SCI indices. Seasons are labelled by their first day, so the
+2019-20 southern summer is \code{period} 2019-11-01.}
 
 \item{lat}{Numeric latitude, needed for \code{season = "summer"}: its sign
 picks the hemisphere.}
@@ -46,32 +45,49 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-Mean intensity of the year's heatwaves. \code{mode = "excess"} (default)
-gives the mean of (Tmax - threshold) over all heatwave days.
-\code{mode = "absolute"} gives the ET-SCI index, the mean over heatwaves of
-each one's mean Tmax (Perkins and Alexander 2013), as climpact does: a
-short heatwave counts as much as a long one. Returns \code{NA} for years with
-no heatwaves.
+Average temperature of the summer's heatwaves, the ET-SCI index Tx90-HWM:
+the mean over heatwaves of each one's mean Tmax, so a short heatwave
+counts as much as a long one. Returns \code{NA} for summers with no heatwaves.
+See \code{\link[=ck_hwn]{ck_hwn()}} for the heatwave definition.
 }
+\details{
+\code{mode = "excess"} gives the mean of (Tmax - threshold) over all heatwave
+days instead. It is useful for comparing places with different climates,
+but it is not the ET-SCI index.
+}
+\section{Which days count}{
+
+With \code{season = "summer"}, a heatwave counts if any of its days falls in
+the season. The days before the season are left out, and so are those
+more than 14 days after its end, as in climpact. With \code{"calendar"} and
+\code{"july_june"}, a heatwave belongs to the year in which it starts and
+keeps its full length. A gap in \code{dates} breaks a heatwave. A season with
+more than 15 missing days is \code{NA} (see \code{\link[=ck_completeness]{ck_completeness()}}).
+}
+
 \section{Comparison with climpact}{
 
-\code{season = "summer"} follows climpact's definition of HWN, HWF and HWD,
-as does \code{mode = "absolute"} for HWM and HWA. Values can still differ,
-because climpact takes its percentiles over a 15-day window (5 days
-here), counts the last day or two of a heatwave that began before the
-season, and cuts a heatwave that outlasts the season 14 days after its
-end.
+The definitions are those of the climpact user guide, Appendix D.1. The
+five heatwave indices equal those of climpact's own code in every summer
+at New York (1950 to 2024), Melbourne (1900 to 2014) and Adelaide (1955 to
+2025), with one exception. climpact drops 29 February, so a heatwave of
+27 to 29 February 1972 at Adelaide has only two days there and does not
+count. climpact also leaves a summer missing when days are missing
+elsewhere in its calendar year.
 }
 
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwm(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "\%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwm(tmax, dates, lat = 51))
 }
 \references{
 Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
 waves. \emph{Journal of Climate}, 26(13), 4500-4517.
 \doi{10.1175/JCLI-D-12-00383.1}
+
+Climpact user guide, Appendix D: heatwave calculations.
+\url{https://github.com/ARCCSS-extremes/climpact/blob/master/www/user_guide/Climpact_user_guide.md}
 }

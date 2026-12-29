@@ -10,7 +10,7 @@ ck_cwf(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "winter"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 }
@@ -26,14 +26,12 @@ data covering the reference period.}
 \item{min_spell}{Integer. Minimum spell length in days (default 3, as
 for heatwaves).}
 
-\item{season}{Character. The period each value covers.
-\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
-starting 1 July. \code{"winter"} is the extended winter, November to March
-in the north and May to September in the south (the mirror of the
-heatwave extended summer): only days in it can be part of a cold wave.
-It keeps a Northern Hemisphere winter in one period. Seasons are
-labelled by their first day, so the 2009-10 northern winter is
-\code{period} 2009-11-01.}
+\item{season}{Character. The part of the year searched. \code{"winter"}
+(default) is November to March in the north and May to September in the
+south, the mirror of the heatwave summer. \code{"calendar"} and
+\code{"july_june"} search the whole year, from 1 January or from 1 July, and
+so count unusually cool spells in summer too. Seasons are labelled by
+their first day, so the 2009-10 northern winter is \code{period} 2009-11-01.}
 
 \item{lat}{Numeric latitude, needed for \code{season = "winter"}: its sign
 picks the hemisphere.}
@@ -42,13 +40,13 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-Annual total number of days inside any cold wave. See \code{\link[=ck_cwn]{ck_cwn()}} for the
+Number of days in cold waves in each winter. See \code{\link[=ck_cwn]{ck_cwn()}} for the
 definition, which is not the ET-SCI one.
 }
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwf(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "\%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwf(tmin, dates, lat = 51))
 }

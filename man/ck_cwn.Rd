@@ -10,7 +10,7 @@ ck_cwn(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "winter"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 }
@@ -26,14 +26,12 @@ data covering the reference period.}
 \item{min_spell}{Integer. Minimum spell length in days (default 3, as
 for heatwaves).}
 
-\item{season}{Character. The period each value covers.
-\code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
-starting 1 July. \code{"winter"} is the extended winter, November to March
-in the north and May to September in the south (the mirror of the
-heatwave extended summer): only days in it can be part of a cold wave.
-It keeps a Northern Hemisphere winter in one period. Seasons are
-labelled by their first day, so the 2009-10 northern winter is
-\code{period} 2009-11-01.}
+\item{season}{Character. The part of the year searched. \code{"winter"}
+(default) is November to March in the north and May to September in the
+south, the mirror of the heatwave summer. \code{"calendar"} and
+\code{"july_june"} search the whole year, from 1 January or from 1 July, and
+so count unusually cool spells in summer too. Seasons are labelled by
+their first day, so the 2009-10 northern winter is \code{period} 2009-11-01.}
 
 \item{lat}{Numeric latitude, needed for \code{season = "winter"}: its sign
 picks the hemisphere.}
@@ -42,27 +40,30 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-Annual count of distinct cold waves, where a cold wave is a span of at
-least three consecutive days with daily Tmin below the 10th percentile
-of the calendar-day distribution from a reference period (default 1961
-to 1990).
+Number of cold waves in each winter, where a cold wave is a run of at
+least three days with daily Tmin below the 10th percentile for the
+calendar day, taken over a 15-day window in a reference period (default
+1961 to 1990). Winter is November to March in the north and May to
+September in the south, so \code{lat} is needed.
 }
 \details{
 This is the heatwave definition of \code{\link[=ck_hwn]{ck_hwn()}} turned round. It is not
 the ET-SCI cold wave, which is defined by the Excess Cold Factor of
 Nairn and Fawcett (2013) and computed by climpact.
 
-Each cold wave belongs to the season in which it starts and keeps its
-full length, so a cold wave running across the end of a season is
-counted once. A gap in \code{dates} breaks a cold wave. A season with more
-than 15 missing days is \code{NA} (see \code{\link[=ck_completeness]{ck_completeness()}}).
+With \code{season = "winter"}, a cold wave counts if any of its days falls in
+the season; days before the season, and those more than 14 days after its
+end, are left out. With \code{"calendar"} and \code{"july_june"}, a cold wave
+belongs to the year in which it starts and keeps its full length. A gap in
+\code{dates} breaks a cold wave. A season with more than 15 missing days is
+\code{NA} (see \code{\link[=ck_completeness]{ck_completeness()}}).
 }
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwn(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "\%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwn(tmin, dates, lat = 51))
 }
 \references{
 Nairn, J. R., & Fawcett, R. J. B. (2013). Defining heatwaves: heatwave
