@@ -222,10 +222,10 @@ test_that("SPI and SPEI stay within the documented bounds and keep their order",
   total[480] <- 5000 # this outlier gave 5.3 before
   d <- monthly_rain(total)
   dry <- 0 * d$x
-  runs <- list(
+  runs <- suppressWarnings(list(
     ck_spi(d$x, d$dates, 1), ck_spi(d$x, d$dates, 1, "pearsonIII"),
     ck_spei(d$x, dry, d$dates, 1), ck_spei(d$x, dry, d$dates, 1, "gev")
-  )
+  ))
   for (r in runs) {
     expect_lte(max(abs(r$value)), bound)
     for (m in 1:12) {
@@ -279,8 +279,10 @@ test_that("GEV values beyond the fitted bound are extreme, not zero", {
   index <- function(sign) {
     # A dry bound is the mirror image: the water balance is -total
     zero <- 0 * d$x
-    r <- if (sign > 0) ck_spei(d$x, zero, d$dates, 1, "gev") else
-      ck_spei(zero, d$x, d$dates, 1, "gev")
+    r <- suppressWarnings(
+      if (sign > 0) ck_spei(d$x, zero, d$dates, 1, "gev") else
+        ck_spei(zero, d$x, d$dates, 1, "gev")
+    )
     r$value[format(r$period, "%m") == "01"]
   }
   wet <- index(1)
@@ -324,8 +326,8 @@ test_that("the generalised logistic form matches the log-logistic one when tau3 
   a <- (x - xi) / alpha
   cdf <- ifelse(a <= 0, 0.001, 1 / (1 + a^(-beta)))
   cdf <- pmin(pmax(cdf, 0.001), 0.999)
-  expect_equal(climatekit:::.loglogistic_to_normal(x), stats::qnorm(cdf),
-               tolerance = 1e-10)
+  expect_equal(as.numeric(climatekit:::.loglogistic_to_normal(x)),
+               stats::qnorm(cdf), tolerance = 1e-10)
 })
 
 test_that("extraterrestrial radiation is correct at the poles and in FAO-56", {
@@ -384,4 +386,34 @@ test_that("a day with a missing input has no evapotranspiration", {
   expect_true(is.na(ck_pet_pm(ok, ok + 15, 45, dates, rs = 10 * one_na)$value[2]))
   # A total below zero, on a clear still winter day, is still 0
   expect_equal(ck_pet_pm(-20, -5, 60, as.Date("2024-01-01"), wind = 0)$value, 0)
+})
+
+test_that("months beyond the limit of the fit are counted in a warning", {
+  # The Pearson III fitted to a skewed sample starts above its lowest values,
+  # which are then at the floor however ordinary they are
+  set.seed(3)
+  total <- stats::rgamma(480, 1, scale = 40)
+  d <- monthly_rain(total)
+  n <- 0
+  for (m in 1:12) {
+    z <- climatekit:::.pearson3_to_normal(total[seq(m, 480, 12)])
+    expect_gte(sum(z == stats::qnorm(0.001)), attr(z, "beyond"))
+    n <- n + attr(z, "beyond")
+  }
+  expect_gt(n, 0)
+  expect_warning(r <- ck_spi(d$x, d$dates, 1, "pearsonIII"),
+                 paste("does not reach", n, "of the 480 months"))
+  expect_null(attributes(r$value))
+  expect_silent(ck_spi(d$x, d$dates, 1)) # the gamma starts at zero
+})
+
+test_that("Pearson III tails are near nominal in 40-year records", {
+  # By the method of moments, 1.3 per cent of months were at -2 or below and
+  # 2.6 at 2 or above; 2.3 is right
+  set.seed(2)
+  z <- replicate(1500, {
+    as.numeric(climatekit:::.pearson3_to_normal(stats::rgamma(40, 3)))
+  })
+  expect_gt(mean(z <= -2), 0.018)
+  expect_lt(mean(z >= 2), 0.023)
 })

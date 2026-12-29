@@ -27,13 +27,25 @@
 #' share of the sample (Edwards and McKee 1997). This
 #' is the estimator of the original SPI programs; the `SPEI` package's
 #' `spi()` fits the gamma by L-moments instead, so values from the two
-#' packages differ slightly. `"pearsonIII"` is fitted by the method of
-#' moments, also to the positive accumulations, with zeros entering in the
-#' same way. Probabilities are bounded to `[0.001, 0.999]` before the
-#' normal transform, so the index lies within +/-3.09.
+#' packages differ slightly. `"pearsonIII"`, which Guttman (1999) recommends,
+#' is fitted by L-moments as in the lmom package (Hosking 2026), also to the
+#' positive accumulations, with zeros entering in the same way.
+#' Probabilities are bounded to `[0.001, 0.999]` before the normal
+#' transform, so the index lies within +/-3.09.
+#'
+#' The gamma is the safer choice. The Pearson III has a lower or an upper
+#' limit, and the fit often puts it inside the data. A month beyond the limit
+#' gets the lowest or highest value the index can take, -3.09 where no year
+#' is dry, however ordinary the month is. In simulated 40-year records of
+#' gamma rainfall this happens to between 0.3 per cent of months (shape 10)
+#' and 2.5 per cent (shape 1), where 0.1 per cent belong at -3.09. A warning
+#' says how many months are affected.
 #'
 #' A calendar month needs at least three complete accumulations to be
-#' fitted. A record in which no month has three is an error.
+#' fitted, and a record in which no month has three is an error. That is
+#' the least the arithmetic needs, not enough for a sound index: the World
+#' Meteorological Organization (2012) asks for at least 20 to 30 years of
+#' monthly values, and ideally 50 to 60 or more.
 #'
 #' @section Dry climates:
 #' The index of a month without rain depends only on the share of years in
@@ -68,6 +80,17 @@
 #' indices (SPI and SPEI). *International Journal of Climatology*, 35(13),
 #' 4027-4040. \doi{10.1002/joc.4267}.
 #'
+#' Guttman, N. B. (1999). Accepting the Standardized Precipitation Index: a
+#' calculation algorithm. *Journal of the American Water Resources
+#' Association*, 35(2), 311-322. \doi{10.1111/j.1752-1688.1999.tb03592.x}.
+#'
+#' Hosking, J. R. M. (2026). lmom: L-Moments. R package version 3.3.
+#' <https://CRAN.R-project.org/package=lmom>.
+#'
+#' World Meteorological Organization (2012). *Standardized Precipitation
+#' Index User Guide* (M. Svoboda, M. Hayes and D. Wood). WMO-No. 1090,
+#' Geneva.
+#'
 #' @export
 #' @examples
 #' dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
@@ -93,12 +116,16 @@ ck_spi <- function(precip, dates, scale = 3,
   )
   min_years <- 3L
   .check_drought_years(cal_month[!is.na(accum)], min_years)
+  beyond <- 0L
   for (m in 1:12) {
     idx <- which(cal_month == m & !is.na(accum))
     if (length(idx) >= min_years) {
-      spi_values[idx] <- fit_fun(accum[idx])
+      z <- fit_fun(accum[idx])
+      spi_values[idx] <- z
+      beyond <- beyond + sum(attr(z, "beyond"))
     }
   }
+  .warn_beyond_support(beyond, sum(!is.na(spi_values)), distribution)
 
   result <- data.frame(
     period = monthly$month,
@@ -129,9 +156,13 @@ ck_spi <- function(precip, dates, scale = 3,
 #' parameter absorbs any offset, so no shift of the data is needed.
 #'
 #' As in [ck_spi()], probabilities are bounded to `[0.001, 0.999]`, so the
-#' index lies within +/-3.09. A calendar month needs at least three
-#' complete accumulations to be fitted (four for `"gev"`), and a record in
-#' which no month has that many is an error.
+#' index lies within +/-3.09. Both distributions can have a limit, and the
+#' fit can put it inside the data: a warning counts the months beyond it,
+#' which get +/-3.09 because of the fit and not because they are that rare.
+#' A calendar month needs at least three complete accumulations to be fitted
+#' (four for `"gev"`), and a record in which no month has that many is an
+#' error. That is far too few for a sound index: see [ck_spi()] for the
+#' record length advised.
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param pet Numeric vector of daily potential evapotranspiration (mm).
@@ -187,12 +218,16 @@ ck_spei <- function(precip, pet, dates, scale = 3,
   )
   min_years <- if (distribution == "gev") 4L else 3L
   .check_drought_years(cal_month[!is.na(accum)], min_years)
+  beyond <- 0L
   for (m in 1:12) {
     idx <- which(cal_month == m & !is.na(accum))
     if (length(idx) >= min_years) {
-      spei_values[idx] <- fit_fun(accum[idx])
+      z <- fit_fun(accum[idx])
+      spei_values[idx] <- z
+      beyond <- beyond + sum(attr(z, "beyond"))
     }
   }
+  .warn_beyond_support(beyond, sum(!is.na(spei_values)), distribution)
 
   result <- data.frame(
     period = monthly$month,
@@ -275,13 +310,19 @@ ck_pet <- function(tmin, tmax, lat, dates) {
 #'         extraterrestrial-radiation calculation.
 #'   \item `elev`: elevation above sea level in metres (default 0).
 #'   \item `wind`: 2-metre wind speed (m/s). Default 2 m/s (the
-#'         FAO-56 fallback value when wind data are unavailable).
+#'         FAO-56 fallback value when wind data are unavailable). Values
+#'         below 0.5 m/s are raised to 0.5, the limit FAO-56 sets for calm
+#'         air.
 #'   \item `rh_min`, `rh_max`: minimum and maximum daily relative
 #'         humidity (\%). If both are NULL (default), actual vapour
 #'         pressure is estimated as `e0(tmin)` (FAO-56 Eq. 48).
 #'   \item `rs`: daily incoming solar radiation (MJ m^-2 day^-1).
 #'         If NULL, estimated by Hargreaves-Samani: `Rs = krs * Ra
-#'         * sqrt(Tmax - Tmin)` with `krs = 0.16` for inland sites.
+#'         * sqrt(Tmax - Tmin)` with `krs = 0.16` for inland sites
+#'         (FAO-56 Eq. 50), and never more than on a clear day (Eq. 37).
+#'         A supplied value above the radiation at the top of the
+#'         atmosphere is an error, most often W m^-2 that needs multiplying
+#'         by 0.0864.
 #'   \item `albedo`: surface albedo (default 0.23, the FAO grass
 #'         reference).
 #' }
@@ -352,6 +393,10 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     cli::cli_abort("{.arg wind} must be length 1 or length {n}.")
   }
 
+  # Buoyancy moves vapour even in calm air, so FAO-56 (chapter 3, "Wind
+  # speed") limits u2 to 0.5 m/s or more in Eq. 6
+  wind <- pmax(wind, 0.5)
+
   tmean <- (tmin + tmax) / 2
 
   # Saturation vapour pressure: e0(T) = 0.6108 * exp(17.27 * T / (T + 237.3)) (kPa)
@@ -396,20 +441,33 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   ra_mm <- .extraterrestrial_radiation(lat, doy)  # mm/day
   ra_mj <- ra_mm * 2.45                          # convert to MJ/m^2/day
 
-  # Solar radiation: supplied or Hargreaves-Samani estimate
+  # Clear-sky solar radiation Rso (FAO-56 Eq. 37)
+  rso <- (0.75 + 2e-5 * elev) * ra_mj
+
+  # Solar radiation: supplied, or the Hargreaves-Samani estimate, which
+  # FAO-56 limits to the clear-sky value (chapter 3, after Eq. 50)
   if (is.null(rs)) {
     td <- pmax(tmax - tmin, 0)
-    rs_calc <- krs * ra_mj * sqrt(td)
+    rs_calc <- pmin(krs * ra_mj * sqrt(td), rso)
   } else {
     validate_nonnegative(rs, "rs")
     if (length(rs) != n) {
       cli::cli_abort("{.arg rs} must be length {n}.")
     }
+    # No more can reach the ground than reaches the top of the atmosphere;
+    # 1 MJ leaves room for twilight and the rounding of Ra
+    too_much <- which(rs > ra_mj + 1)
+    if (length(too_much) > 0L) {
+      i <- too_much[1L]
+      cli::cli_abort(c(
+        "{.arg rs} is more than the sun gives at latitude {lat} on {length(too_much)} day{?s}.",
+        "x" = "On {dates[i]} it is {signif(rs[i], 3)}; the top of the atmosphere gets {signif(ra_mj[i], 3)} MJ per square metre.",
+        "i" = "Give {.arg rs} in MJ per square metre per day. Multiply W per square metre by 0.0864."
+      ))
+    }
     rs_calc <- rs
   }
 
-  # Clear-sky solar radiation Rso (FAO-56 Eq. 37)
-  rso <- (0.75 + 2e-5 * elev) * ra_mj
   # Cap rs/rso at 1 to keep the longwave correction term sensible
   ratio <- pmin(rs_calc / pmax(rso, 1e-6), 1)
 
@@ -564,6 +622,20 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   stats::qnorm(pmin(pmax(cdf, 0.001), 0.999))
 }
 
+#' Say how many months lie beyond the limit of the fitted distribution
+#'
+#' Their probability under the fit is 0 or 1 by construction, however
+#' ordinary they are.
+#' @noRd
+.warn_beyond_support <- function(beyond, n, distribution) {
+  if (beyond > 0L) {
+    cli::cli_warn(c(
+      "The fitted {.val {distribution}} distribution does not reach {beyond} of the {n} months, so the index there is the lowest or highest it can be.",
+      "i" = "That comes from the fit, not from how rare the month is. Compare with another {.arg distribution}."
+    ))
+  }
+}
+
 #' Fit a two-parameter gamma and transform to standard normal
 #'
 #' The shape is Thom's (1958) closed-form approximation to the
@@ -607,11 +679,27 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   result
 }
 
-#' Fit Pearson III distribution (method of moments) and transform to standard normal
+#' Unbiased sample L-moments: the first two and the L-skewness
 #'
-#' Method-of-moments estimator for the three-parameter Pearson III, offered
-#' as an alternative to the gamma for SPI. Fitted to the positive values,
-#' with zeros entering as a point mass q, as in `.gamma_to_normal()`.
+#' From the probability weighted moments of Hosking (1990).
+#' @noRd
+.sample_lmoments <- function(x) {
+  x <- sort(x)
+  n <- length(x)
+  ranks <- seq_len(n)
+  b0 <- mean(x)
+  b1 <- sum(((ranks - 1) / (n - 1)) * x) / n
+  b2 <- sum(((ranks - 1) * (ranks - 2) / ((n - 1) * (n - 2))) * x) / n
+  l2 <- 2 * b1 - b0
+  list(l1 = b0, l2 = l2, t3 = (6 * b2 - 6 * b1 + b0) / l2)
+}
+
+#' Fit Pearson III distribution (L-moments) and transform to standard normal
+#'
+#' Fitted to the positive values, with zeros entering as a point mass q, as
+#' in `.gamma_to_normal()`. The shape is a rational approximation to its
+#' relation with the L-skewness, accurate to 3e-5: the formula and constants
+#' are those of routine PELPE3 in the lmom package (Hosking 2026).
 #' @noRd
 .pearson3_to_normal <- function(x) {
   result <- rep(NA_real_, length(x))
@@ -622,36 +710,35 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 
   # Three parameters cannot be fitted to fewer than three values
   if (length(pos) < 3L) return(result)
+  l <- .sample_lmoments(pos)
+  if (!is.finite(l$t3) || l$l2 <= 0 || abs(l$t3) >= 1) return(result)
 
-  mu <- mean(pos)
-  sigma <- stats::sd(pos)
-  if (!is.finite(sigma) || sigma <= 0) return(result)
-
-  m3 <- mean((pos - mu)^3)
-  gamma_skew <- m3 / sigma^3
-
-  if (!is.finite(gamma_skew) || abs(gamma_skew) < 1e-6) {
-    # Approximately normal: fall back to standardisation.
-    cdf <- stats::pnorm((xv - mu) / sigma)
+  t3 <- abs(l$t3)
+  beyond <- rep(FALSE, length(xv))
+  if (t3 <= 1e-6) {
+    # No skew: the normal distribution
+    cdf <- stats::pnorm((xv - l$l1) / (l$l2 * sqrt(pi)))
   } else {
-    alpha <- 4 / gamma_skew^2
-    beta  <- sigma * abs(gamma_skew) / 2
-    xi    <- mu - alpha * sign(gamma_skew) * beta
-
-    if (!is.finite(alpha) || alpha <= 0 || !is.finite(beta) || beta <= 0) {
-      return(result)
-    }
-
-    if (gamma_skew > 0) {
-      cdf <- stats::pgamma((xv - xi) / beta, shape = alpha)
+    if (t3 < 1 / 3) {
+      t <- 3 * pi * t3^2
+      alpha <- (1 + 0.2906 * t) / (t * (1 + t * (0.1882 + t * 0.0442)))
     } else {
-      cdf <- 1 - stats::pgamma((xi - xv) / beta, shape = alpha)
+      t <- 1 - t3
+      alpha <- t * (0.36067 + t * (-0.59567 + t * 0.25361)) /
+        (1 + t * (-2.78861 + t * (2.56096 - t * 0.77045)))
     }
+    beta <- sqrt(pi) * l$l2 * exp(lgamma(alpha) - lgamma(alpha + 0.5))
+    # Distance from the limit, which is below the data when the skew is
+    # positive and above them when it is negative
+    y <- alpha + sign(l$t3) * (xv - l$l1) / beta
+    beyond <- xv > 0 & y <= 0
+    cdf <- stats::pgamma(y, shape = alpha, lower.tail = l$t3 > 0)
   }
 
   cdf <- ifelse(xv > 0, q + (1 - q) * cdf, q)
 
   result[valid] <- .cdf_to_index(cdf)
+  attr(result, "beyond") <- sum(beyond)
   result
 }
 
@@ -669,21 +756,15 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
 
   if (n < 4L) return(result)
 
-  xs <- sort(xv)
-  ranks <- seq_len(n)
-  b0 <- mean(xs)
-  b1 <- sum(((ranks - 1) / (n - 1)) * xs) / n
-  b2 <- sum(((ranks - 1) * (ranks - 2) / ((n - 1) * (n - 2))) * xs) / n
-
-  l1 <- b0
-  l2 <- 2 * b1 - b0
-  l3 <- 6 * b2 - 6 * b1 + b0
+  l <- .sample_lmoments(xv)
+  l1 <- l$l1
+  l2 <- l$l2
 
   if (!is.finite(l2) || l2 <= 0) {
     cli::cli_warn("SPEI GEV fit failed: L-moment l2 <= 0. Returning NAs.")
     return(result)
   }
-  t3 <- l3 / l2
+  t3 <- l$t3
   if (!is.finite(t3) || abs(t3) >= 1) {
     cli::cli_warn("SPEI GEV fit failed: L-skewness out of range. Returning NAs.")
     return(result)
@@ -693,6 +774,7 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   # (opposite of the textbook xi).
   c_const <- 2 / (3 + t3) - log(2) / log(3)
   k <- 7.8590 * c_const + 2.9554 * c_const^2
+  beyond <- 0L
 
   if (abs(k) < 1e-6) {
     # Gumbel limit: F(x) = exp(-exp(-(x - u) / alpha))
@@ -710,9 +792,11 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     # Outside the support: above the upper bound (k > 0) the CDF is 1,
     # below the lower bound (k < 0) it is 0
     cdf <- ifelse(z > 0, exp(-pmax(z, 0)^(1 / k)), if (k > 0) 1 else 0)
+    beyond <- sum(z <= 0)
   }
 
   result[valid] <- .cdf_to_index(cdf)
+  attr(result, "beyond") <- beyond
   result
 }
 
@@ -737,26 +821,16 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
   # shift of the data moves xi by the same amount and leaves every CDF
   # value unchanged. Version 0.2.3 and earlier shifted the data by
   # -min + 1, which had no effect on the index but suggested a data-dependent transform.
-  xv_sorted <- sort(xv)
-
-  # Unbiased PWMs (Hosking 1990)
-  ranks <- seq_len(n)
-  b0 <- mean(xv_sorted)
-  b1 <- sum(((ranks - 1) / (n - 1)) * xv_sorted) / n
-  b2 <- sum(((ranks - 1) * (ranks - 2) / ((n - 1) * (n - 2))) *
-              xv_sorted) / n
-
-  # L-moments
-  l1 <- b0
-  l2 <- 2 * b1 - b0
-  l3 <- 6 * b2 - 6 * b1 + b0
+  l <- .sample_lmoments(xv)
+  l1 <- l$l1
+  l2 <- l$l2
 
   # Log-logistic parameters from L-moments
   if (l2 <= 0) {
     cli::cli_warn("SPEI fitting failed: L-moment l2 <= 0. Returning NAs.")
     return(result)
   }
-  t3 <- l3 / l2  # L-skewness
+  t3 <- l$t3  # L-skewness
 
   # The three-parameter log-logistic of Vicente-Serrano et al. (2010) is
   # the generalised logistic distribution (Hosking 1997) with shape
@@ -769,6 +843,7 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     return(result)
   }
   k <- -t3
+  beyond <- 0L
   if (abs(k) < 1e-6) {
     alpha_glo <- l2
     xi_glo <- l1
@@ -781,9 +856,11 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     # above the upper bound (k > 0) it is 1
     y <- ifelse(arg > 0, -log(pmax(arg, .Machine$double.xmin)) / k,
                 if (k > 0) Inf else -Inf)
+    beyond <- sum(arg <= 0)
   }
   cdf <- 1 / (1 + exp(-y))
 
   result[valid] <- .cdf_to_index(cdf)
+  attr(result, "beyond") <- beyond
   result
 }

@@ -68,12 +68,18 @@ Inputs and units:
 extraterrestrial-radiation calculation.
 \item \code{elev}: elevation above sea level in metres (default 0).
 \item \code{wind}: 2-metre wind speed (m/s). Default 2 m/s (the
-FAO-56 fallback value when wind data are unavailable).
+FAO-56 fallback value when wind data are unavailable). Values
+below 0.5 m/s are raised to 0.5, the limit FAO-56 sets for calm
+air.
 \item \code{rh_min}, \code{rh_max}: minimum and maximum daily relative
 humidity (\\%). If both are NULL (default), actual vapour
 pressure is estimated as \code{e0(tmin)} (FAO-56 Eq. 48).
 \item \code{rs}: daily incoming solar radiation (MJ m^-2 day^-1).
-If NULL, estimated by Hargreaves-Samani: \code{Rs = krs * Ra * sqrt(Tmax - Tmin)} with \code{krs = 0.16} for inland sites.
+If NULL, estimated by Hargreaves-Samani: \code{Rs = krs * Ra * sqrt(Tmax - Tmin)} with \code{krs = 0.16} for inland sites
+(FAO-56 Eq. 50), and never more than on a clear day (Eq. 37).
+A supplied value above the radiation at the top of the
+atmosphere is an error, most often W m^-2 that needs multiplying
+by 0.0864.
 \item \code{albedo}: surface albedo (default 0.23, the FAO grass
 reference).
 }

@@ -44,9 +44,13 @@ is applied to the accumulated water balance directly; its location
 parameter absorbs any offset, so no shift of the data is needed.
 
 As in \code{\link[=ck_spi]{ck_spi()}}, probabilities are bounded to \verb{[0.001, 0.999]}, so the
-index lies within +/-3.09. A calendar month needs at least three
-complete accumulations to be fitted (four for \code{"gev"}), and a record in
-which no month has that many is an error.
+index lies within +/-3.09. Both distributions can have a limit, and the
+fit can put it inside the data: a warning counts the months beyond it,
+which get +/-3.09 because of the fit and not because they are that rare.
+A calendar month needs at least three complete accumulations to be fitted
+(four for \code{"gev"}), and a record in which no month has that many is an
+error. That is far too few for a sound index: see \code{\link[=ck_spi]{ck_spi()}} for the
+record length advised.
 }
 \examples{
 dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
