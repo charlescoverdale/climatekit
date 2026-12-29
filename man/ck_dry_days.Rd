@@ -36,8 +36,9 @@ unrelated and is implemented in \code{\link[=ck_cooling_degree_days]{ck_cooling_
 \section{Spells across the year end}{
 
 A dry spell belongs to the year in which it ends and keeps its full
-length, as in climdex.pcic (\code{spells.can.span.years = TRUE}), so a value
-can exceed 366 days. A spell still running on the last day of the record
+length, the rule of the RClimDex manual (Zhang and Yang 2004, Appendix C)
+and the default in climdex.pcic (\code{spells.can.span.years = TRUE}), so a
+value can exceed 366 days. A spell still running on the last day of the record
 counts as ending there. A year that is dry throughout, inside a longer
 spell, is \code{NA} because no spell ends in it. Use \code{span_years = FALSE} to
 count only days within the year, as \code{climatekit} did before 0.3.0.

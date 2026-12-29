@@ -21,8 +21,9 @@
 #'
 #' @section Spells across the year end:
 #' A dry spell belongs to the year in which it ends and keeps its full
-#' length, as in climdex.pcic (`spells.can.span.years = TRUE`), so a value
-#' can exceed 366 days. A spell still running on the last day of the record
+#' length, the rule of the RClimDex manual (Zhang and Yang 2004, Appendix C)
+#' and the default in climdex.pcic (`spells.can.span.years = TRUE`), so a
+#' value can exceed 366 days. A spell still running on the last day of the record
 #' counts as ending there. A year that is dry throughout, inside a longer
 #' spell, is `NA` because no spell ends in it. Use `span_years = FALSE` to
 #' count only days within the year, as `climatekit` did before 0.3.0.
@@ -44,10 +45,7 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
-  if (!is.logical(span_years) || length(span_years) != 1L ||
-      is.na(span_years)) {
-    cli::cli_abort("{.arg span_years} must be {.val TRUE} or {.val FALSE}.")
-  }
+  validate_flag(span_years, "span_years")
   d <- .daily_calendar(dates, precip = precip)
   dates <- d$dates
   precip <- d$precip
@@ -83,8 +81,9 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
 #'
 #' @section Spells across the year end:
 #' A wet spell belongs to the year in which it ends and keeps its full
-#' length, as in climdex.pcic (`spells.can.span.years = TRUE`), so a value
-#' can exceed 366 days. A spell still running on the last day of the record
+#' length, the rule of the RClimDex manual (Zhang and Yang 2004, Appendix C)
+#' and the default in climdex.pcic (`spells.can.span.years = TRUE`), so a
+#' value can exceed 366 days. A spell still running on the last day of the record
 #' counts as ending there. A year that is wet throughout, inside a longer
 #' spell, is `NA` because no spell ends in it. Use `span_years = FALSE` to
 #' count only days within the year, as `climatekit` did before 0.3.0.
@@ -106,10 +105,7 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual",
   validate_precip(precip, "precip")
   validate_dates(dates, length(precip))
   period <- validate_period(period)
-  if (!is.logical(span_years) || length(span_years) != 1L ||
-      is.na(span_years)) {
-    cli::cli_abort("{.arg span_years} must be {.val TRUE} or {.val FALSE}.")
-  }
+  validate_flag(span_years, "span_years")
   d <- .daily_calendar(dates, precip = precip)
   dates <- d$dates
   precip <- d$precip

@@ -357,12 +357,12 @@ test_that("bootstrap argument validation", {
   expect_error(
     ck_tx10p(tmax, dates, ref_start = 1961L, ref_end = 1962L,
              bootstrap = "yes"),
-    "logical"
+    "TRUE"
   )
   expect_error(
     ck_tx90p(tmax, dates, ref_start = 1961L, ref_end = 1962L,
              bootstrap = c(TRUE, FALSE)),
-    "logical"
+    "TRUE"
   )
 })
 
@@ -436,7 +436,7 @@ test_that("a reference period with few years of data gives one warning", {
   few <- "data in only 6 of its 30 years"
   expect_warning(ck_tx90p(t, d), few)
   expect_warning(ck_wsdi(t, d), few)
-  expect_warning(ck_hwn(t, d), few)
+  expect_warning(ck_hwn(t, d, lat = 51), few)
   expect_warning(ck_r95p(p, d), few)
   expect_warning(ck_ehf(t + 5, t - 5, d), few)
   n <- 0L
@@ -449,4 +449,30 @@ test_that("a reference period with few years of data gives one warning", {
   t[format(d, "%Y") == "1990"] <- NA
   expect_warning(ck_tx90p(t, d), "only 5 of its 30")
   expect_no_warning(ck_tx90p(t, d, ref_start = 1986, ref_end = 1990))
+})
+
+test_that("a spell counts in the year in which it ends", {
+  # The example in Appendix C of the RClimDex manual: a cold spell from 31
+  # December 2000 to 6 January 2001 counts towards 2001. It gave 1 and 6.
+  dates <- seq(as.Date("1961-01-01"), as.Date("2002-12-31"), by = "day")
+  spell <- dates >= as.Date("2000-12-31") & dates <= as.Date("2001-01-06")
+  x <- 10 + sin(seq_along(dates)) # goes up and down, so no other spell
+  y <- format(seq(as.Date("1961-01-01"), as.Date("2002-01-01"), by = "year"), "%Y")
+  cold <- ck_csdi(ifelse(spell, -20, x), dates)$value
+  warm <- ck_wsdi(ifelse(spell, 40, x), dates)$value
+  expect_equal(cold[y %in% 2000:2001], c(0, 7))
+  expect_equal(warm, cold)
+  expect_equal(sum(cold), 7)
+  # Cut at 31 December, 2001 has six days and 2000 only one
+  expect_equal(ck_csdi(ifelse(spell, -20, x), dates,
+                       span_years = FALSE)$value[y %in% 2000:2001], c(0, 6))
+  expect_error(ck_wsdi(x, dates, span_years = NA), "span_years")
+
+  # No spell ends in a year wholly inside one, so it has no value
+  long <- dates >= as.Date("1999-12-20") & dates <= as.Date("2001-01-10")
+  v <- ck_wsdi(ifelse(long, 40, x), dates)$value
+  expect_equal(v[y %in% 1999:2001], c(0, NA, sum(long)))
+  # One still running when the record ends counts there
+  last <- dates >= as.Date("2002-12-22")
+  expect_equal(utils::tail(ck_wsdi(ifelse(last, 40, x), dates)$value, 1), 10)
 })

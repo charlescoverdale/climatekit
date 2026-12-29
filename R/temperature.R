@@ -254,8 +254,8 @@ ck_tnn <- function(tmin, dates, period = "annual") {
 #' leave-one-out bootstrap, which removes the self-inclusion bias for
 #' years inside the reference period. The bootstrap is computationally
 #' expensive (roughly N^2 percentile fits for an N-year reference)
-#' but is what climdex.pcic and climpact do. Use it for any trend that
-#' runs across the end of the reference period.
+#' but ETCCDI requires it, and climdex.pcic and climpact do it. Use it for
+#' any trend that runs across the end of the reference period.
 #'
 #' @param tmax Numeric vector of daily maximum temperatures (degrees C).
 #' @param dates Date vector of the same length as `tmax`. Must contain
@@ -287,9 +287,7 @@ ck_tx10p <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   period <- validate_period(period)
-  if (!is.logical(bootstrap) || length(bootstrap) != 1L) {
-    cli::cli_abort("{.arg bootstrap} must be a single logical value.")
-  }
+  validate_flag(bootstrap, "bootstrap")
 
   soft_ex <- .pct_exceedance_per_day(tmax, dates, percentile = 0.10,
                                      op = "<", ref_start, ref_end,
@@ -325,9 +323,7 @@ ck_tn10p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   period <- validate_period(period)
-  if (!is.logical(bootstrap) || length(bootstrap) != 1L) {
-    cli::cli_abort("{.arg bootstrap} must be a single logical value.")
-  }
+  validate_flag(bootstrap, "bootstrap")
 
   soft_ex <- .pct_exceedance_per_day(tmin, dates, percentile = 0.10,
                                      op = "<", ref_start, ref_end,
@@ -362,9 +358,7 @@ ck_tx90p <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
   period <- validate_period(period)
-  if (!is.logical(bootstrap) || length(bootstrap) != 1L) {
-    cli::cli_abort("{.arg bootstrap} must be a single logical value.")
-  }
+  validate_flag(bootstrap, "bootstrap")
 
   soft_ex <- .pct_exceedance_per_day(tmax, dates, percentile = 0.90,
                                      op = ">", ref_start, ref_end,
@@ -399,9 +393,7 @@ ck_tn90p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   period <- validate_period(period)
-  if (!is.logical(bootstrap) || length(bootstrap) != 1L) {
-    cli::cli_abort("{.arg bootstrap} must be a single logical value.")
-  }
+  validate_flag(bootstrap, "bootstrap")
 
   soft_ex <- .pct_exceedance_per_day(tmin, dates, percentile = 0.90,
                                      op = ">", ref_start, ref_end,
@@ -692,19 +684,39 @@ ck_diurnal_range <- function(tmin, tmax, dates, period = "annual") {
 #' six consecutive days where daily Tmax exceeds the 90th percentile of the
 #' calendar-day distribution from a reference period (default 1961 to 1990).
 #' The threshold is computed using a 5-day window centred on each calendar
-#' day, pooled across the reference period.
-#'
-#' Days inside qualifying spells are counted into the year they fall in;
-#' a spell that crosses a year boundary contributes to both years
-#' proportionally. Annual aggregation only.
+#' day, pooled across the reference period. Annual aggregation only.
 #'
 #' @inheritParams ck_tx10p
 #' @param min_spell Integer. Minimum spell length in days (default 6,
 #'   the ETCCDI standard).
+#' @param span_years Logical. If `TRUE` (default), a spell that crosses 31
+#'   December counts in full in the year in which it ends. If `FALSE`, spells
+#'   are cut at 31 December.
+#'
+#' @section Spells across the year end:
+#' A spell belongs to the year in which it ends. That is the rule of the
+#' RClimDex manual (Zhang and Yang 2004, Appendix C): a cold spell from 31
+#' December 2000 to 6 January 2001 is counted towards 2001, so it adds seven
+#' days to 2001 and none to 2000. A spell still running on the last day of
+#' the record counts as ending there. A year wholly inside a longer spell is
+#' `NA`, because no spell ends in it.
+#'
+#' climdex.pcic does not have this rule. By default it cuts spells at 31
+#' December, which `span_years = FALSE` reproduces: each side then needs six
+#' days of its own. With `spells.can.span.years = TRUE` it keeps the spell
+#' and gives each year the days that fall in it.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
-#' @inherit ck_frost_days references
+#' @references
+#' Zhang, X. et al. (2011). Indices for monitoring changes in extremes based
+#' on daily temperature and precipitation data. *WIREs Climate Change*,
+#' 2(6), 851-870. \doi{10.1002/wcc.147}
+#'
+#' Zhang, X., & Yang, F. (2004). *RClimDex (1.0) User Manual*. Climate
+#' Research Branch, Environment Canada, Downsview, Ontario.
+#' <https://etccdi.pacificclimate.org/RClimDex/RClimDexUserManual.doc>
+#'
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -714,9 +726,10 @@ ck_diurnal_range <- function(tmin, tmax, dates, period = "annual") {
 #'         rnorm(length(dates))
 #' tail(ck_wsdi(tmax, dates))
 ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
-                    min_spell = 6L) {
+                    min_spell = 6L, span_years = TRUE) {
   validate_temperature(tmax, "tmax")
   validate_dates(dates, length(tmax))
+  validate_flag(span_years, "span_years")
   d <- .daily_calendar(dates, tmax = tmax)
   dates <- d$dates
   tmax <- d$tmax
@@ -725,11 +738,8 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
                                          ref_start, ref_end, window = 5L)
   above <- tmax > thresholds[.calendar_day(dates)]
   min_spell <- validate_min_spell(min_spell)
-  in_spell <- .find_spells(above, min_spell)
 
-  # A day without a value or a threshold cannot be judged, so it is missing
-  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(above))
-  build_result(result$periods, result$values, "wsdi", "days", "annual")
+  .spell_days_result(above, dates, min_spell, span_years, "wsdi")
 }
 
 #' Cold Spell Duration Index (CSDI)
@@ -740,12 +750,12 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' 1990). Cold-side counterpart to [ck_wsdi()].
 #'
 #' @inheritParams ck_tn10p
-#' @param min_spell Integer. Minimum spell length in days (default 6,
-#'   the ETCCDI standard).
+#' @inheritParams ck_wsdi
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
-#' @inherit ck_frost_days references
+#' @inherit ck_wsdi references
+#' @inheritSection ck_wsdi Spells across the year end
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -755,9 +765,10 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'         rnorm(length(dates))
 #' tail(ck_csdi(tmin, dates))
 ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
-                    min_spell = 6L) {
+                    min_spell = 6L, span_years = TRUE) {
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
+  validate_flag(span_years, "span_years")
   d <- .daily_calendar(dates, tmin = tmin)
   dates <- d$dates
   tmin <- d$tmin
@@ -766,10 +777,37 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
                                          ref_start, ref_end, window = 5L)
   below <- tmin < thresholds[.calendar_day(dates)]
   min_spell <- validate_min_spell(min_spell)
-  in_spell <- .find_spells(below, min_spell)
 
-  result <- count_by_period(in_spell, dates, "annual", ok = !is.na(below))
-  build_result(result$periods, result$values, "csdi", "days", "annual")
+  .spell_days_result(below, dates, min_spell, span_years, "csdi")
+}
+
+#' Days in spells for each year, as a WSDI or CSDI result
+#'
+#' `beyond` is TRUE where the day passes its threshold and NA where it cannot
+#' be judged, because the value or the threshold is missing; those days count
+#' as missing. With `span_years`, the days of a spell go to the year of its
+#' last day.
+#' @noRd
+.spell_days_result <- function(beyond, dates, min_spell, span_years, index) {
+  years <- get_periods(dates, "annual")
+  labels <- unique(years)
+  if (span_years) {
+    runs <- rle(.find_spells(beyond, min_spell))
+    credit <- numeric(length(beyond))
+    credit[cumsum(runs$lengths)] <- ifelse(runs$values, runs$lengths, 0)
+    in_spell <- inverse.rle(runs)
+    values <- vapply(labels, function(y) {
+      k <- years == y
+      if (all(in_spell[k]) && all(credit[k] == 0)) return(NA_real_)
+      sum(credit[k])
+    }, numeric(1))
+  } else {
+    values <- vapply(labels, function(y) {
+      as.numeric(sum(.find_spells(beyond[years == y], min_spell)))
+    }, numeric(1))
+  }
+  values <- .mask_incomplete_periods(values, !is.na(beyond), dates, "annual")
+  build_result(labels, values, index, "days", "annual")
 }
 
 #' Warm Spell Days (Series-Quantile Approximation)
@@ -778,7 +816,8 @@ ck_csdi <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #' as at least six consecutive days with Tmax above the `threshold`
 #' quantile of the full input series. This is a quick approximation
 #' driven by a single series-wide quantile, and does not require a
-#' reference period.
+#' reference period. A spell can cross a month or year end, and each day
+#' counts in the period it falls in.
 #'
 #' For the canonical ETCCDI WSDI definition (1961-1990 calendar-day base,
 #' six-day spell rule), use [ck_wsdi()].

@@ -4,7 +4,14 @@
 \alias{ck_wsdi}
 \title{Warm Spell Duration Index (WSDI)}
 \usage{
-ck_wsdi(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
+ck_wsdi(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 6L,
+  span_years = TRUE
+)
 }
 \arguments{
 \item{tmax}{Numeric vector of daily maximum temperatures (degrees C).}
@@ -17,6 +24,10 @@ data covering the reference period.}
 
 \item{min_spell}{Integer. Minimum spell length in days (default 6,
 the ETCCDI standard).}
+
+\item{span_years}{Logical. If \code{TRUE} (default), a spell that crosses 31
+December counts in full in the year in which it ends. If \code{FALSE}, spells
+are cut at 31 December.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -26,13 +37,23 @@ ETCCDI canonical index WSDI. Annual count of days in spans of at least
 six consecutive days where daily Tmax exceeds the 90th percentile of the
 calendar-day distribution from a reference period (default 1961 to 1990).
 The threshold is computed using a 5-day window centred on each calendar
-day, pooled across the reference period.
+day, pooled across the reference period. Annual aggregation only.
 }
-\details{
-Days inside qualifying spells are counted into the year they fall in;
-a spell that crosses a year boundary contributes to both years
-proportionally. Annual aggregation only.
+\section{Spells across the year end}{
+
+A spell belongs to the year in which it ends. That is the rule of the
+RClimDex manual (Zhang and Yang 2004, Appendix C): a cold spell from 31
+December 2000 to 6 January 2001 is counted towards 2001, so it adds seven
+days to 2001 and none to 2000. A spell still running on the last day of
+the record counts as ending there. A year wholly inside a longer spell is
+\code{NA}, because no spell ends in it.
+
+climdex.pcic does not have this rule. By default it cuts spells at 31
+December, which \code{span_years = FALSE} reproduces: each side then needs six
+days of its own. With \code{spells.can.span.years = TRUE} it keeps the spell
+and gives each year the days that fall in it.
 }
+
 \section{Missing data}{
 
 A missing day is not a dry, frost-free or average day. Every index that
@@ -62,6 +83,11 @@ tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
 tail(ck_wsdi(tmax, dates))
 }
 \references{
-ETCCDI. Climate change indices: definitions of the 27 core
-indices. \url{https://etccdi.pacificclimate.org/list_27_indices.shtml}
+Zhang, X. et al. (2011). Indices for monitoring changes in extremes based
+on daily temperature and precipitation data. \emph{WIREs Climate Change},
+2(6), 851-870. \doi{10.1002/wcc.147}
+
+Zhang, X., & Yang, F. (2004). \emph{RClimDex (1.0) User Manual}. Climate
+Research Branch, Environment Canada, Downsview, Ontario.
+\url{https://etccdi.pacificclimate.org/RClimDex/RClimDexUserManual.doc}
 }
