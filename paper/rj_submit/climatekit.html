@@ -2768,7 +2768,7 @@ the fifteen-day limit alone. The SPI and SPEI need complete months,
 since a partial total cannot be fitted. <code>ck_completeness()</code> reports
 which periods pass, and an option turns the rule off. Rows may be in
 any order, and a repeated or missing date is an error.</p>
-<p><strong>Trends.</strong> <code>ck_trend()</code> takes the output of any index function and
+<p><strong>Trends.</strong> <code>ck_trend()</code> takes the monthly or annual output of an index function and
 returns the Mann-Kendall test <span class="citation" data-cites="mann1945nonparametric">(<a href="#ref-mann1945nonparametric" role="doc-biblioref">Mann 1945</a>)</span> with the slope
 of <span class="citation" data-cites="sen1968estimates">Sen (<a href="#ref-sen1968estimates" role="doc-biblioref">1968</a>)</span> and its confidence interval, one row per index.
 Serial correlation makes the plain test reject too often, so three
@@ -2974,7 +2974,7 @@ analysis, and a bridge from station work to gridded data through
 <a href="https://cran.r-project.org/package=terra">terra</a>.</p>
 <h2 class="unnumbered" id="corrections">Corrections</h2>
 <p><strong>29 December 2026.</strong> This version replaces the one dated 26 December. No
-result changes. Seven statements were wrong or could not be traced to a
+result changes. Some statements were wrong or could not be traced to a
 source. The paper said that the cold-wave functions follow the ET-SCI, whose
 cold-wave indices rest on the Excess Cold Factor. It described a
 heatwave variant that needs both maximum and minimum temperature to
@@ -2984,7 +2984,9 @@ default for the SPI and Climpact endorsed by that organisation; neither
 could be confirmed. It said that the percentile-day indices equal those
 of <a href="#">climdex.pcic</a> to rounding error, which leaves out the months
 with a day exactly on a threshold. It said that the package imports only
-<a href="https://cran.r-project.org/package=cli">cli</a> and <code>stats</code>. And it gave <span class="citation" data-cites="zhang2011indices">Zhang et al. (<a href="#ref-zhang2011indices" role="doc-biblioref">2011</a>)</span> as the source of the
+<a href="https://cran.r-project.org/package=cli">cli</a> and <code>stats</code>, that <code>ck_apply_grid()</code> runs any index, when it
+takes those of one variable, and that has the broadest coverage,
+which was not checked against a source. And it gave <span class="citation" data-cites="zhang2011indices">Zhang et al. (<a href="#ref-zhang2011indices" role="doc-biblioref">2011</a>)</span> as the source of the
 missing-day rule, which is in the manual.</p>
 <p><strong>26 December 2026.</strong> That version replaced the one dated 5 December. An audit of the
 package found errors in the code and in the paper. Three results change:

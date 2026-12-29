@@ -296,7 +296,8 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   synthetic climate gave 151 days where the season is 273). The GSL year
   now runs from 1 July to 30 June in the south, with the start searched
   from 1 July and the end from 1 January of the following year, and
-  `period` gives the first day of the GSL year (1 July). Northern Hemisphere results are unchanged on complete records.
+  `period` gives the first day of the GSL year (1 July). Northern
+  Hemisphere results are unchanged on complete records.
 
 * `ck_growing_season()` no longer fails with "missing value where
   TRUE/FALSE needed" when an `NA` falls inside a 6-day window. A missing

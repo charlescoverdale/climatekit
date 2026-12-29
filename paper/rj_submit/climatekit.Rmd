@@ -226,7 +226,7 @@ since a partial total cannot be fitted. `ck_completeness()` reports
 which periods pass, and an option turns the rule off. Rows may be in
 any order, and a repeated or missing date is an error.
 
-**Trends.** `ck_trend()` takes the output of any index function and
+**Trends.** `ck_trend()` takes the monthly or annual output of an index function and
 returns the Mann-Kendall test [@mann1945nonparametric] with the slope
 of @sen1968estimates and its confidence interval, one row per index.
 Serial correlation makes the plain test reject too often, so three
@@ -449,7 +449,7 @@ analysis, and a bridge from station work to gridded data through
 # Corrections {-}
 
 **29 December 2026.** This version replaces the one dated 26 December. No
-result changes. Seven statements were wrong or could not be traced to a
+result changes. Some statements were wrong or could not be traced to a
 source. The paper said that the cold-wave functions follow the ET-SCI, whose
 cold-wave indices rest on the Excess Cold Factor. It described a
 heatwave variant that needs both maximum and minimum temperature to
@@ -459,7 +459,9 @@ default for the SPI and Climpact endorsed by that organisation; neither
 could be confirmed. It said that the percentile-day indices equal those
 of \pkg{climdex.pcic} to rounding error, which leaves out the months
 with a day exactly on a threshold. It said that the package imports only
-\CRANpkg{cli} and `stats`. And it gave @zhang2011indices as the source of the
+\CRANpkg{cli} and `stats`, that `ck_apply_grid()` runs any index, when it
+takes those of one variable, and that \emph{xclim} has the broadest coverage,
+which was not checked against a source. And it gave @zhang2011indices as the source of the
 missing-day rule, which is in the \emph{RClimDex} manual.
 
 **26 December 2026.** That version replaced the one dated 5 December. An audit of the
