@@ -24,6 +24,13 @@ ck_wind_chill(tavg, wind_speed)
 
 A data frame with columns `value`, `index`, and `unit`.
 
+## References
+
+Osczevski, R., & Bluestein, M. (2005). The new wind chill equivalent
+temperature chart. *Bulletin of the American Meteorological Society*,
+86(10), 1453-1458.
+[doi:10.1175/BAMS-86-10-1453](https://doi.org/10.1175/BAMS-86-10-1453)
+
 ## Examples
 
 ``` r

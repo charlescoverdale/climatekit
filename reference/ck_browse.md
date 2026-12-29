@@ -22,10 +22,12 @@ ck_browse(sector = NULL, standard = NULL, search = NULL)
 
 - standard:
 
-  Character (length 1) or `NULL`. Filter to indices under this standard.
-  Common values: `"ETCCDI"`, `"ET-SCI"`, `"ETCCDI-approx"`,
-  `"agroclimatic"`, `"comfort"`, `"drought"`, `"energy"`. `NULL`
-  (default) returns all rows.
+  Character (length 1) or `NULL`. Filter to indices under this standard:
+  `"ETCCDI"`, `"ET-SCI"`, `"agroclimatic"`, `"comfort"`, `"drought"` or
+  `"energy"`. `"ETCCDI-approx"`
+  ([`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md))
+  and `"ET-SCI-approx"` (the cold waves) mark indices close to a
+  standard but not in it. `NULL` (default) returns all rows.
 
 - search:
 
@@ -106,15 +108,15 @@ ck_browse(sector = "agriculture")
 #> 6              ck_branas <NA> Branas hydrothermal index agroclimatic
 #> 7         ck_first_frost <NA>   First autumn frost date agroclimatic
 #> 8          ck_last_frost <NA>    Last spring frost date agroclimatic
-#>        sector        unit     standard        citation_key
-#> 1 agriculture        days       ETCCDI alexander2006global
-#> 2 agriculture        days       ETCCDI alexander2006global
-#> 3 agriculture degree-days agroclimatic                <NA>
-#> 4 agriculture degree-days agroclimatic   huglin1978nouveau
-#> 5 agriculture degree-days agroclimatic  winkler1974general
-#> 6 agriculture       mm·°C agroclimatic                <NA>
-#> 7 agriculture day of year agroclimatic                <NA>
-#> 8 agriculture day of year agroclimatic                <NA>
+#>        sector        unit     standard           citation_key
+#> 1 agriculture        days       ETCCDI    alexander2006global
+#> 2 agriculture        days       ETCCDI    alexander2006global
+#> 3 agriculture degree-days agroclimatic    mcmaster1997growing
+#> 4 agriculture degree-days agroclimatic      huglin1978nouveau
+#> 5 agriculture degree-days agroclimatic amerine1944composition
+#> 6 agriculture       mm·°C agroclimatic                   <NA>
+#> 7 agriculture day of year agroclimatic                   <NA>
+#> 8 agriculture day of year agroclimatic                   <NA>
 ck_browse(search = "heat")
 #>              ck_function code                                  name    category
 #> 1                 ck_hwn  HWN                       Heatwave number temperature

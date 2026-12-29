@@ -3,8 +3,9 @@
 The Winkler index (also called growing degree days for viticulture)
 accumulates daily mean temperature above 10 degrees C during the growing
 season: April to October in the Northern Hemisphere, October to April in
-the Southern Hemisphere. The southern season spans two calendar years
-and is reported under the year in which it starts.
+the Southern Hemisphere. Amerine and Winkler (1944) defined it for
+California; the southern season mirrors theirs. It spans two calendar
+years and is reported under the year in which it starts.
 
 ## Usage
 
@@ -35,7 +36,7 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; `max.missing.days` in climdex.pcic): a month with
+(Zhang and Yang 2004; `max.missing.days` in climdex.pcic): a month with
 more than 3 missing days is `NA`, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
@@ -44,7 +45,7 @@ cold-wave families and
 need no more than 15 missing days in the year or season. A day is
 missing when its value is `NA` or its date is absent from `dates`, so
 the partial first and last years of a record are `NA` too. Rows may be
-in any order; a missing or repeated date is an error. Use
+in any order; a date that is `NA` or repeated is an error. Use
 [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
 to see which periods pass, and `options(climatekit.missing = "ignore")`
 to compute over whatever days are present, as `climatekit` did before
@@ -58,7 +59,8 @@ fitted.
 ## References
 
 Amerine, M. A., & Winkler, A. J. (1944). Composition and quality of
-musts and wines of California grapes.
+musts and wines of California grapes. *Hilgardia*, 15(6), 493-675.
+[doi:10.3733/hilg.v15n06p493](https://doi.org/10.3733/hilg.v15n06p493)
 
 ## Examples
 

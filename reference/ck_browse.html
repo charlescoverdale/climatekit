@@ -64,9 +64,11 @@ with this sector. Common values: <code>"agriculture"</code>, <code>"health"</cod
 
 <dt id="arg-standard">standard<a class="anchor" aria-label="anchor" href="#arg-standard"></a></dt>
 <dd><p>Character (length 1) or <code>NULL</code>. Filter to indices
-under this standard. Common values: <code>"ETCCDI"</code>, <code>"ET-SCI"</code>,
-<code>"ETCCDI-approx"</code>, <code>"agroclimatic"</code>, <code>"comfort"</code>, <code>"drought"</code>,
-<code>"energy"</code>. <code>NULL</code> (default) returns all rows.</p></dd>
+under this standard: <code>"ETCCDI"</code>, <code>"ET-SCI"</code>, <code>"agroclimatic"</code>,
+<code>"comfort"</code>, <code>"drought"</code> or <code>"energy"</code>. <code>"ETCCDI-approx"</code>
+(<code><a href="ck_warm_spell.html">ck_warm_spell()</a></code>) and <code>"ET-SCI-approx"</code> (the cold waves) mark
+indices close to a standard but not in it. <code>NULL</code> (default) returns
+all rows.</p></dd>
 
 
 <dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
@@ -148,15 +150,15 @@ as <code><a href="ck_catalogue.html">ck_catalogue()</a></code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6              ck_branas &lt;NA&gt; Branas hydrothermal index agroclimatic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7         ck_first_frost &lt;NA&gt;   First autumn frost date agroclimatic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8          ck_last_frost &lt;NA&gt;    Last spring frost date agroclimatic</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        sector        unit     standard        citation_key</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 agriculture        days       ETCCDI alexander2006global</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 agriculture        days       ETCCDI alexander2006global</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 agriculture degree-days agroclimatic                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 agriculture degree-days agroclimatic   huglin1978nouveau</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 agriculture degree-days agroclimatic  winkler1974general</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 agriculture       mm·°C agroclimatic                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 agriculture day of year agroclimatic                &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 agriculture day of year agroclimatic                &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        sector        unit     standard           citation_key</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 agriculture        days       ETCCDI    alexander2006global</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 agriculture        days       ETCCDI    alexander2006global</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 agriculture degree-days agroclimatic    mcmaster1997growing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 agriculture degree-days agroclimatic      huglin1978nouveau</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 agriculture degree-days agroclimatic amerine1944composition</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 agriculture       mm·°C agroclimatic                   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 agriculture day of year agroclimatic                   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 agriculture day of year agroclimatic                   &lt;NA&gt;</span>
 <span class="r-in"><span><span class="fu">ck_browse</span><span class="op">(</span>search <span class="op">=</span> <span class="st">"heat"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              ck_function code                                  name    category</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                 ck_hwn  HWN                       Heatwave number temperature</span>

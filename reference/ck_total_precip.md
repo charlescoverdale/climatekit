@@ -45,6 +45,11 @@ the ETCCDI completeness rule (Zhang et al. 2011), as in climdex.pcic. A
 day is missing when its value is `NA` or its date is absent from
 `dates`, so a partial first or last year of a record is `NA` too.
 
+## References
+
+ETCCDI. Climate change indices: definitions of the 27 core indices.
+<https://etccdi.pacificclimate.org/list_27_indices.shtml>
+
 ## Examples
 
 ``` r

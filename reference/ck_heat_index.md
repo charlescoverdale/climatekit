@@ -35,8 +35,12 @@ measurement.
 
 ## References
 
-Rothfusz, L. P. (1990). The heat index equation. NWS Technical
+Rothfusz, L. P. (1990). The heat index "equation" (or, more than you
+ever wanted to know about heat index). NWS Southern Region Technical
 Attachment SR 90-23.
+
+National Weather Service. The heat index equation.
+<https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml>
 
 ## Examples
 

@@ -42,6 +42,11 @@ Years and months with too many missing days are `NA`, by the same rule
 as
 [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md).
 
+## References
+
+ETCCDI. Climate change indices: definitions of the 27 core indices.
+<https://etccdi.pacificclimate.org/list_27_indices.shtml>
+
 ## Examples
 
 ``` r

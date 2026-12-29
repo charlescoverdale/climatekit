@@ -60,17 +60,18 @@
     
     
 <p><code>climdex.pcic</code> (Pacific Climate Impacts Consortium) was
-for many years the standard R implementation of the ETCCDI canonical 27
-indices. It was archived from CRAN in 2023. <code>climatekit</code>
-covers the same ETCCDI 27 plus the ET-SCI heatwave family, on a tidy
-data-frame interface with no compiled code. This vignette walks through
-what changes when you migrate.</p>
+for many years the standard R implementation of the 27 ETCCDI indices.
+It was archived from CRAN in 2023 and is maintained on <a href="https://github.com/pacificclimate/climdex.pcic" class="external-link">GitHub</a>.
+<code>climatekit</code> covers the same 27 plus the ET-SCI heatwave
+family, on a tidy data-frame interface with no compiled code. This
+vignette walks through what changes when you migrate.</p>
 <div class="section level2">
 <h2 id="function-name-crosswalk">Function-name crosswalk<a class="anchor" aria-label="anchor" href="#function-name-crosswalk"></a>
 </h2>
-<p>Every ETCCDI 27 index in <code>climdex.pcic</code> maps to a
-<code>climatekit</code> function. The function names mirror the
-canonical ETCCDI codes where possible.</p>
+<p>Every ETCCDI index in <code>climdex.pcic</code> maps to a
+<code>climatekit</code> function. Some functions take the name of the
+code (<code><a href="../reference/ck_txx.html">ck_txx()</a></code>) and others a plain name
+(<code><a href="../reference/ck_frost_days.html">ck_frost_days()</a></code>).</p>
 <table class="table">
 <colgroup>
 <col width="16%">
@@ -209,18 +210,12 @@ canonical ETCCDI codes where possible.</p>
 </tr>
 <tr class="odd">
 <td align="left">R95p</td>
-<td align="left">
-<code>climdex.r95p()</code> /
-<code>climdex.r95ptot()</code>
-</td>
+<td align="left"><code>climdex.r95ptot()</code></td>
 <td align="left"><code><a href="../reference/ck_r95p.html">ck_r95p()</a></code></td>
 </tr>
 <tr class="even">
 <td align="left">R99p</td>
-<td align="left">
-<code>climdex.r99p()</code> /
-<code>climdex.r99ptot()</code>
-</td>
+<td align="left"><code>climdex.r99ptot()</code></td>
 <td align="left"><code><a href="../reference/ck_r99p.html">ck_r99p()</a></code></td>
 </tr>
 <tr class="odd">
@@ -231,9 +226,8 @@ canonical ETCCDI codes where possible.</p>
 </tbody>
 </table>
 <p>Two rows above are acronym traps. <code><a href="../reference/ck_cwd.html">ck_cwd()</a></code> is
-<strong>not</strong> the CWD in that table: it is the ET-SCI cold-wave
-duration index, and ETCCDI consecutive wet days is
-<code><a href="../reference/ck_wet_days.html">ck_wet_days()</a></code>. Likewise
+<strong>not</strong> the CWD in that table: it is cold-wave duration,
+and ETCCDI consecutive wet days is <code><a href="../reference/ck_wet_days.html">ck_wet_days()</a></code>. Likewise
 <code><a href="../reference/ck_cooling_degree_days.html">ck_cooling_degree_days()</a></code> is not ETCCDI CDD; consecutive dry
 days is <code><a href="../reference/ck_dry_days.html">ck_dry_days()</a></code>. <code><a href="../reference/ck_compute.html">ck_compute()</a></code> resolves
 <code>"cwd"</code> to cold-wave duration and <code>"cdd"</code> to
@@ -245,11 +239,11 @@ explicit.</p>
 <p>Beyond ETCCDI 27, <code>climatekit</code> also exposes the ET-SCI
 heatwave family (<code><a href="../reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="../reference/ck_hwf.html">ck_hwf()</a></code>,
 <code><a href="../reference/ck_hwd.html">ck_hwd()</a></code>, <code><a href="../reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="../reference/ck_hwa.html">ck_hwa()</a></code>) and
-the cold-wave duals (<code><a href="../reference/ck_cwn.html">ck_cwn()</a></code> etc.), agroclimatic indices
-(Huglin, Winkler, Branas), drought indices (SPI, SPEI), and comfort
-indices (heat index, humidex, wind chill).</p>
-<p><code><a href="../reference/ck_etccdi_27.html">ck_etccdi_27()</a></code> returns an audit table that maps every
-ETCCDI code to its <code>climatekit</code> function in one place.</p>
+its mirror image for cold waves (<code><a href="../reference/ck_cwn.html">ck_cwn()</a></code> etc.),
+agroclimatic indices (Huglin, Winkler, Branas), drought indices (SPI,
+SPEI), and comfort indices (heat index, humidex, wind chill).</p>
+<p><code><a href="../reference/ck_etccdi_27.html">ck_etccdi_27()</a></code> returns a table that maps every ETCCDI
+code to its <code>climatekit</code> function.</p>
 </div>
 <div class="section level2">
 <h2 id="interface-shifts">Interface shifts<a class="anchor" aria-label="anchor" href="#interface-shifts"></a>
@@ -271,18 +265,24 @@ object.</p>
 <span><span class="co"># climatekit</span></span>
 <span><span class="va">fd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Outputs.</strong> <code>climdex.pcic</code> returns a numeric
-vector indexed by year (or month). <code>climatekit</code> returns a
-tidy data frame with <code>period</code>, <code>value</code>,
+vector named by year (or month). <code>climatekit</code> returns a tidy
+data frame with <code>period</code>, <code>value</code>,
 <code>index</code>, and <code>unit</code> columns:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # period       value index        unit</span></span>
-<span><span class="co">#&gt; # 2020-01-01      72 frost_days   days</span></span>
-<span><span class="co">#&gt; # 2021-01-01      68 frost_days   days</span></span>
-<span><span class="co">#&gt; # ...</span></span></code></pre></div>
+<span><span class="co">#&gt;       period value      index unit</span></span>
+<span><span class="co">#&gt; 1 1950-01-01    75 frost_days days</span></span>
+<span><span class="co">#&gt; 2 1951-01-01    69 frost_days days</span></span>
+<span><span class="co">#&gt; ...</span></span></code></pre></div>
 <p>The tidy shape composes directly with <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>,
 <code>ggplot2</code>, and downstream tabulation. No reshaping
 needed.</p>
+<p><strong>Annual or monthly.</strong> <code>climatekit</code> gives
+annual values unless you pass <code>period = "monthly"</code>.
+<code>climdex.pcic</code> does the opposite for the indices that have
+both (TXx, TNx, TXn, TNn, TX10p, TN10p, TX90p, TN90p, DTR, RX1day and
+RX5day): it gives monthly values unless you pass
+<code>freq = "annual"</code>.</p>
 <p><strong>Reference period.</strong> The percentile-based indices
 (<code><a href="../reference/ck_tx10p.html">ck_tx10p()</a></code>, <code><a href="../reference/ck_tn10p.html">ck_tn10p()</a></code>,
 <code><a href="../reference/ck_tx90p.html">ck_tx90p()</a></code>, <code><a href="../reference/ck_tn90p.html">ck_tn90p()</a></code>,
@@ -321,9 +321,8 @@ its days in the year they fall in, which is
 <code>spells.can.span.years = TRUE</code>; for those two, the
 <code>climdex.pcic</code> default is <code>FALSE</code>.</p>
 <p><strong>Spell-counting conventions.</strong> Both packages use 6 days
-minimum for WSDI / CSDI. <code>climatekit</code>’s ET-SCI heatwave
-family uses 3 days minimum (<code>min_spell = 3L</code>), matching
-ET-SCI / <code>climpact</code>.</p>
+minimum for WSDI / CSDI. The heatwave family uses 3 days minimum
+(<code>min_spell = 3L</code>), as <code>climpact</code> does.</p>
 </div>
 <div class="section level2">
 <h2 id="sanity-check-workflow">Sanity-check workflow<a class="anchor" aria-label="anchor" href="#sanity-check-workflow"></a>
@@ -334,7 +333,7 @@ scale:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Old climdex.pcic outputs</span></span>
 <span><span class="va">old_fd</span> <span class="op">&lt;-</span> <span class="fu">climdex.fd</span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span>
-<span><span class="va">old_txx</span> <span class="op">&lt;-</span> <span class="fu">climdex.txx</span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span>
+<span><span class="va">old_txx</span> <span class="op">&lt;-</span> <span class="fu">climdex.txx</span><span class="op">(</span><span class="va">ci</span>, freq <span class="op">=</span> <span class="st">"annual"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># New climatekit outputs</span></span>
 <span><span class="va">new_fd</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span></span>
@@ -343,10 +342,10 @@ scale:</p>
 <span><span class="co"># Compare</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">old_fd</span><span class="op">)</span>, <span class="va">new_fd</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">old_txx</span><span class="op">)</span>, <span class="va">new_txx</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span></code></pre></div>
-<p>In tests on a complete simulated record, the 27 indices agreed to
-rounding error once the options below were set to match (the
-percentile-day indices were compared month by month). Where results
-differ, check these first:</p>
+<p>On the daily record of Central Park in New York, 1950 to 2024, the 27
+indices agree to rounding error once the options below are set to match,
+except for ties (point 3). The four percentile-day indices were compared
+month by month. Where results differ, check these first:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Options.</strong> <code>bootstrap = TRUE</code> for TX10p,
@@ -360,17 +359,23 @@ in <code>climdex.wsdi()</code> and <code>climdex.csdi()</code>.</li>
 (from <code>climatekit</code> 0.3.0; earlier versions computed over
 whatever days were present). <code><a href="../reference/ck_completeness.html">ck_completeness()</a></code> shows which
 periods pass, and <code>options(climatekit.missing = "ignore")</code>
-turns the rule off. Two differences remain in periods that pass.
+turns the rule off. Three differences remain in periods that pass.
 <code>climdex.rx5day()</code> counts a missing day as 0 mm, while
 <code><a href="../reference/ck_max_5day_precip.html">ck_max_5day_precip()</a></code> leaves out five-day totals that
-contain one. In the Southern Hemisphere, <code>climdex.gsl()</code>
+contain one. Inside the reference period, the bootstrap in
+<code>climdex.pcic</code> counts a missing day as a day that did not
+cross the threshold, which lowers TX10p, TN10p, TX90p and TN90p for that
+month, while <code>climatekit</code> leaves the day out of both sides of
+the percentage. In the Southern Hemisphere, <code>climdex.gsl()</code>
 applies only the 15-day limit, while <code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code>
 applies the monthly one too.</li>
 <li>
 <strong>Ties.</strong> A day that equals its percentile threshold
-exactly can count as an exceedance in <code>climdex.pcic</code>, whose
-thresholds are sometimes off in the last binary digit. This can move a
-monthly percentage by one day.</li>
+exactly is not beyond it, but it can count as beyond it in
+<code>climdex.pcic</code>, whose thresholds are sometimes off in the
+last binary digit. This can move a monthly percentage by a day or two.
+At Central Park it changed 22 of 900 months of TX10p, 1 of TN10p, and
+none of TX90p or TN90p.</li>
 </ol>
 </div>
 <div class="section level2">
@@ -378,18 +383,20 @@ monthly percentage by one day.</li>
 </h2>
 <ul>
 <li>
-<a href="../reference/ck_etccdi_27.html"><code>ck_etccdi_27()</code></a>:
-canonical ETCCDI 27 audit table.</li>
+<code><a href="../reference/ck_etccdi_27.html">?ck_etccdi_27</a></code>: the 27 ETCCDI codes and the function for
+each.</li>
 <li>
-<a href="../reference/ck_catalogue.html"><code>ck_catalogue()</code></a>
-and <a href="../reference/ck_browse.html"><code>ck_browse()</code></a>:
-full implementation catalogue and filter.</li>
+<code><a href="../reference/ck_catalogue.html">?ck_catalogue</a></code> and <code><a href="../reference/ck_browse.html">?ck_browse</a></code>: every index
+in the package, whole or filtered.</li>
+<li>Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding
+inhomogeneity in percentile-based indices of temperature extremes.
+<em>Journal of Climate</em>, 18(11), 1641-1651. <a href="https://doi.org/10.1175/JCLI3366.1" class="external-link">doi:10.1175/JCLI3366.1</a>.</li>
 <li>Alexander, L. V. et al. (2006). Global observed changes in daily
 climate extremes of temperature and precipitation. <em>Journal of
-Geophysical Research: Atmospheres</em>, 111(D5). .</li>
+Geophysical Research: Atmospheres</em>, 111(D5). <a href="https://doi.org/10.1029/2005JD006290" class="external-link">doi:10.1029/2005JD006290</a>.</li>
 <li>Zhang, X. et al. (2011). Indices for monitoring changes in extremes
 based on daily temperature and precipitation data. <em>WIREs Climate
-Change</em>, 2(6), 851-870. .</li>
+Change</em>, 2(6), 851-870. <a href="https://doi.org/10.1002/wcc.147" class="external-link">doi:10.1002/wcc.147</a>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -3,10 +3,10 @@
 Compute the SPI by fitting a parametric distribution to rolling monthly
 precipitation accumulations and transforming to standard normal
 deviates. Two distributions are supported: the two-parameter gamma
-(default; WMO-1090 standard) and the three-parameter Pearson III. Of the
-distributions that Stagge et al. (2015) compared, they recommend the
-gamma for SPI, at every accumulation period and in every region of
-Europe.
+(default), as in the original SPI of McKee et al. (1993), and the
+three-parameter Pearson III. Of the distributions that Stagge et al.
+(2015) compared, they recommend the gamma for SPI, at every accumulation
+period and in every region of Europe.
 
 ## Usage
 
@@ -55,21 +55,31 @@ One distribution is fitted for each calendar month over the whole
 record. For `"gamma"`, the shape is Thom's (1958) closed-form
 approximation to the maximum-likelihood estimate, fitted to the positive
 accumulations, and zeros enter as a point mass equal to their share of
-the sample (McKee et al. 1993; Edwards and McKee 1997). This is the
-estimator of the original SPI programs; the `SPEI` package's `spi()`
-fits the gamma by L-moments instead, so values from the two packages
-differ slightly. `"pearsonIII"` is fitted by the method of moments, also
-to the positive accumulations, with zeros entering in the same way.
-Probabilities are bounded to `[0.001, 0.999]` before the normal
-transform, so the index lies within +/-3.09.
+the sample (Edwards and McKee 1997). This is the estimator of the
+original SPI programs; the `SPEI` package's `spi()` fits the gamma by
+L-moments instead, so values from the two packages differ slightly.
+`"pearsonIII"` is fitted by the method of moments, also to the positive
+accumulations, with zeros entering in the same way. Probabilities are
+bounded to `[0.001, 0.999]` before the normal transform, so the index
+lies within +/-3.09.
 
 A calendar month needs at least three complete accumulations to be
 fitted. A record in which no month has three is an error.
 
+## Dry climates
+
+The index of a month without rain depends only on the share of years in
+which that month is dry: the driest value possible is the normal
+quantile of that share. Where more than half the years are dry it is
+above zero, so a dry month cannot register as a drought. A longer
+`scale` helps. A calendar month with rain in fewer than two years (three
+for `"pearsonIII"`) cannot be fitted and has no rows in the result.
+
 ## References
 
 McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of
-drought frequency and duration to time scales.
+drought frequency and duration to time scales. *Eighth Conference on
+Applied Climatology*, Anaheim, California, 17-22 January 1993.
 
 Edwards, D. C., & McKee, T. B. (1997). Characteristics of 20th century
 drought in the United States at multiple time scales. Climatology Report

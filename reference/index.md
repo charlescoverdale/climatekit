@@ -49,7 +49,7 @@ Daily temperature indices
 - [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md)
   : Cold-Wave Frequency (CWF)
 - [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)
-  : Cold-Wave Duration (CWD, ET-SCI)
+  : Cold-Wave Duration (CWD)
 - [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md)
   : Cold-Wave Magnitude (CWM)
 - [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md)
@@ -143,7 +143,8 @@ Test index series for trend; check record completeness
 
 ## Gridded / netCDF
 
-Apply any climatekit index over a SpatRaster or read netCDF input
+Run an index of one variable over every cell of a raster; read netCDF
+input
 
 - [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md)
   : Apply a climatekit Index Function Over a SpatRaster
@@ -152,7 +153,7 @@ Apply any climatekit index over a SpatRaster or read netCDF input
 
 ## General
 
-Compute any index by name; metadata; ETCCDI 27 audit; catalogue
+Compute any index by name; look up what there is
 
 - [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
   : Compute a Climate Index by Name

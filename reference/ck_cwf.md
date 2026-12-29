@@ -1,9 +1,8 @@
 # Cold-Wave Frequency (CWF)
 
-ET-SCI cold-wave family index. Annual total number of days inside any
-cold-wave event (see
+Annual total number of days inside any cold wave. See
 [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-for the cold-wave definition).
+for the definition, which is not the ET-SCI one.
 
 ## Usage
 
@@ -37,8 +36,7 @@ ck_cwf(
 
 - min_spell:
 
-  Integer. Minimum spell length in days (default 3, the ET-SCI
-  standard).
+  Integer. Minimum spell length in days (default 3, as for heatwaves).
 
 - season:
 

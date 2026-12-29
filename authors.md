@@ -29,7 +29,7 @@ doi:10.1029/2005JD006290
 
     @Article{,
       title = {Global Observed Changes in Daily Climate Extremes of Temperature and Precipitation},
-      author = {Lisa V. Alexander and Xuebin Zhang and Thomas C. Peterson},
+      author = {Lisa V. Alexander and Xuebin Zhang and Thomas C. Peterson and others},
       journal = {Journal of Geophysical Research: Atmospheres},
       year = {2006},
       volume = {111},

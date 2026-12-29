@@ -36,6 +36,11 @@ ck_r99p(precip, dates, ref_start = 1961L, ref_end = 1990L, period = "annual")
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
 
+## References
+
+ETCCDI. Climate change indices: definitions of the 27 core indices.
+<https://etccdi.pacificclimate.org/list_27_indices.shtml>
+
 ## Examples
 
 ``` r

@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Unified Climate Indices for Temperature, Precipitation, and Drought">
-<meta name="description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave and cold-wave families plus the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the Zhang (2005) in-base bootstrap. Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
-<meta property="og:description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave and cold-wave families plus the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the Zhang (2005) in-base bootstrap. Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
+<meta name="description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave family and its mirror image for cold waves, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index of one variable over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
+<meta property="og:description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave family and its mirror image for cold waves, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index of one variable over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -50,399 +50,278 @@
 <div class="page-header"><h1 id="climatekit">climatekit<a class="anchor" aria-label="anchor" href="#climatekit"></a>
 </h1></div>
 <p><a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://www.r-pkg.org/badges/version/climatekit" alt="CRAN status"></a> <a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/climatekit" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/climatekit" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
-<p>A technical working paper for this package can be found <a href="https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf" class="external-link">here</a>.</p>
-<p>An R package for computing climate indices from daily weather observations. Takes vectors of temperature, precipitation, humidity, and wind data and returns tidy data frames: no file wrangling, no class coercion, no API calls.</p>
+<p><strong>climatekit</strong> turns daily weather records into climate indices: frost days, heatwaves, droughts, growing seasons and 50 more.</p>
 <div class="section level2">
-<h2 id="what-are-climate-indices">What are climate indices?<a class="anchor" aria-label="anchor" href="#what-are-climate-indices"></a>
+<h2 id="seventy-five-years-of-weather-is-a-lot-of-rows">Seventy-five years of weather is a lot of rows<a class="anchor" aria-label="anchor" href="#seventy-five-years-of-weather-is-a-lot-of-rows"></a>
 </h2>
-<p>Standardised summary statistics that compress daily weather observations into measures like frost-day counts, growing-season length, drought severity, and heat-index exceedances. The definitions come from international bodies (WMO ETCCDI 27, ET-SCI extensions) and from individual research communities (SPI / SPEI for drought, Huglin / Winkler for viticulture).</p>
+<p>A weather station writes down the same few numbers every day: the highest temperature, the lowest, and the rain. Seventy-five years of that is more than 27,000 rows, and nobody can read a trend in them.</p>
+<p>A climate index boils those rows down to one number a year that means something. How many nights froze? How long was the longest dry spell? How hot was the worst heatwave? Two expert teams working under the World Meteorological Organization have written down exact definitions, so that an answer from Kenya can be set beside one from Kent:</p>
+<ul>
+<li>
+<strong>ETCCDI</strong>, the Expert Team on Climate Change Detection and Indices, has the best known set: 27 indices of extreme heat, cold and rain</li>
+<li>
+<strong>ET-SCI</strong>, the Expert Team on Sector-specific Climate Indices, added others for health, farming and water, such as heatwaves</li>
+</ul>
+<p>The definitions look simple until you compute them. What happens to a dry spell that runs over New Year? Is a missing day a day without frost? Which part of the year is summer in Adelaide? Two scripts that answer these differently give different climates. <code>climatekit</code> follows the published definitions, says what it does in each case, and works on ordinary columns of a data frame.</p>
 </div>
 <div class="section level2">
-<h2 id="getting-started-where-to-get-the-data">Getting started: where to get the data<a class="anchor" aria-label="anchor" href="#getting-started-where-to-get-the-data"></a>
+<h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
 </h2>
-<p>You bring the data, <code>climatekit</code> does the maths. If you already have a CSV:</p>
+<p>Each index is one function. Give it numbers and dates, and it returns a data frame:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/climatekit/">climatekit</a></span><span class="op">)</span></span>
-<span><span class="va">weather</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"my_weather_station.csv"</span><span class="op">)</span></span>
-<span><span class="va">weather</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>  <span class="co"># read.csv() gives text; dates must be Dates</span></span>
-<span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span></code></pre></div>
-<p>If you don’t have data yet, pair with <a href="https://github.com/charlescoverdale/readnoaa" class="external-link"><code>readnoaa</code></a> for free NOAA daily observations from 100,000+ stations. No API key:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"readnoaa"</span><span class="op">)</span>  <span class="co"># or devtools::install_github("charlescoverdale/readnoaa")</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/" class="external-link">readnoaa</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/climatekit/">climatekit</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Step 1: Find a station near you</span></span>
-<span><span class="fu">noaa_nearby</span><span class="op">(</span>lat <span class="op">=</span> <span class="fl">51.5</span>, lon <span class="op">=</span> <span class="op">-</span><span class="fl">0.1</span>, radius_km <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        station                    name latitude longitude distance_km</span></span>
-<span><span class="co">#&gt;   UKE00105915     LONDON WEATHER CENTRE   51.517    -0.117        1.4</span></span>
-<span></span>
-<span><span class="co"># Step 2: Download daily data</span></span>
-<span><span class="va">weather</span> <span class="op">&lt;-</span> <span class="fu">noaa_daily</span><span class="op">(</span><span class="st">"UKE00105915"</span>, <span class="st">"2020-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
-<span>                      datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Step 3: Compute indices</span></span>
-<span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, period <span class="op">=</span> <span class="st">"annual"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_spi.html">ck_spi</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">prcp</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, scale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_heating_degree_days.html">ck_heating_degree_days</a></span><span class="op">(</span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmax</span> <span class="op">+</span> <span class="va">weather</span><span class="op">$</span><span class="va">tmin</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="common-data-sources">Common data sources<a class="anchor" aria-label="anchor" href="#common-data-sources"></a>
-</h3>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span></code></pre></div>
+<p>R has several good packages for this, and the best choice depends on the job:</p>
 <table class="table">
 <colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr>
-<th>Region</th>
-<th>Source</th>
-<th>Coverage</th>
-<th>Access</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>Global</td>
-<td><a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily" class="external-link">NOAA GHCNd</a></td>
-<td>100,000+ stations worldwide</td>
-<td>Free, no key. Use <a href="https://github.com/charlescoverdale/readnoaa" class="external-link"><code>readnoaa</code></a>
-</td>
-</tr>
-<tr>
-<td>Global</td>
-<td><a href="https://cds.climate.copernicus.eu/" class="external-link">ERA5 reanalysis</a></td>
-<td>Gridded, 0.25° resolution, 1940–present</td>
-<td>Free, requires CDS account</td>
-</tr>
-<tr>
-<td>UK</td>
-<td><a href="https://catalogue.ceda.ac.uk/uuid/dbd451271eb04662beade68da43546e1" class="external-link">Met Office MIDAS</a></td>
-<td>~1,000 UK stations, daily</td>
-<td>Free via CEDA, requires registration</td>
-</tr>
-<tr>
-<td>Europe</td>
-<td><a href="https://www.ecad.eu/" class="external-link">ECA&amp;D</a></td>
-<td>20,000+ stations across Europe</td>
-<td>Free download</td>
-</tr>
-<tr>
-<td>US</td>
-<td><a href="https://www.rcc-acis.org/" class="external-link">ACIS (RCC)</a></td>
-<td>All US cooperative &amp; ASOS stations</td>
-<td>Free, no key</td>
-</tr>
-<tr>
-<td>Australia</td>
-<td>Bureau of Meteorology (bom.gov.au/climate/data)</td>
-<td>All BoM stations, daily</td>
-<td>Free download</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="why-does-this-package-exist">Why does this package exist?<a class="anchor" aria-label="anchor" href="#why-does-this-package-exist"></a>
-</h2>
-<p>R has the methods scattered across packages with incompatible interfaces:</p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th>Package</th>
-<th>Coverage</th>
-<th>Limitation</th>
+<th>What it is best at</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><code>ClimInd</code></td>
-<td>Multi-family climate indices</td>
-<td>Returns raw vectors with no metadata, dates, or units</td>
+<td><a href="https://github.com/pacificclimate/climdex.pcic" class="external-link">climdex.pcic</a></td>
+<td>The long-standing code for the 27 ETCCDI indices. Data go into an object of its own first. It left CRAN in 2023 and is maintained on GitHub</td>
 </tr>
 <tr>
-<td>
-<code>climdex.pcic</code> (archived from CRAN, 2023)</td>
-<td>27 ETCCDI core indices</td>
-<td>Requires a custom <code>climdexInput</code> S4 object</td>
+<td><a href="https://github.com/ARCCSS-extremes/climpact" class="external-link">climpact</a></td>
+<td>The ET-SCI indices, with an app you can use without writing code. On GitHub</td>
 </tr>
 <tr>
-<td><code>SPEI</code></td>
-<td>SPI + SPEI drought indices</td>
-<td>Single-purpose</td>
+<td><a href="https://CRAN.R-project.org/package=ClimInd" class="external-link">ClimInd</a></td>
+<td>138 indices, including snow, wind and cloud. Last updated in 2021</td>
 </tr>
 <tr>
-<td><code>heatwaveR</code></td>
-<td>Marine + atmospheric heatwaves</td>
-<td>Single-purpose</td>
+<td><a href="https://CRAN.R-project.org/package=SPEI" class="external-link">SPEI</a></td>
+<td>Drought indices, with more ways of fitting them, by the authors of the SPEI</td>
 </tr>
 <tr>
-<td><code>weathermetrics</code></td>
-<td>Unit conversions + heat index</td>
-<td>No climate indices</td>
+<td><a href="https://github.com/Ouranosinc/xclim" class="external-link">xclim</a></td>
+<td>More than 180 indicators and large gridded data sets, in Python</td>
 </tr>
 </tbody>
 </table>
-<p><code>climatekit</code> replaces these with a single interface: vectors in, tidy data frames out, 50+ indices spanning temperature, precipitation, drought, agroclimatic, and comfort categories.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/climatekit/">climatekit</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span>                      <span class="co"># data.frame</span></span>
-<span><span class="fu"><a href="reference/ck_spi.html">ck_spi</a></span><span class="op">(</span><span class="va">precip</span>, <span class="va">dates</span>, scale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>                <span class="co"># data.frame</span></span>
-<span><span class="fu"><a href="reference/ck_growing_degree_days.html">ck_growing_degree_days</a></span><span class="op">(</span><span class="va">tavg</span>, <span class="va">dates</span>, base <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>  <span class="co"># data.frame</span></span>
-<span><span class="fu"><a href="reference/ck_huglin.html">ck_huglin</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">tmax</span>, <span class="va">dates</span>, lat <span class="op">=</span> <span class="fl">45</span><span class="op">)</span>          <span class="co"># data.frame</span></span></code></pre></div>
-<hr>
+<p><code>climatekit</code> is for the case in between: an analyst with a table of daily weather who wants standard indices from CRAN, a trend test and a check for missing days, without learning a new class of object. The 27 ETCCDI indices have been compared with climdex.pcic on the record below: once the same options are set they agree, except in a few months with a day exactly on a percentile threshold. <code><a href="articles/climdex-migration.html">vignette("climdex-migration")</a></code> lists where the defaults differ, and how each package treats a missing day.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"climatekit"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or install the development version from GitHub</span></span>
-<span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/climatekit"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"charlescoverdale/climatekit"</span><span class="op">)</span></span></code></pre></div>
+<p>This page describes the development version. Some results differ from version 0.2.4 on CRAN: see the <a href="https://charlescoverdale.github.io/climatekit/news/">change log</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
+</h2>
+<p>All five use one record: Central Park in New York, every day from 1950 to 2024. Its companion <a href="https://github.com/charlescoverdale/readnoaa" class="external-link">readnoaa</a> downloads it from NOAA, the US weather agency, with no key:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/climatekit/">climatekit</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readnoaa/" class="external-link">readnoaa</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">weather</span> <span class="op">&lt;-</span> <span class="fu">noaa_daily</span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"1950-01-01"</span>, <span class="st">"2024-12-31"</span>,</span>
+<span>                      datatypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TMAX"</span>, <span class="st">"TMIN"</span>, <span class="st">"PRCP"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Any table with a column of dates and columns of numbers will do. Temperatures are in degrees Celsius and rain is in millimetres.</p>
+<div class="section level3">
+<h3 id="id_1-is-new-york-losing-its-frosty-nights">1. Is New York losing its frosty nights?<a class="anchor" aria-label="anchor" href="#id_1-is-new-york-losing-its-frosty-nights"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">frost</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">frost</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        period value      index unit</span></span>
+<span><span class="co">#&gt; 73 2022-01-01    67 frost_days days</span></span>
+<span><span class="co">#&gt; 74 2023-01-01    23 frost_days days</span></span>
+<span><span class="co">#&gt; 75 2024-01-01    47 frost_days days</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">period</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">year</span> <span class="op">&lt;=</span> <span class="fl">1979</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">late</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">1995</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">frost</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"h"</span>, lwd <span class="op">=</span> <span class="fl">5</span>, lend <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"#a9bfd8"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">110</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Nights below 0\u00b0C"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1950</span>, <span class="fl">1995</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">early</span>, <span class="va">late</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1979</span>, <span class="fl">2024</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1964.5</span>, <span class="fl">2009.5</span><span class="op">)</span>, <span class="fl">102</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Average: %.0f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">early</span>, <span class="va">late</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>, font <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Frosty nights in Central Park, New York"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-frost-1.png" alt="Bar chart of the number of nights below freezing in Central Park each year from 1950 to 2024, with the average of the first and last thirty years. The average falls from about 71 to about 59 nights." width="100%"></p>
+<p>New York averaged 71 nights below freezing a year in the first 30 years, and 59 in the last 30. Part of that may be the city itself, which stores heat and gives it back at night.</p>
+</div>
+<div class="section level3">
+<h3 id="id_2-could-that-just-be-luck">2. Could that just be luck?<a class="anchor" aria-label="anchor" href="#id_2-could-that-just-be-luck"></a>
+</h3>
+<p>Single years jump about, so test the whole series. <code><a href="reference/ck_trend.html">ck_trend()</a></code> runs the Mann-Kendall test, a common choice for climate records, and gives the slope with a 95 per cent interval:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">indices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">frost</span>,</span>
+<span>                 <span class="fu"><a href="reference/ck_tropical_nights.html">ck_tropical_nights</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>,</span>
+<span>                 <span class="fu"><a href="reference/ck_total_precip.html">ck_total_precip</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">prcp</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>,</span>
+<span>                 <span class="fu"><a href="reference/ck_txx.html">ck_txx</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmax</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">trends</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_trend.html">ck_trend</a></span><span class="op">(</span><span class="va">indices</span>, correction <span class="op">=</span> <span class="st">"pw"</span><span class="op">)</span></span>
+<span><span class="va">trends</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"index"</span>, <span class="st">"p_value"</span>, <span class="st">"slope"</span>, <span class="st">"slope_lower"</span>, <span class="st">"slope_upper"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;             index      p_value      slope slope_lower slope_upper</span></span>
+<span><span class="co">#&gt; 1      frost_days 0.0007399664 -2.3076923  -3.5714286   -0.952381</span></span>
+<span><span class="co">#&gt; 2    total_precip 0.0108330689 43.6842105  22.1515152   66.064516</span></span>
+<span><span class="co">#&gt; 3 tropical_nights 0.0010015719  3.3333333   2.0370370    4.603175</span></span>
+<span><span class="co">#&gt; 4             txx 0.1485750231 -0.1276596  -0.3333333    0.000000</span></span>
+<span><span class="co">#&gt;              unit</span></span>
+<span><span class="co">#&gt; 1 days per decade</span></span>
+<span><span class="co">#&gt; 2   mm per decade</span></span>
+<span><span class="co">#&gt; 3 days per decade</span></span>
+<span><span class="co">#&gt; 4   °C per decade</span></span></code></pre></div>
+<p>Frosty nights have fallen by 2.3 a decade, and nights that never drop to 20°C (<code>tropical_nights</code>) have risen by 3.3. It has become wetter, by 44 mm a decade. The hottest day of the year (<code>txx</code>) shows no clear trend: here the cold nights have changed more clearly than the hottest days. <code>correction = "pw"</code> allows for one year being like the next, which otherwise makes luck look like a trend.</p>
+</div>
+<div class="section level3">
+<h3 id="id_3-how-bad-was-the-worst-heatwave">3. How bad was the worst heatwave?<a class="anchor" aria-label="anchor" href="#id_3-how-bad-was-the-worst-heatwave"></a>
+</h3>
+<p>The Excess Heat Factor (EHF), devised for heatwave forecasts in Australia, compares three days in a row with two things: the hottest 5 per cent of days in the past, and the month just gone, because sudden heat does more harm. Anything above zero is a heatwave.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">heat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_ehf.html">ck_ehf</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">tmax</span>, <span class="va">weather</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, ref_start <span class="op">=</span> <span class="fl">1961</span>, ref_end <span class="op">=</span> <span class="fl">1990</span>, stat <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">heat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">heat</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        period    value unit</span></span>
+<span><span class="co">#&gt; 50 1999-01-01 53.94100 °C^2</span></span>
+<span><span class="co">#&gt; 61 2010-01-01 46.28542 °C^2</span></span>
+<span><span class="co">#&gt; 52 2001-01-01 44.94244 °C^2</span></span></code></pre></div>
+<p>The most intense in this record was in 1999. <code><a href="reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="reference/ck_hwd.html">ck_hwd()</a></code> and their relatives count heatwaves and measure how long they last, and <code>season = "july_june"</code> keeps a southern summer in one piece.</p>
+</div>
+<div class="section level3">
+<h3 id="id_4-how-deep-was-the-worst-drought">4. How deep was the worst drought?<a class="anchor" aria-label="anchor" href="#id_4-how-deep-was-the-worst-drought"></a>
+</h3>
+<p>The Standardised Precipitation Index (SPI) compares the rain of the last twelve months with what is normal for that time of year. Zero is normal, -1 is dry and -2 is extremely dry:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">spi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_spi.html">ck_spi</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">prcp</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, scale <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">spi</span><span class="op">$</span><span class="va">period</span>, <span class="va">spi</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"h"</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">spi</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="st">"#c0392b"</span>, <span class="st">"#1f4e79"</span><span class="op">)</span>,</span>
+<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3.2</span>, <span class="fl">3.2</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"SPI, 12 months"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Wet and dry years in Central Park, New York"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-drought-1.png" alt="Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the 1960s." width="100%"></p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">spi</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">spi</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;         period     value</span></span>
+<span><span class="co">#&gt; 196 1966-04-01 -2.725157</span></span></code></pre></div>
+<p>The index was lowest in April 1966, late in a run below normal from August 1961 to June 1967: 71 months. <code><a href="reference/ck_spei.html">ck_spei()</a></code> also counts the water lost to evaporation, which <code><a href="reference/ck_pet.html">ck_pet()</a></code> estimates from temperature.</p>
+</div>
+<div class="section level3">
+<h3 id="id_5-how-do-i-get-many-indices-at-once">5. How do I get many indices at once?<a class="anchor" aria-label="anchor" href="#id_5-how-do-i-get-many-indices-at-once"></a>
+</h3>
+<p><code><a href="reference/ck_compute.html">ck_compute()</a></code> takes an index by name, so a loop does the rest:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">weather</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dates <span class="op">=</span> <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, precip <span class="op">=</span> <span class="va">weather</span><span class="op">$</span><span class="va">prcp</span>, tmax <span class="op">=</span> <span class="va">weather</span><span class="op">$</span><span class="va">tmax</span>, tmin <span class="op">=</span> <span class="va">weather</span><span class="op">$</span><span class="va">tmin</span><span class="op">)</span></span>
+<span><span class="va">wanted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"frost_days"</span>, <span class="st">"ice_days"</span>, <span class="st">"summer_days"</span>, <span class="st">"tropical_nights"</span>, <span class="st">"dry_days"</span>, <span class="st">"max_1day_precip"</span><span class="op">)</span></span>
+<span><span class="va">all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">wanted</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu"><a href="reference/ck_compute.html">ck_compute</a></span><span class="op">(</span><span class="va">weather</span>, <span class="va">i</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">all</span>, <span class="va">period</span> <span class="op">==</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         period value           index unit</span></span>
+<span><span class="co">#&gt; 75  2024-01-01    47      frost_days days</span></span>
+<span><span class="co">#&gt; 150 2024-01-01     6        ice_days days</span></span>
+<span><span class="co">#&gt; 225 2024-01-01   113     summer_days days</span></span>
+<span><span class="co">#&gt; 300 2024-01-01    52 tropical_nights days</span></span>
+<span><span class="co">#&gt; 375 2024-01-01    41        dry_days days</span></span>
+<span><span class="co">#&gt; 450 2024-01-01    93 max_1day_precip   mm</span></span></code></pre></div>
+<p><code><a href="reference/ck_available.html">ck_available()</a></code> lists all 54 names, and <code>ck_browse("health")</code> picks out those for one use.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
 <div class="section level3">
-<h3 id="etccdi-canonical-27">ETCCDI canonical 27<a class="anchor" aria-label="anchor" href="#etccdi-canonical-27"></a>
+<h3 id="heat-and-cold">Heat and cold<a class="anchor" aria-label="anchor" href="#heat-and-cold"></a>
 </h3>
-<p>The full ETCCDI core set (Alexander et al. 2006; Zhang et al. 2011) is implemented. <code><a href="reference/ck_etccdi_27.html">ck_etccdi_27()</a></code> returns an audit table mapping every code to its <code>climatekit</code> function.</p>
 <table class="table">
 <colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
-<th>Code</th>
 <th>Function</th>
 <th>Description</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>FD</td>
-<td><code><a href="reference/ck_frost_days.html">ck_frost_days()</a></code></td>
-<td>Days where Tmin &lt; 0 °C</td>
+<td>
+<code><a href="reference/ck_frost_days.html">ck_frost_days()</a></code>, <code><a href="reference/ck_ice_days.html">ck_ice_days()</a></code>
+</td>
+<td>Days with a minimum, or a maximum, below 0°C</td>
 </tr>
 <tr>
-<td>ID</td>
-<td><code><a href="reference/ck_ice_days.html">ck_ice_days()</a></code></td>
-<td>Days where Tmax &lt; 0 °C</td>
+<td>
+<code><a href="reference/ck_summer_days.html">ck_summer_days()</a></code>, <code><a href="reference/ck_tropical_nights.html">ck_tropical_nights()</a></code>
+</td>
+<td>Days above 25°C, and nights that stay above 20°C</td>
 </tr>
 <tr>
-<td>SU</td>
-<td><code><a href="reference/ck_summer_days.html">ck_summer_days()</a></code></td>
-<td>Days where Tmax &gt; 25 °C</td>
+<td>
+<code><a href="reference/ck_txx.html">ck_txx()</a></code>, <code><a href="reference/ck_tnx.html">ck_tnx()</a></code>, <code><a href="reference/ck_txn.html">ck_txn()</a></code>, <code><a href="reference/ck_tnn.html">ck_tnn()</a></code>
+</td>
+<td>Hottest day, warmest night, coldest day, coldest night</td>
 </tr>
 <tr>
-<td>TR</td>
-<td><code><a href="reference/ck_tropical_nights.html">ck_tropical_nights()</a></code></td>
-<td>Days where Tmin &gt; 20 °C</td>
+<td>
+<code><a href="reference/ck_tx90p.html">ck_tx90p()</a></code>, <code><a href="reference/ck_tn90p.html">ck_tn90p()</a></code>, <code><a href="reference/ck_tx10p.html">ck_tx10p()</a></code>, <code><a href="reference/ck_tn10p.html">ck_tn10p()</a></code>
+</td>
+<td>Share of days and nights that are unusually warm or cold for the date</td>
 </tr>
 <tr>
-<td>TXx</td>
-<td><code><a href="reference/ck_txx.html">ck_txx()</a></code></td>
-<td>Annual / monthly max of Tmax</td>
+<td>
+<code><a href="reference/ck_wsdi.html">ck_wsdi()</a></code>, <code><a href="reference/ck_csdi.html">ck_csdi()</a></code>, <code><a href="reference/ck_warm_spell.html">ck_warm_spell()</a></code>
+</td>
+<td>Days in long warm or cold spells</td>
 </tr>
 <tr>
-<td>TNx</td>
-<td><code><a href="reference/ck_tnx.html">ck_tnx()</a></code></td>
-<td>Annual / monthly max of Tmin (warmest night)</td>
-</tr>
-<tr>
-<td>TXn</td>
-<td><code><a href="reference/ck_txn.html">ck_txn()</a></code></td>
-<td>Annual / monthly min of Tmax (coldest day)</td>
-</tr>
-<tr>
-<td>TNn</td>
-<td><code><a href="reference/ck_tnn.html">ck_tnn()</a></code></td>
-<td>Annual / monthly min of Tmin (coldest night)</td>
-</tr>
-<tr>
-<td>DTR</td>
 <td><code><a href="reference/ck_diurnal_range.html">ck_diurnal_range()</a></code></td>
-<td>Mean daily temperature range</td>
+<td>Average gap between day and night</td>
 </tr>
 <tr>
-<td>GSL</td>
 <td><code><a href="reference/ck_growing_season.html">ck_growing_season()</a></code></td>
-<td>Growing season length</td>
-</tr>
-<tr>
-<td>TX10p</td>
-<td><code><a href="reference/ck_tx10p.html">ck_tx10p()</a></code></td>
-<td>% cool days (calendar-day base, optional Zhang 2005 bootstrap)</td>
-</tr>
-<tr>
-<td>TN10p</td>
-<td><code><a href="reference/ck_tn10p.html">ck_tn10p()</a></code></td>
-<td>% cool nights (calendar-day base, optional bootstrap)</td>
-</tr>
-<tr>
-<td>TX90p</td>
-<td><code><a href="reference/ck_tx90p.html">ck_tx90p()</a></code></td>
-<td>% warm days (calendar-day base, optional bootstrap)</td>
-</tr>
-<tr>
-<td>TN90p</td>
-<td><code><a href="reference/ck_tn90p.html">ck_tn90p()</a></code></td>
-<td>% warm nights (calendar-day base, optional bootstrap)</td>
-</tr>
-<tr>
-<td>WSDI</td>
-<td><code><a href="reference/ck_wsdi.html">ck_wsdi()</a></code></td>
-<td>Warm spell duration index</td>
-</tr>
-<tr>
-<td>CSDI</td>
-<td><code><a href="reference/ck_csdi.html">ck_csdi()</a></code></td>
-<td>Cold spell duration index</td>
-</tr>
-<tr>
-<td>RX1day</td>
-<td><code><a href="reference/ck_max_1day_precip.html">ck_max_1day_precip()</a></code></td>
-<td>Max 1-day precipitation</td>
-</tr>
-<tr>
-<td>RX5day</td>
-<td><code><a href="reference/ck_max_5day_precip.html">ck_max_5day_precip()</a></code></td>
-<td>Max 5-day precipitation</td>
-</tr>
-<tr>
-<td>SDII</td>
-<td><code><a href="reference/ck_precip_intensity.html">ck_precip_intensity()</a></code></td>
-<td>Simple daily intensity index</td>
-</tr>
-<tr>
-<td>R10mm</td>
-<td>
-<code><a href="reference/ck_heavy_precip.html">ck_heavy_precip()</a></code> (default 10)</td>
-<td>Days with precip &gt;= 10 mm</td>
-</tr>
-<tr>
-<td>R20mm</td>
-<td>
-<code><a href="reference/ck_very_heavy_precip.html">ck_very_heavy_precip()</a></code> (default 20)</td>
-<td>Days with precip &gt;= 20 mm</td>
-</tr>
-<tr>
-<td>Rnnmm</td>
-<td><code>ck_heavy_precip(threshold = nn)</code></td>
-<td>Days with precip &gt;= nn mm</td>
-</tr>
-<tr>
-<td>CDD</td>
-<td><code><a href="reference/ck_dry_days.html">ck_dry_days()</a></code></td>
-<td>Max consecutive dry days</td>
-</tr>
-<tr>
-<td>CWD</td>
-<td><code><a href="reference/ck_wet_days.html">ck_wet_days()</a></code></td>
-<td>Max consecutive wet days</td>
-</tr>
-<tr>
-<td>R95p</td>
-<td><code><a href="reference/ck_r95p.html">ck_r95p()</a></code></td>
-<td>Total precip on very-wet days</td>
-</tr>
-<tr>
-<td>R99p</td>
-<td><code><a href="reference/ck_r99p.html">ck_r99p()</a></code></td>
-<td>Total precip on extremely-wet days</td>
-</tr>
-<tr>
-<td>PRCPTOT</td>
-<td><code><a href="reference/ck_total_precip.html">ck_total_precip()</a></code></td>
-<td>Annual wet-day precip total</td>
+<td>Length of the growing season</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="et-sci-heatwave-family">ET-SCI heatwave family<a class="anchor" aria-label="anchor" href="#et-sci-heatwave-family"></a>
+<h3 id="heatwaves-and-cold-waves">Heatwaves and cold waves<a class="anchor" aria-label="anchor" href="#heatwaves-and-cold-waves"></a>
 </h3>
-<p>Period of &gt;= 3 consecutive days with TX above the calendar-day 90th percentile, plus cold-wave duals (TN below 10th percentile). Each function takes <code>season = "calendar"</code>, <code>"july_june"</code> or climpact’s extended <code>"summer"</code> (<code>"winter"</code> for cold waves, both with <code>lat</code>), and counts a spell once, in the season it starts.</p>
 <table class="table">
 <colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
-<th>Code</th>
 <th>Function</th>
 <th>Description</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>HWN</td>
-<td><code><a href="reference/ck_hwn.html">ck_hwn()</a></code></td>
-<td>Number of distinct heatwave events</td>
+<td>
+<code><a href="reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="reference/ck_hwf.html">ck_hwf()</a></code>, <code><a href="reference/ck_hwd.html">ck_hwd()</a></code>
+</td>
+<td>Number of heatwaves, days in them, and length of the longest</td>
 </tr>
 <tr>
-<td>HWF</td>
-<td><code><a href="reference/ck_hwf.html">ck_hwf()</a></code></td>
-<td>Total days inside heatwave events</td>
+<td>
+<code><a href="reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="reference/ck_hwa.html">ck_hwa()</a></code>
+</td>
+<td>Average and peak intensity of heatwaves</td>
 </tr>
 <tr>
-<td>HWD</td>
-<td><code><a href="reference/ck_hwd.html">ck_hwd()</a></code></td>
-<td>Longest heatwave duration</td>
+<td>
+<code><a href="reference/ck_cwn.html">ck_cwn()</a></code>, <code><a href="reference/ck_cwf.html">ck_cwf()</a></code>, <code><a href="reference/ck_cwd.html">ck_cwd()</a></code>, <code><a href="reference/ck_cwm.html">ck_cwm()</a></code>, <code><a href="reference/ck_cwa.html">ck_cwa()</a></code>
+</td>
+<td>The same five for cold waves</td>
 </tr>
 <tr>
-<td>HWM</td>
-<td><code>ck_hwm(mode = "excess" / "absolute")</code></td>
-<td>Mean excess over the threshold, or mean event temperature</td>
-</tr>
-<tr>
-<td>HWA</td>
-<td><code>ck_hwa(mode = "excess" / "absolute")</code></td>
-<td>Peak excess over the threshold, or peak of the hottest event</td>
-</tr>
-<tr>
-<td>CWN</td>
-<td><code><a href="reference/ck_cwn.html">ck_cwn()</a></code></td>
-<td>Cold-wave number</td>
-</tr>
-<tr>
-<td>CWF</td>
-<td><code><a href="reference/ck_cwf.html">ck_cwf()</a></code></td>
-<td>Cold-wave frequency</td>
-</tr>
-<tr>
-<td>CWD</td>
-<td><code><a href="reference/ck_cwd.html">ck_cwd()</a></code></td>
-<td>Cold-wave duration (note: ETCCDI also uses “CWD” for consecutive wet days, which is <code>ck_wet_days</code>)</td>
-</tr>
-<tr>
-<td>CWM</td>
-<td><code><a href="reference/ck_cwm.html">ck_cwm()</a></code></td>
-<td>Cold-wave magnitude</td>
-</tr>
-<tr>
-<td>CWA</td>
-<td><code><a href="reference/ck_cwa.html">ck_cwa()</a></code></td>
-<td>Cold-wave amplitude</td>
-</tr>
-<tr>
-<td>EHF</td>
 <td><code><a href="reference/ck_ehf.html">ck_ehf()</a></code></td>
-<td>Excess Heat Factor (Nairn &amp; Fawcett 2013)</td>
+<td>Excess Heat Factor</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="drought-evapotranspiration">Drought, evapotranspiration<a class="anchor" aria-label="anchor" href="#drought-evapotranspiration"></a>
+<h3 id="rain-and-drought">Rain and drought<a class="anchor" aria-label="anchor" href="#rain-and-drought"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -455,26 +334,52 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>ck_spi(distribution = "gamma" / "pearsonIII")</code></td>
-<td>Standardized Precipitation Index</td>
+<td>
+<code><a href="reference/ck_total_precip.html">ck_total_precip()</a></code>, <code><a href="reference/ck_precip_intensity.html">ck_precip_intensity()</a></code>
+</td>
+<td>Total rain, and average rain on a wet day</td>
 </tr>
 <tr>
-<td><code>ck_spei(distribution = "log-logistic" / "gev")</code></td>
-<td>Standardized Precipitation-Evapotranspiration Index</td>
+<td>
+<code><a href="reference/ck_max_1day_precip.html">ck_max_1day_precip()</a></code>, <code><a href="reference/ck_max_5day_precip.html">ck_max_5day_precip()</a></code>
+</td>
+<td>Wettest day, and wettest five days in a row</td>
 </tr>
 <tr>
-<td><code><a href="reference/ck_pet.html">ck_pet()</a></code></td>
-<td>Reference evapotranspiration (Hargreaves)</td>
+<td>
+<code><a href="reference/ck_heavy_precip.html">ck_heavy_precip()</a></code>, <code><a href="reference/ck_very_heavy_precip.html">ck_very_heavy_precip()</a></code>
+</td>
+<td>Days with at least 10 mm, or 20 mm, or a limit of your own</td>
 </tr>
 <tr>
-<td><code><a href="reference/ck_pet_pm.html">ck_pet_pm()</a></code></td>
-<td>Reference evapotranspiration (FAO-56 Penman-Monteith)</td>
+<td>
+<code><a href="reference/ck_r95p.html">ck_r95p()</a></code>, <code><a href="reference/ck_r99p.html">ck_r99p()</a></code>
+</td>
+<td>Rain that fell on very wet, and extremely wet, days</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/ck_dry_days.html">ck_dry_days()</a></code>, <code><a href="reference/ck_wet_days.html">ck_wet_days()</a></code>
+</td>
+<td>Longest dry spell and longest wet spell</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/ck_spi.html">ck_spi()</a></code>, <code><a href="reference/ck_spei.html">ck_spei()</a></code>
+</td>
+<td>Drought indices from rain, and from rain less evaporation</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/ck_pet.html">ck_pet()</a></code>, <code><a href="reference/ck_pet_pm.html">ck_pet_pm()</a></code>
+</td>
+<td>Evaporation from temperature alone (Hargreaves), or with humidity, wind and sun (Penman-Monteith)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="agroclimatic-comfort-energy">Agroclimatic, comfort, energy<a class="anchor" aria-label="anchor" href="#agroclimatic-comfort-energy"></a>
+<h3 id="farming-energy-and-comfort">Farming, energy and comfort<a class="anchor" aria-label="anchor" href="#farming-energy-and-comfort"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -487,67 +392,47 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>ck_huglin(lat)</code></td>
-<td>Huglin heliothermal index (viticulture)</td>
-</tr>
-<tr>
-<td><code>ck_winkler(lat)</code></td>
-<td>Winkler index (wine region classification, NH or SH)</td>
-</tr>
-<tr>
-<td><code>ck_branas(lat)</code></td>
-<td>Branas hydrothermal index (disease pressure)</td>
-</tr>
-<tr>
-<td><code>ck_first_frost(lat)</code></td>
-<td>First autumn frost date (NH or SH)</td>
-</tr>
-<tr>
-<td><code>ck_last_frost(lat)</code></td>
-<td>Last spring frost date (NH or SH)</td>
+<td>
+<code><a href="reference/ck_last_frost.html">ck_last_frost()</a></code>, <code><a href="reference/ck_first_frost.html">ck_first_frost()</a></code>
+</td>
+<td>Last frost of spring and first frost of autumn</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_growing_degree_days.html">ck_growing_degree_days()</a></code></td>
-<td>Accumulated GDD above base</td>
+<td>Warmth for crops, added up over the year</td>
 </tr>
 <tr>
-<td><code><a href="reference/ck_heating_degree_days.html">ck_heating_degree_days()</a></code></td>
-<td>Heating degree days</td>
+<td>
+<code><a href="reference/ck_huglin.html">ck_huglin()</a></code>, <code><a href="reference/ck_winkler.html">ck_winkler()</a></code>, <code><a href="reference/ck_branas.html">ck_branas()</a></code>
+</td>
+<td>Wine-growing indices</td>
 </tr>
 <tr>
-<td><code><a href="reference/ck_cooling_degree_days.html">ck_cooling_degree_days()</a></code></td>
-<td>Cooling degree days</td>
+<td>
+<code><a href="reference/ck_heating_degree_days.html">ck_heating_degree_days()</a></code>, <code><a href="reference/ck_cooling_degree_days.html">ck_cooling_degree_days()</a></code>
+</td>
+<td>Demand for heating and for cooling</td>
 </tr>
 <tr>
-<td><code><a href="reference/ck_warm_spell.html">ck_warm_spell()</a></code></td>
-<td>Warm-spell days (series-quantile, simpler variant of WSDI)</td>
-</tr>
-<tr>
-<td><code><a href="reference/ck_wind_chill.html">ck_wind_chill()</a></code></td>
-<td>Wind chill (Environment Canada / NWS)</td>
-</tr>
-<tr>
-<td><code><a href="reference/ck_heat_index.html">ck_heat_index()</a></code></td>
-<td>Heat index (Rothfusz / NWS)</td>
-</tr>
-<tr>
-<td><code><a href="reference/ck_humidex.html">ck_humidex()</a></code></td>
-<td>Canadian humidex</td>
+<td>
+<code><a href="reference/ck_heat_index.html">ck_heat_index()</a></code>, <code><a href="reference/ck_humidex.html">ck_humidex()</a></code>, <code><a href="reference/ck_wind_chill.html">ck_wind_chill()</a></code>
+</td>
+<td>What the temperature feels like</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_fire_danger.html">ck_fire_danger()</a></code></td>
-<td>Simplified fire-danger proxy (use <code>cffdrs</code> for full FWI)</td>
+<td>A simple fire weather score</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="trends-and-data-quality">Trends and data quality<a class="anchor" aria-label="anchor" href="#trends-and-data-quality"></a>
+<h3 id="trends-and-missing-days">Trends and missing days<a class="anchor" aria-label="anchor" href="#trends-and-missing-days"></a>
 </h3>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="50%">
+<col width="30%">
+<col width="70%">
 </colgroup>
 <thead><tr>
 <th>Function</th>
@@ -555,19 +440,18 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>ck_trend(x, correction = "none" / "pw" / "tfpw" / "hamed_rao")</code></td>
-<td>Mann-Kendall test and Sen’s slope for any index series</td>
+<td><code><a href="reference/ck_trend.html">ck_trend()</a></code></td>
+<td>Mann-Kendall test and Sen’s slope for any index</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_completeness.html">ck_completeness()</a></code></td>
-<td>Missing days per year or month, against the ETCCDI completeness rule</td>
+<td>Missing days in each month or year</td>
 </tr>
 </tbody>
 </table>
-<p>A missing day is not a dry or frost-free day: a month with more than 3 missing days is <code>NA</code>, and so is a year with more than 15 or with any month that fails (the ETCCDI rule). Rows can be in any order; a missing or repeated date is an error. <code>options(climatekit.missing = "ignore")</code> turns this off.</p>
 </div>
 <div class="section level3">
-<h3 id="discovery-dispatch-gridded">Discovery, dispatch, gridded<a class="anchor" aria-label="anchor" href="#discovery-dispatch-gridded"></a>
+<h3 id="finding-and-computing-indices">Finding and computing indices<a class="anchor" aria-label="anchor" href="#finding-and-computing-indices"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -579,265 +463,70 @@
 <th>Description</th>
 </tr></thead>
 <tbody>
-<tr>
-<td><code><a href="reference/ck_etccdi_27.html">ck_etccdi_27()</a></code></td>
-<td>Canonical ETCCDI 27 audit table</td>
-</tr>
-<tr>
-<td><code><a href="reference/ck_catalogue.html">ck_catalogue()</a></code></td>
-<td>Full implementation catalogue</td>
-</tr>
-<tr>
-<td><code>ck_browse(sector, standard, search)</code></td>
-<td>Filter the catalogue</td>
-</tr>
-<tr>
-<td><code>ck_compute(data, index, ...)</code></td>
-<td>Dispatch any index by name</td>
-</tr>
 <tr>
 <td>
 <code><a href="reference/ck_available.html">ck_available()</a></code>, <code><a href="reference/ck_metadata.html">ck_metadata()</a></code>
 </td>
-<td>Lightweight index lookups (all 54 indices)</td>
+<td>Every index by name, with its unit and meaning</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/ck_browse.html">ck_browse()</a></code>, <code><a href="reference/ck_catalogue.html">ck_catalogue()</a></code>
+</td>
+<td>The catalogue, whole or for one use or standard</td>
+</tr>
+<tr>
+<td><code><a href="reference/ck_etccdi_27.html">ck_etccdi_27()</a></code></td>
+<td>The 27 ETCCDI codes and the function for each</td>
+</tr>
+<tr>
+<td><code><a href="reference/ck_compute.html">ck_compute()</a></code></td>
+<td>Compute an index by name</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/ck_apply_grid.html">ck_apply_grid()</a></code>, <code><a href="reference/ck_from_netcdf.html">ck_from_netcdf()</a></code>
+</td>
+<td>Run an index of one variable over a grid, and read a netCDF file</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_convert_temp.html">ck_convert_temp()</a></code></td>
-<td>Celsius / Fahrenheit / Kelvin</td>
-</tr>
-<tr>
-<td><code>ck_apply_grid(x, fun, dates, ...)</code></td>
-<td>Apply any function over a <code><a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a></code>
-</td>
-</tr>
-<tr>
-<td><code>ck_from_netcdf(path, var)</code></td>
-<td>Thin reader for netCDF input</td>
+<td>Celsius, Fahrenheit and Kelvin</td>
 </tr>
 </tbody>
 </table>
-<hr>
+</div>
+<div class="section level3">
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
+</h3>
+<ul>
+<li>
+<strong>A missing day is not a frost-free day.</strong> A month with more than 3 missing days is <code>NA</code>, and so is a year with more than 15, or with any month that fails. That is the ETCCDI rule. <code><a href="reference/ck_completeness.html">ck_completeness()</a></code> shows where the gaps are, and <code>options(climatekit.missing = "ignore")</code> turns the rule off</li>
+<li>
+<strong>One station at a time.</strong> Rows can be in any order, but a date that is repeated, or is <code>NA</code>, is an error</li>
+<li>
+<strong>The reference period matters</strong> for anything measured against a percentile. The default is 1961 to 1990</li>
+<li>
+<strong>South of the equator</strong>, give <code>lat</code> to the frost, growing-season and wine functions, and <code>season = "july_june"</code> to the heatwave ones</li>
+<li>
+<strong><code><a href="reference/ck_fire_danger.html">ck_fire_danger()</a></code> is a rough guide only.</strong> Use <a href="https://CRAN.R-project.org/package=cffdrs" class="external-link">cffdrs</a> for the Canadian Fire Weather Index</li>
+<li>
+<strong><code><a href="reference/clear_cache.html">clear_cache()</a></code> does nothing</strong> and will be removed: the package saves no files</li>
+<li>
+<strong>Two things share the letters CWD</strong>: consecutive wet days (<code><a href="reference/ck_wet_days.html">ck_wet_days()</a></code>) and how long a cold wave lasts (<code><a href="reference/ck_cwd.html">ck_cwd()</a></code>)</li>
+</ul>
 </div>
 </div>
 <div class="section level2">
-<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
-<div class="section level3">
-<h3 id="how-many-frost-days-does-a-location-get">How many frost days does a location get?<a class="anchor" aria-label="anchor" href="#how-many-frost-days-does-a-location-get"></a>
-</h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/climatekit/">climatekit</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Daily minimum temperatures for a year</span></span>
-<span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="fl">364</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">tmin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">365</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">15</span> <span class="op">+</span> <span class="fl">2</span></span>
-<span></span>
-<span><span class="co"># Annual frost days</span></span>
-<span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period value      index unit</span></span>
-<span><span class="co">#&gt;  2024-01-01   167 frost_days days</span></span>
-<span></span>
-<span><span class="co"># Monthly breakdown</span></span>
-<span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span>, period <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period value      index unit</span></span>
-<span><span class="co">#&gt;  2024-01-01     0 frost_days days</span></span>
-<span><span class="co">#&gt;  2024-02-01     0 frost_days days</span></span>
-<span><span class="co">#&gt;  2024-03-01     0 frost_days days</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="how-much-heating-energy-does-a-building-need">How much heating energy does a building need?<a class="anchor" aria-label="anchor" href="#how-much-heating-energy-does-a-building-need"></a>
-</h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Heating degree days: cumulative warmth deficit below the base (default 18C).</span></span>
-<span><span class="va">tavg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">365</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">12</span> <span class="op">+</span> <span class="fl">10</span></span>
-<span><span class="fu"><a href="reference/ck_heating_degree_days.html">ck_heating_degree_days</a></span><span class="op">(</span><span class="va">tavg</span>, <span class="va">dates</span>, period <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period    value               index        unit</span></span>
-<span><span class="co">#&gt;  2024-01-01 153.8846 heating_degree_days degree-days</span></span>
-<span><span class="co">#&gt;  2024-02-01  11.3085 heating_degree_days degree-days</span></span>
-<span><span class="co">#&gt;  2024-03-01   0.0000 heating_degree_days degree-days</span></span>
-<span><span class="co">#&gt; ...</span></span>
-<span></span>
-<span><span class="co"># Cooling degree days for air conditioning demand</span></span>
-<span><span class="fu"><a href="reference/ck_cooling_degree_days.html">ck_cooling_degree_days</a></span><span class="op">(</span><span class="va">tavg</span>, <span class="va">dates</span>, base <span class="op">=</span> <span class="fl">22</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="is-a-region-in-drought">Is a region in drought?<a class="anchor" aria-label="anchor" href="#is-a-region-in-drought"></a>
-</h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># SPI standardises rolling-window precipitation totals to N(0, 1).</span></span>
-<span><span class="co"># Values below -1 = moderate, -1.5 = severe, -2 = extreme drought.</span></span>
-<span><span class="va">dates_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2015-01-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-12-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">precip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates_long</span><span class="op">)</span>, shape <span class="op">=</span> <span class="fl">2</span>, rate <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">spi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_spi.html">ck_spi</a></span><span class="op">(</span><span class="va">precip</span>, <span class="va">dates_long</span>, scale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">spi</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period      value index          unit</span></span>
-<span><span class="co">#&gt;  2015-03-01 -0.1462898   spi dimensionless</span></span>
-<span><span class="co">#&gt;  2015-04-01  0.5762994   spi dimensionless</span></span>
-<span><span class="co">#&gt;  2015-05-01  0.7139364   spi dimensionless</span></span>
-<span><span class="co">#&gt; ...</span></span>
-<span></span>
-<span><span class="co"># SPEI adds evapotranspiration to capture temperature-driven drought</span></span>
-<span><span class="va">doy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">dates_long</span>, <span class="st">"%j"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">tmin_long</span> <span class="op">&lt;-</span> <span class="fl">6</span> <span class="op">+</span> <span class="fl">6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="va">doy</span> <span class="op">-</span> <span class="fl">110</span><span class="op">)</span> <span class="op">/</span> <span class="fl">365</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates_long</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">tmax_long</span> <span class="op">&lt;-</span> <span class="va">tmin_long</span> <span class="op">+</span> <span class="fl">9</span></span>
-<span><span class="va">pet</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_pet.html">ck_pet</a></span><span class="op">(</span><span class="va">tmin_long</span>, <span class="va">tmax_long</span>, lat <span class="op">=</span> <span class="fl">51.5</span>, dates <span class="op">=</span> <span class="va">dates_long</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># The default is the log-logistic of Vicente-Serrano et al. (2010); the GEV</span></span>
-<span><span class="co"># is the choice of Stagge et al. (2015) for Europe.</span></span>
-<span><span class="va">spei</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_spei.html">ck_spei</a></span><span class="op">(</span><span class="va">precip</span>, <span class="va">pet</span><span class="op">$</span><span class="va">value</span>, <span class="va">dates_long</span>, scale <span class="op">=</span> <span class="fl">3</span>, distribution <span class="op">=</span> <span class="st">"gev"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">spei</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period      value index          unit</span></span>
-<span><span class="co">#&gt;  2015-03-01 -0.3242512  spei dimensionless</span></span>
-<span><span class="co">#&gt;  2015-04-01  0.5646723  spei dimensionless</span></span>
-<span><span class="co">#&gt;  2015-05-01  0.6023488  spei dimensionless</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="what-wine-regions-does-a-climate-support">What wine regions does a climate support?<a class="anchor" aria-label="anchor" href="#what-wine-regions-does-a-climate-support"></a>
-</h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The Huglin heliothermal index classifies grape-growing potential:</span></span>
-<span><span class="co"># &lt; 1500: too cool for viticulture</span></span>
-<span><span class="co"># 1500-1800: cool climate (Champagne, Mosel)</span></span>
-<span><span class="co"># 1800-2100: temperate (Burgundy, Oregon)</span></span>
-<span><span class="co"># 2100-2400: warm (Bordeaux, Napa)</span></span>
-<span><span class="co"># &gt; 2400: hot (Barossa, Southern Spain)</span></span>
-<span></span>
-<span><span class="va">dates_gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-04-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-09-30"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">tmin_gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates_gs</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fl">12</span>, sd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">tmax_gs</span> <span class="op">&lt;-</span> <span class="va">tmin_gs</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates_gs</span><span class="op">)</span>, <span class="fl">8</span>, <span class="fl">15</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/ck_huglin.html">ck_huglin</a></span><span class="op">(</span><span class="va">tmin_gs</span>, <span class="va">tmax_gs</span>, <span class="va">dates_gs</span>, lat <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period    value  index        unit</span></span>
-<span><span class="co">#&gt;  2024-01-01 1976.338 huglin degree-days</span></span>
-<span></span>
-<span><span class="co"># Winkler index (wine region classification): April to October, or October to</span></span>
-<span><span class="co"># April with a southern latitude such as lat = -35</span></span>
-<span><span class="va">dates_wk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-04-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-10-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">tavg_wk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates_wk</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fl">17</span>, sd <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_winkler.html">ck_winkler</a></span><span class="op">(</span><span class="va">tavg_wk</span>, <span class="va">dates_wk</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period    value   index        unit</span></span>
-<span><span class="co">#&gt;  2024-01-01 1481.527 winkler degree-days</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="when-did-frost-season-start-and-end">When did frost season start and end?<a class="anchor" aria-label="anchor" href="#when-did-frost-season-start-and-end"></a>
-</h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dates_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="fl">364</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">tmin_year</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">10</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">dates_year</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.08</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">365</span>, sd <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/ck_last_frost.html">ck_last_frost</a></span><span class="op">(</span><span class="va">tmin_year</span>, <span class="va">dates_year</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      period value       date      index        unit</span></span>
-<span><span class="co">#&gt;  2024-01-01   177 2024-06-25 last_frost day of year</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/ck_first_frost.html">ck_first_frost</a></span><span class="op">(</span><span class="va">tmin_year</span>, <span class="va">dates_year</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="how-dangerous-is-a-heatwave">How dangerous is a heatwave?<a class="anchor" aria-label="anchor" href="#how-dangerous-is-a-heatwave"></a>
-</h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Heat index = apparent temperature from T + RH. Above ~40C is dangerous.</span></span>
-<span><span class="fu"><a href="reference/ck_heat_index.html">ck_heat_index</a></span><span class="op">(</span>tavg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">33</span>, <span class="fl">36</span>, <span class="fl">39</span><span class="op">)</span>, humidity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">55</span>, <span class="fl">50</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     value      index unit</span></span>
-<span><span class="co">#&gt;  32.83203 heat_index   °C</span></span>
-<span><span class="co">#&gt;  37.81307 heat_index   °C</span></span>
-<span><span class="co">#&gt;  43.13664 heat_index   °C</span></span>
-<span><span class="co">#&gt;  45.77358 heat_index   °C</span></span>
-<span></span>
-<span><span class="co"># Wind chill for cold conditions</span></span>
-<span><span class="fu"><a href="reference/ck_wind_chill.html">ck_wind_chill</a></span><span class="op">(</span>tavg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="op">-</span><span class="fl">10</span>, <span class="op">-</span><span class="fl">15</span><span class="op">)</span>, wind_speed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Fire weather risk</span></span>
-<span><span class="fu"><a href="reference/ck_fire_danger.html">ck_fire_danger</a></span><span class="op">(</span>tavg <span class="op">=</span> <span class="fl">35</span>, humidity <span class="op">=</span> <span class="fl">15</span>, wind_speed <span class="op">=</span> <span class="fl">30</span>, precip <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level3">
-<h3 id="is-it-getting-warmer">Is it getting warmer?<a class="anchor" aria-label="anchor" href="#is-it-getting-warmer"></a>
-</h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Sixty years of synthetic data with 0.3 degrees C of warming a decade</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"1961-01-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-12-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
-<span><span class="va">warming</span> <span class="op">&lt;-</span> <span class="fl">0.03</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">dates</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1961</span><span class="op">)</span></span>
-<span><span class="va">season</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">dates</span>, <span class="st">"%j"</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">15</span><span class="op">)</span> <span class="op">/</span> <span class="fl">365</span><span class="op">)</span></span>
-<span><span class="va">tmin</span> <span class="op">&lt;-</span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">7</span> <span class="op">*</span> <span class="va">season</span> <span class="op">+</span> <span class="va">warming</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">tmax</span> <span class="op">&lt;-</span> <span class="va">tmin</span> <span class="op">+</span> <span class="fl">9</span></span>
-<span></span>
-<span><span class="co"># Any index series goes straight into a Mann-Kendall test with Sen's slope.</span></span>
-<span><span class="co"># "pw" pre-whitening keeps serial correlation from faking a trend.</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span>, <span class="fu"><a href="reference/ck_txx.html">ck_txx</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_trend.html">ck_trend</a></span><span class="op">(</span><span class="va">x</span>, correction <span class="op">=</span> <span class="st">"pw"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"index"</span>, <span class="st">"n"</span>, <span class="st">"p_value"</span>, <span class="st">"slope"</span>,</span>
-<span>                                   <span class="st">"slope_lower"</span>, <span class="st">"slope_upper"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;       index  n  p_value  slope slope_lower slope_upper            unit</span></span>
-<span><span class="co">#&gt;  frost_days 60 0.004824 -6.542      -7.436      -5.714 days per decade</span></span>
-<span><span class="co">#&gt;         txx 60 0.000776  0.275       0.135       0.425   °C per decade</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="removing-the-in-base-bias-with-the-zhang-2005-bootstrap">Removing the in-base bias with the Zhang (2005) bootstrap<a class="anchor" aria-label="anchor" href="#removing-the-in-base-bias-with-the-zhang-2005-bootstrap"></a>
-</h3>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Inside the reference period, each year biases its own threshold.</span></span>
-<span><span class="co"># bootstrap = TRUE applies Zhang (2005) leave-one-out resampling.</span></span>
-<span><span class="fu"><a href="reference/ck_tx10p.html">ck_tx10p</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span>, ref_start <span class="op">=</span> <span class="fl">1961L</span>, ref_end <span class="op">=</span> <span class="fl">1990L</span>, bootstrap <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="operational-heatwave-intensity-excess-heat-factor">Operational heatwave intensity (Excess Heat Factor)<a class="anchor" aria-label="anchor" href="#operational-heatwave-intensity-excess-heat-factor"></a>
-</h3>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># EHF: 3-day mean anomaly above the 95th percentile + acclimatisation.</span></span>
-<span><span class="co"># Australian BoM operational metric; positive EHF = heatwave conditions.</span></span>
-<span><span class="fu"><a href="reference/ck_ehf.html">ck_ehf</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">dates</span>, ref_start <span class="op">=</span> <span class="fl">1961L</span>, ref_end <span class="op">=</span> <span class="fl">1990L</span>, stat <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_ehf.html">ck_ehf</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">dates</span>, stat <span class="op">=</span> <span class="st">"n_positive"</span><span class="op">)</span>    <span class="co"># heatwave-condition day count</span></span>
-<span><span class="fu"><a href="reference/ck_ehf.html">ck_ehf</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">dates</span>, stat <span class="op">=</span> <span class="st">"sum_positive"</span><span class="op">)</span>  <span class="co"># severity-weighted total</span></span>
-<span><span class="fu"><a href="reference/ck_ehf.html">ck_ehf</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">dates</span>, stat <span class="op">=</span> <span class="st">"max"</span>, season <span class="op">=</span> <span class="st">"july_june"</span><span class="op">)</span> <span class="co"># southern summers whole</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="fao-56-penman-monteith-reference-evapotranspiration">FAO-56 Penman-Monteith reference evapotranspiration<a class="anchor" aria-label="anchor" href="#fao-56-penman-monteith-reference-evapotranspiration"></a>
-</h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># ck_pet() is Hargreaves (Tmin / Tmax / lat). ck_pet_pm() is FAO-56</span></span>
-<span><span class="co"># Penman-Monteith with optional humidity, wind, Rs, and elevation.</span></span>
-<span><span class="fu"><a href="reference/ck_pet_pm.html">ck_pet_pm</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">tmax</span>, lat <span class="op">=</span> <span class="fl">45</span>, dates <span class="op">=</span> <span class="va">dates</span>,</span>
-<span>          elev <span class="op">=</span> <span class="fl">200</span>, wind <span class="op">=</span> <span class="fl">2.5</span>,</span>
-<span>          rh_min <span class="op">=</span> <span class="va">rh_min</span>, rh_max <span class="op">=</span> <span class="va">rh_max</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="computing-indices-programmatically">Computing indices programmatically<a class="anchor" aria-label="anchor" href="#computing-indices-programmatically"></a>
-</h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># ck_compute() dispatches on a string index name. Useful in loops or apps.</span></span>
-<span><span class="va">weather</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  dates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="fl">364</span>,</span>
-<span>  tmin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">365</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">15</span> <span class="op">+</span> <span class="fl">2</span>,</span>
-<span>  tmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">365</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">15</span> <span class="op">+</span> <span class="fl">12</span>,</span>
-<span>  precip <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fl">365</span>, shape <span class="op">=</span> <span class="fl">0.5</span>, rate <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Compute any index by name</span></span>
-<span><span class="fu"><a href="reference/ck_compute.html">ck_compute</a></span><span class="op">(</span><span class="va">weather</span>, <span class="st">"frost_days"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/ck_compute.html">ck_compute</a></span><span class="op">(</span><span class="va">weather</span>, <span class="st">"total_precip"</span>, period <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># See all available indices</span></span>
-<span><span class="fu"><a href="reference/ck_available.html">ck_available</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                index      category          unit</span></span>
-<span><span class="co">#&gt;           frost_days   temperature          days</span></span>
-<span><span class="co">#&gt;             ice_days   temperature          days</span></span>
-<span><span class="co">#&gt;          summer_days   temperature          days</span></span>
-<span><span class="co">#&gt;      tropical_nights   temperature          days</span></span>
-<span><span class="co">#&gt; ...</span></span></code></pre></div>
-<hr>
-</div>
+<ul>
+<li>Alexander, L. V., Zhang, X., Peterson, T. C. et al. (2006). Global observed changes in daily climate extremes of temperature and precipitation. <em>Journal of Geophysical Research: Atmospheres</em>, 111(D5), D05109. <a href="https://doi.org/10.1029/2005JD006290" class="external-link">doi:10.1029/2005JD006290</a>. Applied the indices worldwide, for 1951 to 2003.</li>
+<li>Zhang, X., Alexander, L., Hegerl, G. C. et al. (2011). Indices for monitoring changes in extremes based on daily temperature and precipitation data. <em>WIREs Climate Change</em>, 2(6), 851-870. <a href="https://doi.org/10.1002/wcc.147" class="external-link">doi:10.1002/wcc.147</a>. A review of the indices and of the pitfalls in computing them.</li>
+<li>Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding inhomogeneity in percentile-based indices of temperature extremes. <em>Journal of Climate</em>, 18(11), 1641-1651. <a href="https://doi.org/10.1175/JCLI3366.1" class="external-link">doi:10.1175/JCLI3366.1</a>. Why percentile indices jump at the edge of the reference period, and the cure that <code>bootstrap = TRUE</code> applies.</li>
+<li>Nairn, J. R. and Fawcett, R. J. B. (2015). The Excess Heat Factor: a metric for heatwave intensity and its use in classifying heatwave severity. <em>International Journal of Environmental Research and Public Health</em>, 12(1), 227-253. <a href="https://doi.org/10.3390/ijerph120100227" class="external-link">doi:10.3390/ijerph120100227</a>. The method behind <code><a href="reference/ck_ehf.html">ck_ehf()</a></code>.</li>
+</ul>
+<p>The help page of each index gives its source, where it has one. A <a href="https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf" class="external-link">working paper</a> describes the package, and <code>citation("climatekit")</code> has the reference for it.</p>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
@@ -849,55 +538,41 @@
 </colgroup>
 <thead><tr>
 <th>Package</th>
-<th>Description</th>
+<th>What it adds</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/charlescoverdale/readnoaa" class="external-link"><code>readnoaa</code></a></td>
-<td>NOAA weather and climate data (pairs with climatekit for data acquisition)</td>
+<td><a href="https://github.com/charlescoverdale/readnoaa" class="external-link">readnoaa</a></td>
+<td>Daily weather from more than 100,000 stations, in the shape climatekit wants</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/carbondata" class="external-link"><code>carbondata</code></a></td>
-<td>Carbon market data (EU/UK ETS, voluntary registries)</td>
+<td><a href="https://CRAN.R-project.org/package=heatwaveR" class="external-link">heatwaveR</a></td>
+<td>Heatwaves and cold spells in the sea and the air, one event at a time</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/cer" class="external-link"><code>cer</code></a></td>
-<td>Clean Energy Regulator data (Australia)</td>
+<td><a href="https://CRAN.R-project.org/package=cffdrs" class="external-link">cffdrs</a></td>
+<td>The Canadian Forest Fire Danger Rating System</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/aemo" class="external-link"><code>aemo</code></a></td>
-<td>Australian Energy Market Operator data</td>
+<td><a href="https://CRAN.R-project.org/package=terra" class="external-link">terra</a></td>
+<td>Maps and grids: <code><a href="reference/ck_apply_grid.html">ck_apply_grid()</a></code> runs an index of one variable over every cell</td>
+</tr>
+<tr>
+<td><a href="https://github.com/charlescoverdale/carbondata" class="external-link">carbondata</a></td>
+<td>Prices and emissions in carbon markets</td>
 </tr>
 </tbody>
 </table>
-<hr>
 </div>
 <div class="section level2">
-<h2 id="migrating-from-climdexpcic">Migrating from <code>climdex.pcic</code>
-<a class="anchor" aria-label="anchor" href="#migrating-from-climdexpcic"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p><code>climdex.pcic</code> was the standard R implementation of the canonical ETCCDI 27 until it was archived from CRAN in 2023. <code>climatekit</code> covers the same set with a simpler interface:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># climdex.pcic</span></span>
-<span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu">climdexInput.raw</span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, <span class="va">...</span>, base.range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1961</span>, <span class="fl">1990</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fd</span> <span class="op">&lt;-</span> <span class="fu">climdex.fd</span><span class="op">(</span><span class="va">ci</span><span class="op">)</span>        <span class="co"># named numeric vector</span></span>
-<span></span>
-<span><span class="co"># climatekit</span></span>
-<span><span class="va">fd</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_frost_days.html">ck_frost_days</a></span><span class="op">(</span><span class="va">tmin</span>, <span class="va">dates</span><span class="op">)</span>   <span class="co"># tidy data frame</span></span></code></pre></div>
-<p>See <code><a href="articles/climdex-migration.html">vignette("climdex-migration", package = "climatekit")</a></code> for the full function-name crosswalk and interface-shift notes.</p>
+<p>MIT. The weather in the examples is from NOAA’s Global Historical Climatology Network Daily. Please report problems at <a href="https://github.com/charlescoverdale/climatekit/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
+<h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
 </h2>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"climatekit"</span><span class="op">)</span></span></code></pre></div>
-<p>For academic use, also cite Alexander et al. (2006) and Zhang et al. (2011) (canonical ETCCDI), and Zhang et al. (2005) if you use the in-base bootstrap. <code>inst/CITATION</code> and <code>CITATION.cff</code> carry the bibentries.</p>
-</div>
-<div class="section level2">
-<h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a>
-</h2>
-<p>Please report bugs or requests at <a href="https://github.com/charlescoverdale/climatekit/issues" class="external-link uri">https://github.com/charlescoverdale/climatekit/issues</a>.</p>
-<p>r, r-package, climate-indices, etccdi, climate-extremes, temperature-extremes, precipitation-extremes, heatwave, cold-wave, drought, spi, spei, evapotranspiration, penman-monteith, frost-days, growing-degree-days, climate-change, climatology</p>
+<p>climate indices, climate extremes, ETCCDI, ET-SCI, frost days, heatwave, excess heat factor, drought, SPI, SPEI, evapotranspiration, growing degree days, climate change</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

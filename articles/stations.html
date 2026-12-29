@@ -68,7 +68,7 @@ standard set, the 27 ETCCDI indices plus heatwave, drought and
 agroclimatic families, from plain vectors of daily temperature and
 rainfall. It makes no API calls of its own, so the data here comes from
 NOAA’s GHCN-Daily archive through <a href="https://charlescoverdale.github.io/readnoaa/" class="external-link">readnoaa</a>. The
-records here were downloaded on 26 December 2026 from GHCN-Daily version
+records here were downloaded on 28 December 2026 from GHCN-Daily version
 3.35 and run to the end of 2025.</p>
 <p>This article tells five stories with five long station records. Each
 starts from the climatekit call that makes its index. The chart styling
@@ -128,10 +128,10 @@ recover from the heat of the day.</p>
 <div class="section level2">
 <h2 id="new-yorks-frosts-are-disappearing">2. New York’s frosts are disappearing<a class="anchor" aria-label="anchor" href="#new-yorks-frosts-are-disappearing"></a>
 </h2>
-<p>Central Park has one of the longest unbroken weather records in the
-United States: every day since 1869. Count the frost days, when the
-minimum falls below 0°C, and a winter now looks nothing like one in the
-1870s.</p>
+<p>Central Park has one of the longest weather records in the United
+States, and not a day has been missed since 1870. Count the frost days,
+when the minimum falls below 0°C, and a winter now looks nothing like
+one in the 1870s.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nyc</span> <span class="op">&lt;-</span> <span class="fu">station_days</span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"1869-01-01"</span><span class="op">)</span></span>
 <span></span>
@@ -145,7 +145,7 @@ minimum falls below 0°C, and a winter now looks nothing like one in the
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`1870-99` <span class="op">=</span> <span class="va">early</span>, `1996-2025` <span class="op">=</span> <span class="va">late</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   1870-99 1996-2025 </span></span>
 <span><span class="co">#&gt;        89        59</span></span></code></pre></div>
-<p><img src="figures/stations-nyc-chart-1.png" alt="Bar chart of frost days a year in Central Park, New York, 1869 to 2025. A line marks the 30-year average at each end: 89 a year in 1870 to 1899 and 59 in 1996 to 2025. The fewest was 23 in 2023." width="100%"></p>
+<p><img src="figures/stations-nyc-chart-1.png" alt="Bar chart of frost days a year in Central Park, New York, 1870 to 2025. A line marks the 30-year average at each end: 89 a year in 1870 to 1899 and 59 in 1996 to 2025. The fewest was 23 in 2023." width="100%"></p>
 <p>Over the last 30 years Central Park has averaged 59 frost days a
 year, against 89 in its first 30: 30 fewer, a fall of 34%. Single
 winters swing widely around that: 2023 had just 23. The frost-free
@@ -203,8 +203,8 @@ that arrives suddenly does more harm than heat people have had weeks to
 adjust to. Any day with a positive EHF is in a heatwave; summing those
 values over a year gives one measure of how much heatwave a place
 endured.</p>
-<p>Adelaide Airport has a complete record from 1956 that spans the
-reference period.</p>
+<p>Adelaide Airport has a nearly complete record from 1955 that spans
+the reference period.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">adl</span> <span class="op">&lt;-</span> <span class="fu">station_days</span><span class="op">(</span><span class="st">"ASN00023034"</span>, <span class="st">"1955-01-01"</span><span class="op">)</span></span>
 <span></span>
@@ -231,12 +231,11 @@ reference period.</p>
 worst heatwave years. The two worst stand well clear of the rest. In
 late January 2009 the airport passed 40°C on four days running, peaking
 at 44.0°C; a week later came the Black Saturday fires in Victoria. In
-2019 Adelaide had two heatwaves: on 24 January the airport reached
-45.8°C, its hottest day since records began there in 1955, and in
-December came three days above 42°C during the Black Summer fires.
-<code>stat = "n_positive"</code> counts heatwave days instead, and
-<code>stat = "max"</code> returns each year’s single most intense
-day.</p>
+2019 the airport reached 45.8°C on 24 January, its hottest day since
+records began there in 1955, and December brought three days above 42°C
+during the Black Summer fires. <code>stat = "n_positive"</code> counts
+heatwave days instead, and <code>stat = "max"</code> returns each year’s
+single most intense day.</p>
 </div>
 <div class="section level2">
 <h2 id="melbournes-millennium-drought">5. Melbourne’s Millennium Drought<a class="anchor" aria-label="anchor" href="#melbournes-millennium-drought"></a>

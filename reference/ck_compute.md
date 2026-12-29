@@ -27,9 +27,8 @@ ck_compute(data, index, ...)
   [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
   to see valid names.
 
-  Where ETCCDI and ET-SCI share an acronym, `climatekit` follows the
-  meaning its own `ck_*` function carries: `"cwd"` is ET-SCI cold-wave
-  duration
+  Two acronyms each stand for two indices, and `climatekit` follows the
+  meaning its own `ck_*` function carries: `"cwd"` is cold-wave duration
   ([`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)),
   not ETCCDI consecutive wet days, and `"cdd"` is ETCCDI consecutive dry
   days

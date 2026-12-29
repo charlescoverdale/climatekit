@@ -40,8 +40,7 @@ ck_cwm(
 
 - min_spell:
 
-  Integer. Minimum spell length in days (default 3, the ET-SCI
-  standard).
+  Integer. Minimum spell length in days (default 3, as for heatwaves).
 
 - mode:
 

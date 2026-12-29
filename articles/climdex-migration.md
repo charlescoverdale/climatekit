@@ -1,16 +1,20 @@
 # Migrating from climdex.pcic
 
 `climdex.pcic` (Pacific Climate Impacts Consortium) was for many years
-the standard R implementation of the ETCCDI canonical 27 indices. It was
-archived from CRAN in 2023. `climatekit` covers the same ETCCDI 27 plus
-the ET-SCI heatwave family, on a tidy data-frame interface with no
-compiled code. This vignette walks through what changes when you
-migrate.
+the standard R implementation of the 27 ETCCDI indices. It was archived
+from CRAN in 2023 and is maintained on
+[GitHub](https://github.com/pacificclimate/climdex.pcic). `climatekit`
+covers the same 27 plus the ET-SCI heatwave family, on a tidy data-frame
+interface with no compiled code. This vignette walks through what
+changes when you migrate.
 
 ## Function-name crosswalk
 
-Every ETCCDI 27 index in `climdex.pcic` maps to a `climatekit` function.
-The function names mirror the canonical ETCCDI codes where possible.
+Every ETCCDI index in `climdex.pcic` maps to a `climatekit` function.
+Some functions take the name of the code
+([`ck_txx()`](https://charlescoverdale.github.io/climatekit/reference/ck_txx.md))
+and others a plain name
+([`ck_frost_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_frost_days.md)).
 
 | ETCCDI code | climdex.pcic | climatekit |
 |:---|:---|:---|
@@ -38,14 +42,14 @@ The function names mirror the canonical ETCCDI codes where possible.
 | Rnnmm | `climdex.rnnmm(threshold = nn)` | `ck_heavy_precip(threshold = nn)` |
 | CDD | `climdex.cdd()` | [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md) |
 | CWD | `climdex.cwd()` | [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md) |
-| R95p | `climdex.r95p()` / `climdex.r95ptot()` | [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md) |
-| R99p | `climdex.r99p()` / `climdex.r99ptot()` | [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md) |
+| R95p | `climdex.r95ptot()` | [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md) |
+| R99p | `climdex.r99ptot()` | [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md) |
 | PRCPTOT | `climdex.prcptot()` | [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md) |
 
 Two rows above are acronym traps.
 [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)
-is **not** the CWD in that table: it is the ET-SCI cold-wave duration
-index, and ETCCDI consecutive wet days is
+is **not** the CWD in that table: it is cold-wave duration, and ETCCDI
+consecutive wet days is
 [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md).
 Likewise
 [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.md)
@@ -63,14 +67,14 @@ Beyond ETCCDI 27, `climatekit` also exposes the ET-SCI heatwave family
 [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md),
 [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md),
 [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md))
-and the cold-wave duals
+and its mirror image for cold waves
 ([`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
 etc.), agroclimatic indices (Huglin, Winkler, Branas), drought indices
 (SPI, SPEI), and comfort indices (heat index, humidex, wind chill).
 
 [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md)
-returns an audit table that maps every ETCCDI code to its `climatekit`
-function in one place.
+returns a table that maps every ETCCDI code to its `climatekit`
+function.
 
 ## Interface shifts
 
@@ -92,22 +96,28 @@ fd <- climdex.fd(ci)
 fd <- ck_frost_days(tmin, dates)
 ```
 
-**Outputs.** `climdex.pcic` returns a numeric vector indexed by year (or
+**Outputs.** `climdex.pcic` returns a numeric vector named by year (or
 month). `climatekit` returns a tidy data frame with `period`, `value`,
 `index`, and `unit` columns:
 
 ``` r
 
 ck_frost_days(tmin, dates)
-#> # period       value index        unit
-#> # 2020-01-01      72 frost_days   days
-#> # 2021-01-01      68 frost_days   days
-#> # ...
+#>       period value      index unit
+#> 1 1950-01-01    75 frost_days days
+#> 2 1951-01-01    69 frost_days days
+#> ...
 ```
 
 The tidy shape composes directly with
 [`rbind()`](https://rdrr.io/r/base/cbind.html), `ggplot2`, and
 downstream tabulation. No reshaping needed.
+
+**Annual or monthly.** `climatekit` gives annual values unless you pass
+`period = "monthly"`. `climdex.pcic` does the opposite for the indices
+that have both (TXx, TNx, TXn, TNn, TX10p, TN10p, TX90p, TN90p, DTR,
+RX1day and RX5day): it gives monthly values unless you pass
+`freq = "annual"`.
 
 **Reference period.** The percentile-based indices
 ([`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md),
@@ -164,8 +174,8 @@ they fall in, which is `spells.can.span.years = TRUE`; for those two,
 the `climdex.pcic` default is `FALSE`.
 
 **Spell-counting conventions.** Both packages use 6 days minimum for
-WSDI / CSDI. `climatekit`’s ET-SCI heatwave family uses 3 days minimum
-(`min_spell = 3L`), matching ET-SCI / `climpact`.
+WSDI / CSDI. The heatwave family uses 3 days minimum (`min_spell = 3L`),
+as `climpact` does.
 
 ## Sanity-check workflow
 
@@ -176,7 +186,7 @@ against your previous `climdex.pcic` runs at the annual scale:
 
 # Old climdex.pcic outputs
 old_fd <- climdex.fd(ci)
-old_txx <- climdex.txx(ci)
+old_txx <- climdex.txx(ci, freq = "annual")
 
 # New climatekit outputs
 new_fd  <- ck_frost_days(tmin, dates)
@@ -187,10 +197,10 @@ all.equal(as.numeric(old_fd), new_fd$value)
 all.equal(as.numeric(old_txx), new_txx$value)
 ```
 
-In tests on a complete simulated record, the 27 indices agreed to
-rounding error once the options below were set to match (the
-percentile-day indices were compared month by month). Where results
-differ, check these first:
+On the daily record of Central Park in New York, 1950 to 2024, the 27
+indices agree to rounding error once the options below are set to match,
+except for ties (point 3). The four percentile-day indices were compared
+month by month. Where results differ, check these first:
 
 1.  **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p;
     `center.mean.on.last.day = TRUE` in `climdex.rx5day()`;
@@ -202,30 +212,41 @@ differ, check these first:
     computed over whatever days were present).
     [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
     shows which periods pass, and
-    `options(climatekit.missing = "ignore")` turns the rule off. Two
+    `options(climatekit.missing = "ignore")` turns the rule off. Three
     differences remain in periods that pass. `climdex.rx5day()` counts a
     missing day as 0 mm, while
     [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md)
-    leaves out five-day totals that contain one. In the Southern
-    Hemisphere, `climdex.gsl()` applies only the 15-day limit, while
+    leaves out five-day totals that contain one. Inside the reference
+    period, the bootstrap in `climdex.pcic` counts a missing day as a
+    day that did not cross the threshold, which lowers TX10p, TN10p,
+    TX90p and TN90p for that month, while `climatekit` leaves the day
+    out of both sides of the percentage. In the Southern Hemisphere,
+    `climdex.gsl()` applies only the 15-day limit, while
     [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
     applies the monthly one too.
-3.  **Ties.** A day that equals its percentile threshold exactly can
-    count as an exceedance in `climdex.pcic`, whose thresholds are
-    sometimes off in the last binary digit. This can move a monthly
-    percentage by one day.
+3.  **Ties.** A day that equals its percentile threshold exactly is not
+    beyond it, but it can count as beyond it in `climdex.pcic`, whose
+    thresholds are sometimes off in the last binary digit. This can move
+    a monthly percentage by a day or two. At Central Park it changed 22
+    of 900 months of TX10p, 1 of TN10p, and none of TX90p or TN90p.
 
 ## See also
 
-- [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md):
-  canonical ETCCDI 27 audit table.
-- [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
+- [`?ck_etccdi_27`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md):
+  the 27 ETCCDI codes and the function for each.
+- [`?ck_catalogue`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
   and
-  [`ck_browse()`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.md):
-  full implementation catalogue and filter.
+  [`?ck_browse`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.md):
+  every index in the package, whole or filtered.
+- Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding
+  inhomogeneity in percentile-based indices of temperature extremes.
+  *Journal of Climate*, 18(11), 1641-1651.
+  [doi:10.1175/JCLI3366.1](https://doi.org/10.1175/JCLI3366.1).
 - Alexander, L. V. et al. (2006). Global observed changes in daily
   climate extremes of temperature and precipitation. *Journal of
-  Geophysical Research: Atmospheres*, 111(D5). .
+  Geophysical Research: Atmospheres*, 111(D5).
+  [doi:10.1029/2005JD006290](https://doi.org/10.1029/2005JD006290).
 - Zhang, X. et al. (2011). Indices for monitoring changes in extremes
   based on daily temperature and precipitation data. *WIREs Climate
-  Change*, 2(6), 851-870. .
+  Change*, 2(6), 851-870.
+  [doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147).

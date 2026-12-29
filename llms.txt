@@ -11,101 +11,63 @@ stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-A technical working paper for this package can be found
-[here](https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf).
+**climatekit** turns daily weather records into climate indices: frost
+days, heatwaves, droughts, growing seasons and 50 more.
 
-An R package for computing climate indices from daily weather
-observations. Takes vectors of temperature, precipitation, humidity, and
-wind data and returns tidy data frames: no file wrangling, no class
-coercion, no API calls.
+## Seventy-five years of weather is a lot of rows
 
-## What are climate indices?
+A weather station writes down the same few numbers every day: the
+highest temperature, the lowest, and the rain. Seventy-five years of
+that is more than 27,000 rows, and nobody can read a trend in them.
 
-Standardised summary statistics that compress daily weather observations
-into measures like frost-day counts, growing-season length, drought
-severity, and heat-index exceedances. The definitions come from
-international bodies (WMO ETCCDI 27, ET-SCI extensions) and from
-individual research communities (SPI / SPEI for drought, Huglin /
-Winkler for viticulture).
+A climate index boils those rows down to one number a year that means
+something. How many nights froze? How long was the longest dry spell?
+How hot was the worst heatwave? Two expert teams working under the World
+Meteorological Organization have written down exact definitions, so that
+an answer from Kenya can be set beside one from Kent:
 
-## Getting started: where to get the data
+- **ETCCDI**, the Expert Team on Climate Change Detection and Indices,
+  has the best known set: 27 indices of extreme heat, cold and rain
+- **ET-SCI**, the Expert Team on Sector-specific Climate Indices, added
+  others for health, farming and water, such as heatwaves
 
-You bring the data, `climatekit` does the maths. If you already have a
-CSV:
+The definitions look simple until you compute them. What happens to a
+dry spell that runs over New Year? Is a missing day a day without frost?
+Which part of the year is summer in Adelaide? Two scripts that answer
+these differently give different climates. `climatekit` follows the
+published definitions, says what it does in each case, and works on
+ordinary columns of a data frame.
+
+## How is this different from what already exists?
+
+Each index is one function. Give it numbers and dates, and it returns a
+data frame:
 
 ``` r
 
-library(climatekit)
-weather <- read.csv("my_weather_station.csv")
-weather$date <- as.Date(weather$date)  # read.csv() gives text; dates must be Dates
 ck_frost_days(weather$tmin, weather$date)
 ```
 
-If you don’t have data yet, pair with
-[`readnoaa`](https://github.com/charlescoverdale/readnoaa) for free NOAA
-daily observations from 100,000+ stations. No API key:
+R has several good packages for this, and the best choice depends on the
+job:
 
-``` r
+| Package | What it is best at |
+|----|----|
+| [climdex.pcic](https://github.com/pacificclimate/climdex.pcic) | The long-standing code for the 27 ETCCDI indices. Data go into an object of its own first. It left CRAN in 2023 and is maintained on GitHub |
+| [climpact](https://github.com/ARCCSS-extremes/climpact) | The ET-SCI indices, with an app you can use without writing code. On GitHub |
+| [ClimInd](https://CRAN.R-project.org/package=ClimInd) | 138 indices, including snow, wind and cloud. Last updated in 2021 |
+| [SPEI](https://CRAN.R-project.org/package=SPEI) | Drought indices, with more ways of fitting them, by the authors of the SPEI |
+| [xclim](https://github.com/Ouranosinc/xclim) | More than 180 indicators and large gridded data sets, in Python |
 
-install.packages("readnoaa")  # or devtools::install_github("charlescoverdale/readnoaa")
-library(readnoaa)
-library(climatekit)
-
-# Step 1: Find a station near you
-noaa_nearby(lat = 51.5, lon = -0.1, radius_km = 25)
-#>        station                    name latitude longitude distance_km
-#>   UKE00105915     LONDON WEATHER CENTRE   51.517    -0.117        1.4
-
-# Step 2: Download daily data
-weather <- noaa_daily("UKE00105915", "2020-01-01", "2024-12-31",
-                      datatypes = c("TMAX", "TMIN", "PRCP"))
-
-# Step 3: Compute indices
-ck_frost_days(weather$tmin, weather$date, period = "annual")
-ck_spi(weather$prcp, weather$date, scale = 3)
-ck_heating_degree_days((weather$tmax + weather$tmin) / 2, weather$date)
-```
-
-### Common data sources
-
-| Region | Source | Coverage | Access |
-|----|----|----|----|
-| Global | [NOAA GHCNd](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | 100,000+ stations worldwide | Free, no key. Use [`readnoaa`](https://github.com/charlescoverdale/readnoaa) |
-| Global | [ERA5 reanalysis](https://cds.climate.copernicus.eu/) | Gridded, 0.25° resolution, 1940–present | Free, requires CDS account |
-| UK | [Met Office MIDAS](https://catalogue.ceda.ac.uk/uuid/dbd451271eb04662beade68da43546e1) | ~1,000 UK stations, daily | Free via CEDA, requires registration |
-| Europe | [ECA&D](https://www.ecad.eu/) | 20,000+ stations across Europe | Free download |
-| US | [ACIS (RCC)](https://www.rcc-acis.org/) | All US cooperative & ASOS stations | Free, no key |
-| Australia | Bureau of Meteorology (bom.gov.au/climate/data) | All BoM stations, daily | Free download |
-
-------------------------------------------------------------------------
-
-## Why does this package exist?
-
-R has the methods scattered across packages with incompatible
-interfaces:
-
-| Package | Coverage | Limitation |
-|----|----|----|
-| `ClimInd` | Multi-family climate indices | Returns raw vectors with no metadata, dates, or units |
-| `climdex.pcic` (archived from CRAN, 2023) | 27 ETCCDI core indices | Requires a custom `climdexInput` S4 object |
-| `SPEI` | SPI + SPEI drought indices | Single-purpose |
-| `heatwaveR` | Marine + atmospheric heatwaves | Single-purpose |
-| `weathermetrics` | Unit conversions + heat index | No climate indices |
-
-`climatekit` replaces these with a single interface: vectors in, tidy
-data frames out, 50+ indices spanning temperature, precipitation,
-drought, agroclimatic, and comfort categories.
-
-``` r
-
-library(climatekit)
-ck_frost_days(tmin, dates)                      # data.frame
-ck_spi(precip, dates, scale = 3)                # data.frame
-ck_growing_degree_days(tavg, dates, base = 10)  # data.frame
-ck_huglin(tmin, tmax, dates, lat = 45)          # data.frame
-```
-
-------------------------------------------------------------------------
+`climatekit` is for the case in between: an analyst with a table of
+daily weather who wants standard indices from CRAN, a trend test and a
+check for missing days, without learning a new class of object. The 27
+ETCCDI indices have been compared with climdex.pcic on the record below:
+once the same options are set they agree, except in a few months with a
+day exactly on a percentile threshold.
+[`vignette("climdex-migration")`](https://charlescoverdale.github.io/climatekit/articles/climdex-migration.md)
+lists where the defaults differ, and how each package treats a missing
+day.
 
 ## Installation
 
@@ -114,416 +76,328 @@ ck_huglin(tmin, tmax, dates, lat = 45)          # data.frame
 install.packages("climatekit")
 
 # Or install the development version from GitHub
-# install.packages("devtools")
-devtools::install_github("charlescoverdale/climatekit")
+# install.packages("pak")
+pak::pak("charlescoverdale/climatekit")
 ```
 
-------------------------------------------------------------------------
-
-## Functions
-
-### ETCCDI canonical 27
-
-The full ETCCDI core set (Alexander et al. 2006; Zhang et al. 2011) is
-implemented.
-[`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md)
-returns an audit table mapping every code to its `climatekit` function.
-
-| Code | Function | Description |
-|----|----|----|
-| FD | [`ck_frost_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_frost_days.md) | Days where Tmin \< 0 °C |
-| ID | [`ck_ice_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_ice_days.md) | Days where Tmax \< 0 °C |
-| SU | [`ck_summer_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_summer_days.md) | Days where Tmax \> 25 °C |
-| TR | [`ck_tropical_nights()`](https://charlescoverdale.github.io/climatekit/reference/ck_tropical_nights.md) | Days where Tmin \> 20 °C |
-| TXx | [`ck_txx()`](https://charlescoverdale.github.io/climatekit/reference/ck_txx.md) | Annual / monthly max of Tmax |
-| TNx | [`ck_tnx()`](https://charlescoverdale.github.io/climatekit/reference/ck_tnx.md) | Annual / monthly max of Tmin (warmest night) |
-| TXn | [`ck_txn()`](https://charlescoverdale.github.io/climatekit/reference/ck_txn.md) | Annual / monthly min of Tmax (coldest day) |
-| TNn | [`ck_tnn()`](https://charlescoverdale.github.io/climatekit/reference/ck_tnn.md) | Annual / monthly min of Tmin (coldest night) |
-| DTR | [`ck_diurnal_range()`](https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.md) | Mean daily temperature range |
-| GSL | [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md) | Growing season length |
-| TX10p | [`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md) | % cool days (calendar-day base, optional Zhang 2005 bootstrap) |
-| TN10p | [`ck_tn10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn10p.md) | % cool nights (calendar-day base, optional bootstrap) |
-| TX90p | [`ck_tx90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx90p.md) | % warm days (calendar-day base, optional bootstrap) |
-| TN90p | [`ck_tn90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn90p.md) | % warm nights (calendar-day base, optional bootstrap) |
-| WSDI | [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md) | Warm spell duration index |
-| CSDI | [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md) | Cold spell duration index |
-| RX1day | [`ck_max_1day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_1day_precip.md) | Max 1-day precipitation |
-| RX5day | [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md) | Max 5-day precipitation |
-| SDII | [`ck_precip_intensity()`](https://charlescoverdale.github.io/climatekit/reference/ck_precip_intensity.md) | Simple daily intensity index |
-| R10mm | [`ck_heavy_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_heavy_precip.md) (default 10) | Days with precip \>= 10 mm |
-| R20mm | [`ck_very_heavy_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_very_heavy_precip.md) (default 20) | Days with precip \>= 20 mm |
-| Rnnmm | `ck_heavy_precip(threshold = nn)` | Days with precip \>= nn mm |
-| CDD | [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md) | Max consecutive dry days |
-| CWD | [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md) | Max consecutive wet days |
-| R95p | [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md) | Total precip on very-wet days |
-| R99p | [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md) | Total precip on extremely-wet days |
-| PRCPTOT | [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md) | Annual wet-day precip total |
-
-### ET-SCI heatwave family
-
-Period of \>= 3 consecutive days with TX above the calendar-day 90th
-percentile, plus cold-wave duals (TN below 10th percentile). Each
-function takes `season = "calendar"`, `"july_june"` or climpact’s
-extended `"summer"` (`"winter"` for cold waves, both with `lat`), and
-counts a spell once, in the season it starts.
-
-| Code | Function | Description |
-|----|----|----|
-| HWN | [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md) | Number of distinct heatwave events |
-| HWF | [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md) | Total days inside heatwave events |
-| HWD | [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md) | Longest heatwave duration |
-| HWM | `ck_hwm(mode = "excess" / "absolute")` | Mean excess over the threshold, or mean event temperature |
-| HWA | `ck_hwa(mode = "excess" / "absolute")` | Peak excess over the threshold, or peak of the hottest event |
-| CWN | [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md) | Cold-wave number |
-| CWF | [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md) | Cold-wave frequency |
-| CWD | [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md) | Cold-wave duration (note: ETCCDI also uses “CWD” for consecutive wet days, which is `ck_wet_days`) |
-| CWM | [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md) | Cold-wave magnitude |
-| CWA | [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md) | Cold-wave amplitude |
-| EHF | [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md) | Excess Heat Factor (Nairn & Fawcett 2013) |
-
-### Drought, evapotranspiration
-
-| Function | Description |
-|----|----|
-| `ck_spi(distribution = "gamma" / "pearsonIII")` | Standardized Precipitation Index |
-| `ck_spei(distribution = "log-logistic" / "gev")` | Standardized Precipitation-Evapotranspiration Index |
-| [`ck_pet()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet.md) | Reference evapotranspiration (Hargreaves) |
-| [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md) | Reference evapotranspiration (FAO-56 Penman-Monteith) |
-
-### Agroclimatic, comfort, energy
-
-| Function | Description |
-|----|----|
-| `ck_huglin(lat)` | Huglin heliothermal index (viticulture) |
-| `ck_winkler(lat)` | Winkler index (wine region classification, NH or SH) |
-| `ck_branas(lat)` | Branas hydrothermal index (disease pressure) |
-| `ck_first_frost(lat)` | First autumn frost date (NH or SH) |
-| `ck_last_frost(lat)` | Last spring frost date (NH or SH) |
-| [`ck_growing_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_degree_days.md) | Accumulated GDD above base |
-| [`ck_heating_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_heating_degree_days.md) | Heating degree days |
-| [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.md) | Cooling degree days |
-| [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md) | Warm-spell days (series-quantile, simpler variant of WSDI) |
-| [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md) | Wind chill (Environment Canada / NWS) |
-| [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md) | Heat index (Rothfusz / NWS) |
-| [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md) | Canadian humidex |
-| [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md) | Simplified fire-danger proxy (use `cffdrs` for full FWI) |
-
-### Trends and data quality
-
-| Function | Description |
-|----|----|
-| `ck_trend(x, correction = "none" / "pw" / "tfpw" / "hamed_rao")` | Mann-Kendall test and Sen’s slope for any index series |
-| [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md) | Missing days per year or month, against the ETCCDI completeness rule |
-
-A missing day is not a dry or frost-free day: a month with more than 3
-missing days is `NA`, and so is a year with more than 15 or with any
-month that fails (the ETCCDI rule). Rows can be in any order; a missing
-or repeated date is an error. `options(climatekit.missing = "ignore")`
-turns this off.
-
-### Discovery, dispatch, gridded
-
-| Function | Description |
-|----|----|
-| [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md) | Canonical ETCCDI 27 audit table |
-| [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md) | Full implementation catalogue |
-| `ck_browse(sector, standard, search)` | Filter the catalogue |
-| `ck_compute(data, index, ...)` | Dispatch any index by name |
-| [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md), [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md) | Lightweight index lookups (all 54 indices) |
-| [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.md) | Celsius / Fahrenheit / Kelvin |
-| `ck_apply_grid(x, fun, dates, ...)` | Apply any function over a [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html) |
-| `ck_from_netcdf(path, var)` | Thin reader for netCDF input |
-
-------------------------------------------------------------------------
+This page describes the development version. Some results differ from
+version 0.2.4 on CRAN: see the [change
+log](https://charlescoverdale.github.io/climatekit/news/).
 
 ## Examples
 
-### How many frost days does a location get?
+All five use one record: Central Park in New York, every day from 1950
+to 2024. Its companion
+[readnoaa](https://github.com/charlescoverdale/readnoaa) downloads it
+from NOAA, the US weather agency, with no key:
 
 ``` r
 
 library(climatekit)
+library(readnoaa)
 
-# Daily minimum temperatures for a year
-dates <- as.Date("2024-01-01") + 0:364
-set.seed(42)
-tmin <- sin(seq(0, 2 * pi, length.out = 365)) * 15 + 2
-
-# Annual frost days
-ck_frost_days(tmin, dates)
-#>      period value      index unit
-#>  2024-01-01   167 frost_days days
-
-# Monthly breakdown
-ck_frost_days(tmin, dates, period = "monthly")
-#>      period value      index unit
-#>  2024-01-01     0 frost_days days
-#>  2024-02-01     0 frost_days days
-#>  2024-03-01     0 frost_days days
-#> ...
+weather <- noaa_daily("USW00094728", "1950-01-01", "2024-12-31",
+                      datatypes = c("TMAX", "TMIN", "PRCP"))
 ```
 
-------------------------------------------------------------------------
+Any table with a column of dates and columns of numbers will do.
+Temperatures are in degrees Celsius and rain is in millimetres.
 
-### How much heating energy does a building need?
+### 1. Is New York losing its frosty nights?
 
 ``` r
 
-# Heating degree days: cumulative warmth deficit below the base (default 18C).
-tavg <- sin(seq(0, 2 * pi, length.out = 365)) * 12 + 10
-ck_heating_degree_days(tavg, dates, period = "monthly")
-#>      period    value               index        unit
-#>  2024-01-01 153.8846 heating_degree_days degree-days
-#>  2024-02-01  11.3085 heating_degree_days degree-days
-#>  2024-03-01   0.0000 heating_degree_days degree-days
-#> ...
-
-# Cooling degree days for air conditioning demand
-ck_cooling_degree_days(tavg, dates, base = 22)
+frost <- ck_frost_days(weather$tmin, weather$date)
+tail(frost, 3)
+#>        period value      index unit
+#> 73 2022-01-01    67 frost_days days
+#> 74 2023-01-01    23 frost_days days
+#> 75 2024-01-01    47 frost_days days
 ```
-
-------------------------------------------------------------------------
-
-### Is a region in drought?
 
 ``` r
 
-# SPI standardises rolling-window precipitation totals to N(0, 1).
-# Values below -1 = moderate, -1.5 = severe, -2 = extreme drought.
-dates_long <- seq(as.Date("2015-01-01"), as.Date("2024-12-31"), by = "day")
-set.seed(42)
-precip <- rgamma(length(dates_long), shape = 2, rate = 0.5)
+year <- as.integer(format(frost$period, "%Y"))
+early <- mean(frost$value[year <= 1979])
+late <- mean(frost$value[year >= 1995])
 
-spi <- ck_spi(precip, dates_long, scale = 3)
-head(spi)
-#>      period      value index          unit
-#>  2015-03-01 -0.1462898   spi dimensionless
-#>  2015-04-01  0.5762994   spi dimensionless
-#>  2015-05-01  0.7139364   spi dimensionless
-#> ...
-
-# SPEI adds evapotranspiration to capture temperature-driven drought
-doy <- as.numeric(format(dates_long, "%j"))
-tmin_long <- 6 + 6 * sin(2 * pi * (doy - 110) / 365) + rnorm(length(dates_long))
-tmax_long <- tmin_long + 9
-pet <- ck_pet(tmin_long, tmax_long, lat = 51.5, dates = dates_long)
-
-# The default is the log-logistic of Vicente-Serrano et al. (2010); the GEV
-# is the choice of Stagge et al. (2015) for Europe.
-spei <- ck_spei(precip, pet$value, dates_long, scale = 3, distribution = "gev")
-head(spei, 3)
-#>      period      value index          unit
-#>  2015-03-01 -0.3242512  spei dimensionless
-#>  2015-04-01  0.5646723  spei dimensionless
-#>  2015-05-01  0.6023488  spei dimensionless
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(year, frost$value, type = "h", lwd = 5, lend = 1, col = "#a9bfd8", ylim = c(0, 110), yaxs = "i",
+     xlab = "", ylab = "Nights below 0\u00b0C")
+segments(c(1950, 1995), c(early, late), c(1979, 2024), lwd = 3, col = "#1f4e79")
+text(c(1964.5, 2009.5), 102, sprintf("Average: %.0f", c(early, late)), col = "#1f4e79", font = 2)
+title("Frosty nights in Central Park, New York", adj = 0, font.main = 1)
 ```
 
-------------------------------------------------------------------------
+![Bar chart of the number of nights below freezing in Central Park each
+year from 1950 to 2024, with the average of the first and last thirty
+years. The average falls from about 71 to about 59
+nights.](reference/figures/README-frost-1.png)
 
-### What wine regions does a climate support?
+New York averaged 71 nights below freezing a year in the first 30 years,
+and 59 in the last 30. Part of that may be the city itself, which stores
+heat and gives it back at night.
+
+### 2. Could that just be luck?
+
+Single years jump about, so test the whole series.
+[`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md)
+runs the Mann-Kendall test, a common choice for climate records, and
+gives the slope with a 95 per cent interval:
 
 ``` r
 
-# The Huglin heliothermal index classifies grape-growing potential:
-# < 1500: too cool for viticulture
-# 1500-1800: cool climate (Champagne, Mosel)
-# 1800-2100: temperate (Burgundy, Oregon)
-# 2100-2400: warm (Bordeaux, Napa)
-# > 2400: hot (Barossa, Southern Spain)
-
-dates_gs <- seq(as.Date("2024-04-01"), as.Date("2024-09-30"), by = "day")
-set.seed(42)
-tmin_gs <- rnorm(length(dates_gs), mean = 12, sd = 3)
-tmax_gs <- tmin_gs + runif(length(dates_gs), 8, 15)
-
-ck_huglin(tmin_gs, tmax_gs, dates_gs, lat = 45)
-#>      period    value  index        unit
-#>  2024-01-01 1976.338 huglin degree-days
-
-# Winkler index (wine region classification): April to October, or October to
-# April with a southern latitude such as lat = -35
-dates_wk <- seq(as.Date("2024-04-01"), as.Date("2024-10-31"), by = "day")
-set.seed(42)
-tavg_wk <- rnorm(length(dates_wk), mean = 17, sd = 4)
-ck_winkler(tavg_wk, dates_wk)
-#>      period    value   index        unit
-#>  2024-01-01 1481.527 winkler degree-days
+indices <- rbind(frost,
+                 ck_tropical_nights(weather$tmin, weather$date),
+                 ck_total_precip(weather$prcp, weather$date),
+                 ck_txx(weather$tmax, weather$date))
+trends <- ck_trend(indices, correction = "pw")
+trends[c("index", "p_value", "slope", "slope_lower", "slope_upper", "unit")]
+#>             index      p_value      slope slope_lower slope_upper
+#> 1      frost_days 0.0007399664 -2.3076923  -3.5714286   -0.952381
+#> 2    total_precip 0.0108330689 43.6842105  22.1515152   66.064516
+#> 3 tropical_nights 0.0010015719  3.3333333   2.0370370    4.603175
+#> 4             txx 0.1485750231 -0.1276596  -0.3333333    0.000000
+#>              unit
+#> 1 days per decade
+#> 2   mm per decade
+#> 3 days per decade
+#> 4   °C per decade
 ```
 
-------------------------------------------------------------------------
+Frosty nights have fallen by 2.3 a decade, and nights that never drop to
+20°C (`tropical_nights`) have risen by 3.3. It has become wetter, by 44
+mm a decade. The hottest day of the year (`txx`) shows no clear trend:
+here the cold nights have changed more clearly than the hottest days.
+`correction = "pw"` allows for one year being like the next, which
+otherwise makes luck look like a trend.
 
-### When did frost season start and end?
+### 3. How bad was the worst heatwave?
+
+The Excess Heat Factor (EHF), devised for heatwave forecasts in
+Australia, compares three days in a row with two things: the hottest 5
+per cent of days in the past, and the month just gone, because sudden
+heat does more harm. Anything above zero is a heatwave.
 
 ``` r
 
-dates_year <- as.Date("2024-01-01") + 0:364
-set.seed(42)
-tmin_year <- -10 + seq_along(dates_year) * 0.08 + rnorm(365, sd = 4)
-
-ck_last_frost(tmin_year, dates_year)
-#>      period value       date      index        unit
-#>  2024-01-01   177 2024-06-25 last_frost day of year
-
-ck_first_frost(tmin_year, dates_year)
+heat <- ck_ehf(weather$tmax, weather$tmin, weather$date, ref_start = 1961, ref_end = 1990, stat = "max")
+head(heat[order(-heat$value), c("period", "value", "unit")], 3)
+#>        period    value unit
+#> 50 1999-01-01 53.94100 °C^2
+#> 61 2010-01-01 46.28542 °C^2
+#> 52 2001-01-01 44.94244 °C^2
 ```
 
-------------------------------------------------------------------------
+The most intense in this record was in 1999.
+[`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md),
+[`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md)
+and their relatives count heatwaves and measure how long they last, and
+`season = "july_june"` keeps a southern summer in one piece.
 
-### How dangerous is a heatwave?
+### 4. How deep was the worst drought?
+
+The Standardised Precipitation Index (SPI) compares the rain of the last
+twelve months with what is normal for that time of year. Zero is normal,
+-1 is dry and -2 is extremely dry:
 
 ``` r
 
-# Heat index = apparent temperature from T + RH. Above ~40C is dangerous.
-ck_heat_index(tavg = c(30, 33, 36, 39), humidity = c(60, 55, 50, 40))
-#>     value      index unit
-#>  32.83203 heat_index   °C
-#>  37.81307 heat_index   °C
-#>  43.13664 heat_index   °C
-#>  45.77358 heat_index   °C
+spi <- ck_spi(weather$prcp, weather$date, scale = 12)
 
-# Wind chill for cold conditions
-ck_wind_chill(tavg = c(-5, -10, -15), wind_speed = c(20, 30, 40))
-
-# Fire weather risk
-ck_fire_danger(tavg = 35, humidity = 15, wind_speed = 30, precip = 0)
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(spi$period, spi$value, type = "h", col = ifelse(spi$value < 0, "#c0392b", "#1f4e79"),
+     ylim = c(-3.2, 3.2), yaxs = "i", xlab = "", ylab = "SPI, 12 months")
+abline(h = 0)
+title("Wet and dry years in Central Park, New York", adj = 0, font.main = 1)
 ```
 
-------------------------------------------------------------------------
-
-### Is it getting warmer?
+![Chart of the twelve-month Standardised Precipitation Index for Central
+Park from 1950 to 2024, red below zero and blue above. The deepest and
+longest red stretch is in the
+1960s.](reference/figures/README-drought-1.png)
 
 ``` r
 
-# Sixty years of synthetic data with 0.3 degrees C of warming a decade
-set.seed(1)
-dates <- seq(as.Date("1961-01-01"), as.Date("2020-12-31"), by = "day")
-warming <- 0.03 * (as.integer(format(dates, "%Y")) - 1961)
-season <- -cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
-tmin <- 4 + 7 * season + warming + rnorm(length(dates), sd = 3)
-tmax <- tmin + 9
-
-# Any index series goes straight into a Mann-Kendall test with Sen's slope.
-# "pw" pre-whitening keeps serial correlation from faking a trend.
-x <- rbind(ck_frost_days(tmin, dates), ck_txx(tmax, dates))
-ck_trend(x, correction = "pw")[, c("index", "n", "p_value", "slope",
-                                   "slope_lower", "slope_upper", "unit")]
-#>       index  n  p_value  slope slope_lower slope_upper            unit
-#>  frost_days 60 0.004824 -6.542      -7.436      -5.714 days per decade
-#>         txx 60 0.000776  0.275       0.135       0.425   °C per decade
+spi[which.min(spi$value), c("period", "value")]
+#>         period     value
+#> 196 1966-04-01 -2.725157
 ```
 
-### Removing the in-base bias with the Zhang (2005) bootstrap
+The index was lowest in April 1966, late in a run below normal from
+August 1961 to June 1967: 71 months.
+[`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
+also counts the water lost to evaporation, which
+[`ck_pet()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet.md)
+estimates from temperature.
+
+### 5. How do I get many indices at once?
+
+[`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
+takes an index by name, so a loop does the rest:
 
 ``` r
 
-# Inside the reference period, each year biases its own threshold.
-# bootstrap = TRUE applies Zhang (2005) leave-one-out resampling.
-ck_tx10p(tmax, dates, ref_start = 1961L, ref_end = 1990L, bootstrap = TRUE)
+weather <- data.frame(dates = weather$date, precip = weather$prcp, tmax = weather$tmax, tmin = weather$tmin)
+wanted <- c("frost_days", "ice_days", "summer_days", "tropical_nights", "dry_days", "max_1day_precip")
+all <- do.call(rbind, lapply(wanted, function(i) ck_compute(weather, i)))
+subset(all, period == "2024-01-01")
+#>         period value           index unit
+#> 75  2024-01-01    47      frost_days days
+#> 150 2024-01-01     6        ice_days days
+#> 225 2024-01-01   113     summer_days days
+#> 300 2024-01-01    52 tropical_nights days
+#> 375 2024-01-01    41        dry_days days
+#> 450 2024-01-01    93 max_1day_precip   mm
 ```
 
-### Operational heatwave intensity (Excess Heat Factor)
+[`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
+lists all 54 names, and `ck_browse("health")` picks out those for one
+use.
 
-``` r
+## Functions
 
-# EHF: 3-day mean anomaly above the 95th percentile + acclimatisation.
-# Australian BoM operational metric; positive EHF = heatwave conditions.
-ck_ehf(tmax, tmin, dates, ref_start = 1961L, ref_end = 1990L, stat = "max")
-ck_ehf(tmax, tmin, dates, stat = "n_positive")    # heatwave-condition day count
-ck_ehf(tmax, tmin, dates, stat = "sum_positive")  # severity-weighted total
-ck_ehf(tmax, tmin, dates, stat = "max", season = "july_june") # southern summers whole
-```
+### Heat and cold
 
-### FAO-56 Penman-Monteith reference evapotranspiration
+| Function | Description |
+|----|----|
+| [`ck_frost_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_frost_days.md), [`ck_ice_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_ice_days.md) | Days with a minimum, or a maximum, below 0°C |
+| [`ck_summer_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_summer_days.md), [`ck_tropical_nights()`](https://charlescoverdale.github.io/climatekit/reference/ck_tropical_nights.md) | Days above 25°C, and nights that stay above 20°C |
+| [`ck_txx()`](https://charlescoverdale.github.io/climatekit/reference/ck_txx.md), [`ck_tnx()`](https://charlescoverdale.github.io/climatekit/reference/ck_tnx.md), [`ck_txn()`](https://charlescoverdale.github.io/climatekit/reference/ck_txn.md), [`ck_tnn()`](https://charlescoverdale.github.io/climatekit/reference/ck_tnn.md) | Hottest day, warmest night, coldest day, coldest night |
+| [`ck_tx90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx90p.md), [`ck_tn90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn90p.md), [`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md), [`ck_tn10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn10p.md) | Share of days and nights that are unusually warm or cold for the date |
+| [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md), [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md), [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md) | Days in long warm or cold spells |
+| [`ck_diurnal_range()`](https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.md) | Average gap between day and night |
+| [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md) | Length of the growing season |
 
-``` r
+### Heatwaves and cold waves
 
-# ck_pet() is Hargreaves (Tmin / Tmax / lat). ck_pet_pm() is FAO-56
-# Penman-Monteith with optional humidity, wind, Rs, and elevation.
-ck_pet_pm(tmin, tmax, lat = 45, dates = dates,
-          elev = 200, wind = 2.5,
-          rh_min = rh_min, rh_max = rh_max)
-```
+| Function | Description |
+|----|----|
+| [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md), [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md), [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md) | Number of heatwaves, days in them, and length of the longest |
+| [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md), [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md) | Average and peak intensity of heatwaves |
+| [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md), [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md), [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md), [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md), [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md) | The same five for cold waves |
+| [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md) | Excess Heat Factor |
 
-### Computing indices programmatically
+### Rain and drought
 
-``` r
+| Function | Description |
+|----|----|
+| [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md), [`ck_precip_intensity()`](https://charlescoverdale.github.io/climatekit/reference/ck_precip_intensity.md) | Total rain, and average rain on a wet day |
+| [`ck_max_1day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_1day_precip.md), [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md) | Wettest day, and wettest five days in a row |
+| [`ck_heavy_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_heavy_precip.md), [`ck_very_heavy_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_very_heavy_precip.md) | Days with at least 10 mm, or 20 mm, or a limit of your own |
+| [`ck_r95p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r95p.md), [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md) | Rain that fell on very wet, and extremely wet, days |
+| [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md), [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md) | Longest dry spell and longest wet spell |
+| [`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md), [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md) | Drought indices from rain, and from rain less evaporation |
+| [`ck_pet()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet.md), [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md) | Evaporation from temperature alone (Hargreaves), or with humidity, wind and sun (Penman-Monteith) |
 
-# ck_compute() dispatches on a string index name. Useful in loops or apps.
-weather <- data.frame(
-  dates = as.Date("2024-01-01") + 0:364,
-  tmin = sin(seq(0, 2 * pi, length.out = 365)) * 15 + 2,
-  tmax = sin(seq(0, 2 * pi, length.out = 365)) * 15 + 12,
-  precip = rgamma(365, shape = 0.5, rate = 0.2)
-)
+### Farming, energy and comfort
 
-# Compute any index by name
-ck_compute(weather, "frost_days")
-ck_compute(weather, "total_precip", period = "monthly")
+| Function | Description |
+|----|----|
+| [`ck_last_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_last_frost.md), [`ck_first_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_first_frost.md) | Last frost of spring and first frost of autumn |
+| [`ck_growing_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_degree_days.md) | Warmth for crops, added up over the year |
+| [`ck_huglin()`](https://charlescoverdale.github.io/climatekit/reference/ck_huglin.md), [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md), [`ck_branas()`](https://charlescoverdale.github.io/climatekit/reference/ck_branas.md) | Wine-growing indices |
+| [`ck_heating_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_heating_degree_days.md), [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.md) | Demand for heating and for cooling |
+| [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md), [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md), [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md) | What the temperature feels like |
+| [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md) | A simple fire weather score |
 
-# See all available indices
-ck_available()
-#>                index      category          unit
-#>           frost_days   temperature          days
-#>             ice_days   temperature          days
-#>          summer_days   temperature          days
-#>      tropical_nights   temperature          days
-#> ...
-```
+### Trends and missing days
 
-------------------------------------------------------------------------
+| Function | Description |
+|----|----|
+| [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md) | Mann-Kendall test and Sen’s slope for any index |
+| [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md) | Missing days in each month or year |
+
+### Finding and computing indices
+
+| Function | Description |
+|----|----|
+| [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md), [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md) | Every index by name, with its unit and meaning |
+| [`ck_browse()`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.md), [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md) | The catalogue, whole or for one use or standard |
+| [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md) | The 27 ETCCDI codes and the function for each |
+| [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md) | Compute an index by name |
+| [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md), [`ck_from_netcdf()`](https://charlescoverdale.github.io/climatekit/reference/ck_from_netcdf.md) | Run an index of one variable over a grid, and read a netCDF file |
+| [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.md) | Celsius, Fahrenheit and Kelvin |
+
+### Good to know
+
+- **A missing day is not a frost-free day.** A month with more than 3
+  missing days is `NA`, and so is a year with more than 15, or with any
+  month that fails. That is the ETCCDI rule.
+  [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
+  shows where the gaps are, and `options(climatekit.missing = "ignore")`
+  turns the rule off
+- **One station at a time.** Rows can be in any order, but a date that
+  is repeated, or is `NA`, is an error
+- **The reference period matters** for anything measured against a
+  percentile. The default is 1961 to 1990
+- **South of the equator**, give `lat` to the frost, growing-season and
+  wine functions, and `season = "july_june"` to the heatwave ones
+- **[`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
+  is a rough guide only.** Use
+  [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian
+  Fire Weather Index
+- **[`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.md)
+  does nothing** and will be removed: the package saves no files
+- **Two things share the letters CWD**: consecutive wet days
+  ([`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md))
+  and how long a cold wave lasts
+  ([`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md))
+
+## Academic references
+
+- Alexander, L. V., Zhang, X., Peterson, T. C. et al. (2006). Global
+  observed changes in daily climate extremes of temperature and
+  precipitation. *Journal of Geophysical Research: Atmospheres*,
+  111(D5), D05109.
+  [doi:10.1029/2005JD006290](https://doi.org/10.1029/2005JD006290).
+  Applied the indices worldwide, for 1951 to 2003.
+- Zhang, X., Alexander, L., Hegerl, G. C. et al. (2011). Indices for
+  monitoring changes in extremes based on daily temperature and
+  precipitation data. *WIREs Climate Change*, 2(6), 851-870.
+  [doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147). A review of
+  the indices and of the pitfalls in computing them.
+- Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding
+  inhomogeneity in percentile-based indices of temperature extremes.
+  *Journal of Climate*, 18(11), 1641-1651.
+  [doi:10.1175/JCLI3366.1](https://doi.org/10.1175/JCLI3366.1). Why
+  percentile indices jump at the edge of the reference period, and the
+  cure that `bootstrap = TRUE` applies.
+- Nairn, J. R. and Fawcett, R. J. B. (2015). The Excess Heat Factor: a
+  metric for heatwave intensity and its use in classifying heatwave
+  severity. *International Journal of Environmental Research and Public
+  Health*, 12(1), 227-253.
+  [doi:10.3390/ijerph120100227](https://doi.org/10.3390/ijerph120100227).
+  The method behind
+  [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md).
+
+The help page of each index gives its source, where it has one. A
+[working
+paper](https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf)
+describes the package, and `citation("climatekit")` has the reference
+for it.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it adds |
 |----|----|
-| [`readnoaa`](https://github.com/charlescoverdale/readnoaa) | NOAA weather and climate data (pairs with climatekit for data acquisition) |
-| [`carbondata`](https://github.com/charlescoverdale/carbondata) | Carbon market data (EU/UK ETS, voluntary registries) |
-| [`cer`](https://github.com/charlescoverdale/cer) | Clean Energy Regulator data (Australia) |
-| [`aemo`](https://github.com/charlescoverdale/aemo) | Australian Energy Market Operator data |
+| [readnoaa](https://github.com/charlescoverdale/readnoaa) | Daily weather from more than 100,000 stations, in the shape climatekit wants |
+| [heatwaveR](https://CRAN.R-project.org/package=heatwaveR) | Heatwaves and cold spells in the sea and the air, one event at a time |
+| [cffdrs](https://CRAN.R-project.org/package=cffdrs) | The Canadian Forest Fire Danger Rating System |
+| [terra](https://CRAN.R-project.org/package=terra) | Maps and grids: [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md) runs an index of one variable over every cell |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Prices and emissions in carbon markets |
 
-------------------------------------------------------------------------
+## Licence
 
-## Migrating from `climdex.pcic`
+MIT. The weather in the examples is from NOAA’s Global Historical
+Climatology Network Daily. Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/climatekit/issues).
 
-`climdex.pcic` was the standard R implementation of the canonical ETCCDI
-27 until it was archived from CRAN in 2023. `climatekit` covers the same
-set with a simpler interface:
+## Keywords
 
-``` r
-
-# climdex.pcic
-ci <- climdexInput.raw(tmax, tmin, prec, ..., base.range = c(1961, 1990))
-fd <- climdex.fd(ci)        # named numeric vector
-
-# climatekit
-fd <- ck_frost_days(tmin, dates)   # tidy data frame
-```
-
-See
-[`vignette("climdex-migration", package = "climatekit")`](https://charlescoverdale.github.io/climatekit/articles/climdex-migration.md)
-for the full function-name crosswalk and interface-shift notes.
-
-## Citation
-
-``` r
-
-citation("climatekit")
-```
-
-For academic use, also cite Alexander et al. (2006) and Zhang et
-al. (2011) (canonical ETCCDI), and Zhang et al. (2005) if you use the
-in-base bootstrap. `inst/CITATION` and `CITATION.cff` carry the
-bibentries.
-
-## Issues
-
-Please report bugs or requests at
-<https://github.com/charlescoverdale/climatekit/issues>.
-
-r, r-package, climate-indices, etccdi, climate-extremes,
-temperature-extremes, precipitation-extremes, heatwave, cold-wave,
-drought, spi, spei, evapotranspiration, penman-monteith, frost-days,
-growing-degree-days, climate-change, climatology
+climate indices, climate extremes, ETCCDI, ET-SCI, frost days, heatwave,
+excess heat factor, drought, SPI, SPEI, evapotranspiration, growing
+degree days, climate change
 
 # Package index
 
@@ -576,7 +450,7 @@ Daily temperature indices
 - [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md)
   : Cold-Wave Frequency (CWF)
 - [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)
-  : Cold-Wave Duration (CWD, ET-SCI)
+  : Cold-Wave Duration (CWD)
 - [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md)
   : Cold-Wave Magnitude (CWM)
 - [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md)
@@ -670,7 +544,8 @@ Test index series for trend; check record completeness
 
 ## Gridded / netCDF
 
-Apply any climatekit index over a SpatRaster or read netCDF input
+Run an index of one variable over every cell of a raster; read netCDF
+input
 
 - [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md)
   : Apply a climatekit Index Function Over a SpatRaster
@@ -679,7 +554,7 @@ Apply any climatekit index over a SpatRaster or read netCDF input
 
 ## General
 
-Compute any index by name; metadata; ETCCDI 27 audit; catalogue
+Compute any index by name; look up what there is
 
 - [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
   : Compute a Climate Index by Name

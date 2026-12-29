@@ -31,7 +31,7 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; `max.missing.days` in climdex.pcic): a month with
+(Zhang and Yang 2004; `max.missing.days` in climdex.pcic): a month with
 more than 3 missing days is `NA`, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
@@ -40,7 +40,7 @@ cold-wave families and
 need no more than 15 missing days in the year or season. A day is
 missing when its value is `NA` or its date is absent from `dates`, so
 the partial first and last years of a record are `NA` too. Rows may be
-in any order; a missing or repeated date is an error. Use
+in any order; a date that is `NA` or repeated is an error. Use
 [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
 to see which periods pass, and `options(climatekit.missing = "ignore")`
 to compute over whatever days are present, as `climatekit` did before
@@ -50,6 +50,11 @@ and
 [`ck_spei()`](https://charlescoverdale.github.io/climatekit/reference/ck_spei.md)
 always need complete months, because a partial monthly total cannot be
 fitted.
+
+## References
+
+ETCCDI. Climate change indices: definitions of the 27 core indices.
+<https://etccdi.pacificclimate.org/list_27_indices.shtml>
 
 ## Examples
 

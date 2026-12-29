@@ -1,9 +1,8 @@
-# Cold-Wave Duration (CWD, ET-SCI)
+# Cold-Wave Duration (CWD)
 
-ET-SCI cold-wave family index. Length in days of the longest cold-wave
-event in each year (see
+Length in days of the longest cold wave in each year. See
 [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-for the cold-wave definition).
+for the definition, which is not the ET-SCI one.
 
 ## Usage
 
@@ -37,8 +36,7 @@ ck_cwd(
 
 - min_spell:
 
-  Integer. Minimum spell length in days (default 3, the ET-SCI
-  standard).
+  Integer. Minimum spell length in days (default 3, as for heatwaves).
 
 - season:
 

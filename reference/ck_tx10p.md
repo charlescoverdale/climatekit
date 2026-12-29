@@ -42,7 +42,7 @@ ck_tx10p(
 - bootstrap:
 
   Logical. If `TRUE`, apply the Zhang (2005) in-base bootstrap
-  correction. Default `FALSE` for backward compatibility and speed.
+  correction. Default `FALSE`, for speed.
 
 ## Value
 
@@ -58,15 +58,15 @@ leap years.
 Set `bootstrap = TRUE` to apply the Zhang et al. (2005) in-base
 leave-one-out bootstrap, which removes the self-inclusion bias for years
 inside the reference period. The bootstrap is computationally expensive
-(roughly N^2 percentile fits for an N-year reference) but is the
-canonical climdex.pcic / climpact behaviour and is required for
-climate-change attribution work that spans the base.
+(roughly N^2 percentile fits for an N-year reference) but is what
+climdex.pcic and climpact do. Use it for any trend that runs across the
+end of the reference period.
 
 ## Missing data
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; `max.missing.days` in climdex.pcic): a month with
+(Zhang and Yang 2004; `max.missing.days` in climdex.pcic): a month with
 more than 3 missing days is `NA`, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
@@ -75,7 +75,7 @@ cold-wave families and
 need no more than 15 missing days in the year or season. A day is
 missing when its value is `NA` or its date is absent from `dates`, so
 the partial first and last years of a record are `NA` too. Rows may be
-in any order; a missing or repeated date is an error. Use
+in any order; a date that is `NA` or repeated is an error. Use
 [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)
 to see which periods pass, and `options(climatekit.missing = "ignore")`
 to compute over whatever days are present, as `climatekit` did before

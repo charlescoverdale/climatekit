@@ -59,6 +59,21 @@ ck_hwd(
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
 
+## Comparison with climpact
+
+`season = "summer"` follows climpact's definition of HWN, HWF and HWD,
+as does `mode = "absolute"` for HWM and HWA. Values can still differ,
+because climpact takes its percentiles over a 15-day window (5 days
+here), counts the last day or two of a heatwave that began before the
+season, and cuts a heatwave that outlasts the season 14 days after its
+end.
+
+## References
+
+Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
+waves. *Journal of Climate*, 26(13), 4500-4517.
+[doi:10.1175/JCLI-D-12-00383.1](https://doi.org/10.1175/JCLI-D-12-00383.1)
+
 ## Examples
 
 ``` r

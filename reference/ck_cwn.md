@@ -1,9 +1,9 @@
 # Cold-Wave Number (CWN)
 
-ET-SCI cold-wave family index. Annual count of distinct cold-wave
-events, where a cold wave is a span of at least three consecutive days
-with daily Tmin below the 10th percentile of the calendar-day
-distribution from a reference period (default 1961 to 1990).
+Annual count of distinct cold waves, where a cold wave is a span of at
+least three consecutive days with daily Tmin below the 10th percentile
+of the calendar-day distribution from a reference period (default 1961
+to 1990).
 
 ## Usage
 
@@ -37,8 +37,7 @@ ck_cwn(
 
 - min_spell:
 
-  Integer. Minimum spell length in days (default 3, the ET-SCI
-  standard).
+  Integer. Minimum spell length in days (default 3, as for heatwaves).
 
 - season:
 
@@ -61,11 +60,22 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 
 ## Details
 
+This is the heatwave definition of
+[`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md)
+turned round. It is not the ET-SCI cold wave, which is defined by the
+Excess Cold Factor of Nairn and Fawcett (2013) and computed by climpact.
+
 Each cold wave belongs to the season in which it starts and keeps its
 full length, so a cold wave running across the end of a season is
 counted once. A gap in `dates` breaks a cold wave. A season with more
 than 15 missing days is `NA` (see
 [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)).
+
+## References
+
+Nairn, J. R., & Fawcett, R. J. B. (2013). Defining heatwaves: heatwave
+defined as a heat-impact event servicing all community and business
+sectors in Australia. *CAWCR Technical Report No. 060*.
 
 ## Examples
 
