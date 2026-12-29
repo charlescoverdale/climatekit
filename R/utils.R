@@ -19,6 +19,15 @@ validate_number <- function(x, name) {
   invisible(x)
 }
 
+#' Validate a TRUE or FALSE argument
+#' @noRd
+validate_flag <- function(x, name) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli::cli_abort("{.arg {name}} must be {.val TRUE} or {.val FALSE}.")
+  }
+  invisible(x)
+}
+
 #' Validate a vector that cannot be negative, such as wind speed
 #' @noRd
 validate_nonnegative <- function(x, name) {
@@ -90,19 +99,34 @@ validate_precip <- function(x, name = "precip") {
 #'
 #' Warns on values outside a generous physical range. The lowest and highest
 #' temperatures ever recorded on Earth are -89.2 and 56.7 degrees C, so
-#' anything beyond -100 to 70 is almost certainly a sentinel value rather
-#' than an observation. This warns rather than errors because a caller may
-#' legitimately be working with model output on another scale.
+#' anything beyond -95 to 70 is almost certainly a sentinel value, of which
+#' -99.9 is a common one, rather than an observation. This warns rather than
+#' errors because a caller may legitimately be working with model output on
+#' another scale.
+#'
+#' Also warns when a year or more of values has a middle no place on Earth
+#' reaches, which is what Fahrenheit looks like. Makkah is about the hottest
+#' city there is: its highest yearly median is 40.8 for the daily maximum
+#' and 33.3 for the mean (GHCN-Daily SAM00041030); Death Valley's is 20.6
+#' for the daily minimum (USC00042319). A cold place in Fahrenheit passes.
 #' @noRd
 validate_temperature <- function(x, name) {
   validate_numeric(x, name)
-  odd <- !is.na(x) & (x < -100 | x > 70)
+  odd <- !is.na(x) & (x < -95 | x > 70)
   if (any(odd)) {
     cli::cli_warn(c(
-      "{.arg {name}} contains {sum(odd)} value{?s} outside -100 to 70 degrees C.",
+      "{.arg {name}} contains {sum(odd)} value{?s} outside -95 to 70 degrees C.",
       "i" = "The range is {min(x, na.rm = TRUE)} to {max(x, na.rm = TRUE)}.",
-      "i" = "Convert missing-data sentinels such as -999 to {.val NA} before calling."
+      "i" = "Convert missing-data sentinels such as -99.9 and -999 to {.val NA} before calling, and check that the values are not in Fahrenheit or kelvin."
     ))
+  } else if (sum(!is.na(x)) >= 360L) {
+    middle <- stats::median(x, na.rm = TRUE)
+    if (middle > switch(name, tmin = 35, tavg = 40, 45)) {
+      cli::cli_warn(c(
+        "Half the values of {.arg {name}} are above {round(middle, 1)}, hotter than any place on Earth in degrees C.",
+        "i" = "They look like Fahrenheit. Convert with {.code (x - 32) * 5 / 9}."
+      ))
+    }
   }
   invisible(x)
 }
@@ -483,7 +507,8 @@ count_by_period <- function(condition, dates, period,
       (is.null(lat) || !is.numeric(lat) || length(lat) != 1L || is.na(lat))) {
     cli::cli_abort(c(
       "{.arg lat} is needed when {.code season = \"{season}\"}.",
-      "i" = "Its sign picks the hemisphere: May-September or November-March."
+      "i" = "Its sign picks the hemisphere: May-September or November-March.",
+      "i" = "For spells at any time of year, use {.code season = \"calendar\"}."
     ))
   }
   if (!is.null(lat)) validate_lat(lat)

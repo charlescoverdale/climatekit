@@ -35,6 +35,12 @@
     )
   }
 
+  if (length(unique(years[in_ref])) < 2L) {
+    cli::cli_abort(
+      "{.arg bootstrap} needs data in at least two years of the reference period, because each year is replaced by another."
+    )
+  }
+
   # Standard full-period thresholds for out-of-base years.
   std_thresh <- .calendar_day_percentile(values, dates, percentile,
                                          ref_start, ref_end, window = window)
@@ -97,18 +103,6 @@
     yr_vals <- values[yr_idx]
 
     other_idx <- setdiff(seq_along(ref_years), i_y)
-
-    # Single-year reference: bootstrap is undefined; fall back to standard.
-    if (length(other_idx) == 0L) {
-      yr_thr <- std_thresh[yr_day]
-      valid <- !is.na(yr_vals) & !is.na(yr_thr)
-      if (identical(op, ">")) {
-        out[yr_idx] <- ifelse(valid, as.numeric(yr_vals > yr_thr), NA_real_)
-      } else {
-        out[yr_idx] <- ifelse(valid, as.numeric(yr_vals < yr_thr), NA_real_)
-      }
-      next
-    }
 
     # Pool with year `i_y` removed, per calendar day (one-time per y).
     minus_y_pool <- vector("list", 365L)

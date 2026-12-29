@@ -48,8 +48,8 @@ Set \code{bootstrap = TRUE} to apply the Zhang et al. (2005) in-base
 leave-one-out bootstrap, which removes the self-inclusion bias for
 years inside the reference period. The bootstrap is computationally
 expensive (roughly N^2 percentile fits for an N-year reference)
-but is what climdex.pcic and climpact do. Use it for any trend that
-runs across the end of the reference period.
+but ETCCDI requires it, and climdex.pcic and climpact do it. Use it for
+any trend that runs across the end of the reference period.
 }
 \section{Missing data}{
 

@@ -104,8 +104,10 @@ test_that("bases, thresholds, reference years and spells are checked", {
   expect_error(ck_total_precip(x, d, wet_day_threshold = NA), "single")
   expect_error(ck_warm_spell(x, d, threshold = 90), "between 0 and 1")
   for (bad in list(0, 2.5, NA, c(3, 6))) {
-    expect_error(ck_hwn(x, d, 1961, 1962, min_spell = bad), "whole number")
-    expect_error(ck_cwa(x, d, 1961, 1962, min_spell = bad), "whole number")
+    expect_error(ck_hwn(x, d, 1961, 1962, min_spell = bad, lat = 51),
+                 "whole number")
+    expect_error(ck_cwa(x, d, 1961, 1962, min_spell = bad, lat = 51),
+                 "whole number")
     expect_error(ck_wsdi(x, d, 1961, 1962, min_spell = bad), "whole number")
     expect_error(ck_csdi(x, d, 1961, 1962, min_spell = bad), "whole number")
   }
@@ -121,7 +123,9 @@ test_that("physically impossible input is rejected rather than computed on", {
   expect_error(ck_spi(c(-999, rep(1, 9)), d), "cannot be negative")
   expect_error(ck_diurnal_range(rep(30, 10), rep(10, 10), d), "exceeds")
   expect_error(ck_pet(rep(30, 10), rep(10, 10), lat = 45, dates = d), "exceeds")
-  expect_warning(ck_frost_days(c(-999, rep(1, 9)), d), "outside -100 to 70")
+  expect_warning(ck_frost_days(c(-999, rep(1, 9)), d), "outside -95 to 70")
+  # -99.9 is a common missing code, and was let through
+  expect_warning(ck_frost_days(c(-99.9, rep(1, 9)), d), "outside -95 to 70")
 
   # valid input is untouched
   expect_silent(ck_total_precip(c(0, 5, 3, 0, 8, 2, 0, 1, 4, 0), d))
@@ -151,4 +155,23 @@ test_that("a date that is NA or repeated is an error in every index", {
   expect_error(ck_completeness(absent$tmin, absent$dates), "100, 250")
   expect_error(ck_completeness(twice$tmin, twice$dates), "1961-03-01")
   expect_error(ck_frost_days(numeric(0), as.Date(character(0))), "empty")
+})
+
+test_that("a year in Fahrenheit is noticed", {
+  d <- seq(as.Date("1962-01-01"), as.Date("1962-12-31"), by = "day")
+  mild <- 6 - 6 * cos(2 * pi * (seq_along(d) - 15) / 365) # Oxford-like minima
+  expect_silent(ck_tropical_nights(mild, d))
+  expect_warning(ck_tropical_nights(mild * 9 / 5 + 32, d), "Fahrenheit")
+  expect_warning(ck_txx((mild + 12) * 9 / 5 + 32, d), "Fahrenheit")
+  # Makkah: a yearly median of 40.8 for the maximum is real
+  expect_silent(ck_txx(rep(40.8, length(d)), d))
+})
+
+test_that("bootstrap must be TRUE or FALSE and needs two reference years", {
+  d <- seq(as.Date("1961-01-01"), as.Date("1962-12-31"), by = "day")
+  x <- 10 + sin(seq_along(d))
+  for (f in list(ck_tx90p, ck_tx10p, ck_tn90p, ck_tn10p)) {
+    expect_error(f(x, d, 1961, 1962, bootstrap = NA), "TRUE")
+    expect_error(f(x, d, 1961, 1961, bootstrap = TRUE), "two years")
+  }
 })

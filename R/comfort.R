@@ -5,7 +5,8 @@
 #' and wind speeds above 4.8 km/h.
 #'
 #' @param tavg Numeric vector of temperatures (degrees C).
-#' @param wind_speed Numeric vector of wind speeds (km/h).
+#' @param wind_speed Numeric vector of wind speeds (km/h), measured at 10
+#'   metres, the standard height of an anemometer.
 #'
 #' @return A data frame with columns `value`, `index`, and `unit`.
 #'
@@ -47,7 +48,9 @@ ck_wind_chill <- function(tavg, wind_speed) {
 #' regression equation used by the US National Weather Service, with its
 #' adjustments for very dry and very humid air. As in the NWS procedure, a
 #' simpler formula is used, without adjustment, when it gives less than 80
-#' degrees F (26.7 degrees C).
+#' degrees F (26.7 degrees C). Below 40 degrees F (4.4 degrees C) the heat
+#' index is the air temperature, the rule in the version of the algorithm
+#' published with the NCAR Command Language.
 #'
 #' The NWS says that the regression does not hold in extreme heat and
 #' humidity, beyond the data behind it, and its chart stops at 137 degrees F
@@ -65,6 +68,9 @@ ck_wind_chill <- function(tavg, wind_speed) {
 #'
 #'   National Weather Service. The heat index equation.
 #'   <https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml>
+#'
+#'   NCAR Command Language. heat_index_nws.
+#'   <https://www.ncl.ucar.edu/Document/Functions/Contributed/heat_index_nws.shtml>
 #'
 #' @export
 #' @examples
@@ -108,8 +114,10 @@ ck_heat_index <- function(tavg, humidity) {
     hi[high_rh] <- hi[high_rh] + adj2
   }
 
-  # Convert back to Celsius
+  # Convert back to Celsius. Below 40F the index is the air temperature.
   hi_c <- (hi - 32) * 5 / 9
+  cold <- !is.na(hi_c) & tf < 40
+  hi_c[cold] <- tavg[cold]
 
   data.frame(
     value = hi_c,
@@ -121,7 +129,10 @@ ck_heat_index <- function(tavg, humidity) {
 
 #' Humidex
 #'
-#' Compute the Canadian humidex from temperature and dewpoint.
+#' Compute the Canadian humidex from temperature and dewpoint. A value is
+#' given at any temperature, but Environment and Climate Change Canada shows
+#' the humidex only when the air is at 20 degrees C or more and the humidex
+#' is at least 1 degree above it.
 #'
 #' @param tavg Numeric vector of temperatures (degrees C).
 #' @param dewpoint Numeric vector of dewpoint temperatures (degrees C).
@@ -131,6 +142,9 @@ ck_heat_index <- function(tavg, humidity) {
 #' @references Masterton, J., & Richardson, F. A. (1979). Humidex: A method
 #'   of quantifying human discomfort due to excessive heat and humidity.
 #'   Environment Canada.
+#'
+#'   Environment and Climate Change Canada. Glossary: humidex.
+#'   <https://climate.weather.gc.ca/glossary_e.html>
 #'
 #' @export
 #' @examples

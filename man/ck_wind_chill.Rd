@@ -9,7 +9,8 @@ ck_wind_chill(tavg, wind_speed)
 \arguments{
 \item{tavg}{Numeric vector of temperatures (degrees C).}
 
-\item{wind_speed}{Numeric vector of wind speeds (km/h).}
+\item{wind_speed}{Numeric vector of wind speeds (km/h), measured at 10
+metres, the standard height of an anemometer.}
 }
 \value{
 A data frame with columns \code{value}, \code{index}, and \code{unit}.

@@ -166,3 +166,10 @@ test_that("humidity, wind, radiation and dewpoint are checked", {
   # A July that is very wet, dry, calm or without sun is not an error
   expect_silent(pm(wind = 0, rh_min = 100, rh_max = 100, rs = 0))
 })
+
+test_that("the heat index is the air temperature below 40 degrees F", {
+  # The rule in the NWS algorithm as published with NCL; -2.6 and -24.6 before
+  expect_equal(ck_heat_index(c(0, -20, 4.4), rep(50, 3))$value, c(0, -20, 4.4))
+  expect_equal(ck_heat_index(NA_real_, 50)$value, NA_real_)
+  expect_false(ck_heat_index(5, 50)$value == 5)
+})
