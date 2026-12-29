@@ -225,21 +225,15 @@ code (<code><a href="../reference/ck_txx.html">ck_txx()</a></code>) and others a
 </tr>
 </tbody>
 </table>
-<p>Two rows above are acronym traps. <code><a href="../reference/ck_cwd.html">ck_cwd()</a></code> is
-<strong>not</strong> the CWD in that table: it is cold-wave duration,
-and ETCCDI consecutive wet days is <code><a href="../reference/ck_wet_days.html">ck_wet_days()</a></code>. Likewise
-<code><a href="../reference/ck_cooling_degree_days.html">ck_cooling_degree_days()</a></code> is not ETCCDI CDD; consecutive dry
-days is <code><a href="../reference/ck_dry_days.html">ck_dry_days()</a></code>. <code><a href="../reference/ck_compute.html">ck_compute()</a></code> resolves
-<code>"cwd"</code> to cold-wave duration and <code>"cdd"</code> to
-consecutive dry days, following the meaning each <code>ck_*</code>
-function already carried, and also accepts
-<code>"consecutive_wet_days"</code>, <code>"consecutive_dry_days"</code>
-and <code>"cold_wave_duration"</code> when you would rather be
-explicit.</p>
-<p>Beyond ETCCDI 27, <code>climatekit</code> also exposes the ET-SCI
+<p>Watch the letters CDD: <code><a href="../reference/ck_cooling_degree_days.html">ck_cooling_degree_days()</a></code> is not
+ETCCDI CDD, which is consecutive dry days (<code><a href="../reference/ck_dry_days.html">ck_dry_days()</a></code>).
+In <code><a href="../reference/ck_compute.html">ck_compute()</a></code>, <code>"cdd"</code> is consecutive dry
+days, and consecutive wet days is <code>"wet_days"</code> or
+<code>"consecutive_wet_days"</code>. <code>"cwd"</code> is not accepted,
+because it meant cold-wave duration in earlier versions.</p>
+<p>Beyond ETCCDI 27, <code>climatekit</code> also has the ET-SCI
 heatwave family (<code><a href="../reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="../reference/ck_hwf.html">ck_hwf()</a></code>,
-<code><a href="../reference/ck_hwd.html">ck_hwd()</a></code>, <code><a href="../reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="../reference/ck_hwa.html">ck_hwa()</a></code>) and
-its mirror image for cold waves (<code><a href="../reference/ck_cwn.html">ck_cwn()</a></code> etc.),
+<code><a href="../reference/ck_hwd.html">ck_hwd()</a></code>, <code><a href="../reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="../reference/ck_hwa.html">ck_hwa()</a></code>),
 agroclimatic indices (Huglin, Winkler, Branas), drought indices (SPI,
 SPEI), and comfort indices (heat index, humidex, wind chill).</p>
 <p><code><a href="../reference/ck_etccdi_27.html">ck_etccdi_27()</a></code> returns a table that maps every ETCCDI

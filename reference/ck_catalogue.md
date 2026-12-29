@@ -45,8 +45,6 @@ head(tab)
 # Tally indices by standard:
 table(tab$standard)
 #> 
-#>        ET-SCI ET-SCI-approx        ETCCDI ETCCDI-approx  agroclimatic 
-#>             6             5            26             1             6 
-#>       comfort       drought        energy 
-#>             4             4             2 
+#>       ET-SCI       ETCCDI agroclimatic      comfort      drought       energy 
+#>            6           26            6            3            4            2 
 ```

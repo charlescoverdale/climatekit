@@ -2,6 +2,28 @@
 
 ## climatekit (development version)
 
+### Seven functions removed
+
+These had no published source. The cold waves and the warm spell were
+variations on published indices, and the fire score was the package’s
+own.
+
+| Removed | Use instead |
+|----|----|
+| `ck_fire_danger()` | The Canadian Fire Weather Index, from the cffdrs package |
+| `ck_warm_spell()` | [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md), the ETCCDI index of long warm spells |
+| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md), the ETCCDI index of long cold spells. For the ET-SCI cold waves, which rest on the Excess Cold Factor, use Climpact |
+
+If you used them: 0.2.4 described the cold waves as ET-SCI indices, and
+they were not. They were the heatwave definition turned round, and by
+default they counted cool spells at any time of year, summer included.
+`ck_warm_spell()` compared every day with one threshold for the whole
+record, so it mostly counted long runs of summer days.
+
+`ck_compute(data, "cwd")` is now an error. It gave cold-wave duration,
+and in the ETCCDI list the same letters mean consecutive wet days: ask
+for `"wet_days"`.
+
 ### Bug fixes
 
 These come from checking every exported function against independent
@@ -21,10 +43,9 @@ otherwise.
   [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md),
   [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md),
   [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md),
-  [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md),
-  [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
+  [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md)
   and
-  [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md)
+  [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
   joined the days either side of a gap. **Results change** for records
   with missing rows: two ten-day dry spells with three absent days
   between them gave 20 dry days and now give 10. A year or month wholly
@@ -55,7 +76,7 @@ otherwise.
   [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
   and `complete` in
   [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md).
-  The heatwave and cold-wave families and
+  The heatwave indices and
   [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   keep the 15-day rule alone.
 
@@ -67,14 +88,14 @@ otherwise.
   [`ck_tn90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn90p.md),
   [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md),
   [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
-  and the heatwave and cold-wave families match each day to its
-  threshold by calendar date, with 29 February using 28 February’s, as
-  in climdex.pcic. They used day of year, which is one day out after
-  February in a leap year, both when building the thresholds and when
-  applying them. **Results change** slightly, up or down: in a 120-month
-  test, 14 monthly TX90p values moved, by up to 6.5 percentage points.
-  The percentile-day indices now equal climdex.pcic’s to rounding error,
-  except where a day falls exactly on its threshold.
+  and the heatwave indices match each day to its threshold by calendar
+  date, with 29 February using 28 February’s, as in climdex.pcic. They
+  used day of year, which is one day out after February in a leap year,
+  both when building the thresholds and when applying them. **Results
+  change** slightly, up or down: in a 120-month test, 14 monthly TX90p
+  values moved, by up to 6.5 percentage points. The percentile-day
+  indices now equal climdex.pcic’s to rounding error, except where a day
+  falls exactly on its threshold.
 
 - `bootstrap` must be `TRUE` or `FALSE`. `NA` was taken as `FALSE`. With
   a reference period of one year the bootstrap cannot work, and is now
@@ -221,28 +242,16 @@ otherwise.
   spells all year, and `mode = "excess"` gives degrees above the
   threshold.
 
-- The cold waves,
-  [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-  to
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md),
-  change in the same way: by default they look at the winter, need
-  `lat`, use a 15-day window and give temperatures. **Results change**:
-  New York has 1.4 cold waves a winter, not 2.9 a year.
-
 - HWM is the mean of the heatwaves’ mean temperatures, and HWA the peak
   of the heatwave with the highest mean, as in climpact. With
   `mode = "absolute"`, 0.2.4 pooled all heatwave days: in one test HWM
   went from 34.83 to 35.89 and HWA from 40 to 38.
-  [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md)
-  and
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md)
-  mirror them.
 
 - [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md),
   [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
-  and the heatwave and cold-wave counts are `NA` when the reference
-  period holds no data for the calendar day, as on a grid cell whose
-  record starts later. They were 0.
+  and the heatwave counts are `NA` when the reference period holds no
+  data for the calendar day, as on a grid cell whose record starts
+  later. They were 0.
 
 - [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md)
   applies the National Weather Service’s dry-air adjustment only where
@@ -356,10 +365,9 @@ otherwise.
   and the heatwave indices accepted 0.
 
 - [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md),
-  [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md),
-  [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md)
+  [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md)
   and
-  [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
+  [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md)
   return an empty table for empty input. They stopped with an internal
   error.
 
@@ -372,17 +380,6 @@ otherwise.
   have (`climdex.r95p()` and `climdex.r99p()`; they are
   `climdex.r95ptot()` and `climdex.r99ptot()`), and compared annual
   values with monthly ones, climdex.pcic’s default for TXx.
-
-- The cold waves
-  ([`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-  to
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md))
-  are the heatwave definition turned round. They were described as
-  ET-SCI indices, but ET-SCI defines cold waves by the Excess Cold
-  Factor.
-  [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
-  lists them under the standard `"ET-SCI-approx"`, so
-  `ck_browse(standard = "ET-SCI")` no longer returns them.
 
 - [`?ck_hwn`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md)
   said that Perkins and Alexander (2013) define a heatwave by maximum
@@ -434,7 +431,7 @@ otherwise.
   [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md),
   [`ck_branas()`](https://charlescoverdale.github.io/climatekit/reference/ck_branas.md))
   need every month of their season to pass the monthly rule, and the
-  heatwave and cold-wave families and
+  heatwave indices and
   [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   need no more than 15 missing days in the year or season. The rule does
   not affect complete records. Set
@@ -451,19 +448,15 @@ otherwise.
   skips five-day windows that contain a missing day. It summed them with
   the missing day as 0 mm.
 
-- With `season = "calendar"`, heatwaves and cold waves
+- With `season = "calendar"`, heatwaves
   ([`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md)
   to
-  [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md),
-  [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-  to
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md))
+  [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md))
   belong to the year in which they start and keep their full length. A
   spell running across 31 December was counted in both years and cut in
   two, so HWN was too high and HWD too short, worst for Southern
-  Hemisphere summers and Northern Hemisphere winters. A gap in `dates`
-  now breaks a spell instead of joining the days either side of it, and
-  duplicated dates are an error.
+  Hemisphere summers. A gap in `dates` now breaks a spell instead of
+  joining the days either side of it, and duplicated dates are an error.
 
 - [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   now returns years in date order, with `NA` for a year with more than
@@ -491,11 +484,10 @@ otherwise.
   reports the missing days in each year or month and whether the period
   passes the completeness rule.
 
-- The heatwave and cold-wave families take `season`. `"summer"`
-  (heatwaves) and `"winter"` (cold waves) are the defaults and need
-  `lat` to pick the hemisphere. `"calendar"` and `"july_june"` cover the
-  whole year, from 1 January or 1 July. Seasons are labelled by their
-  first day.
+- The heatwave indices take `season`. `"summer"` is the default and
+  needs `lat` to pick the hemisphere. `"calendar"` and `"july_june"`
+  cover the whole year, from 1 January or 1 July. Seasons are labelled
+  by their first day.
 
 - [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   takes `season = "july_june"`, the Australian heatwave season, so a
@@ -693,11 +685,7 @@ and subtracted from rainfall totals.
   [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md),
   [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md),
   [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md),
-  [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md),
-  [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md),
-  [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md),
-  [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md),
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md),
+  `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()`,
   [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   and
   [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md))
@@ -718,13 +706,12 @@ and subtracted from rainfall totals.
   and
   [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md)
   are unchanged.
-- [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md)
-  estimated its series quantile with R’s default Hyndman-Fan type 7.
-  Every other percentile in the package uses type 8, the ‘ETCCDI’
-  convention. It now uses type 8 as well. The two estimators differ by
-  order 1/n, so on a decade of daily data the threshold moves by around
-  0.003 degrees C and counts are typically unchanged; the gap is larger
-  on short series.
+- `ck_warm_spell()` estimated its series quantile with R’s default
+  Hyndman-Fan type 7. Every other percentile in the package uses type 8,
+  the ‘ETCCDI’ convention. It now uses type 8 as well. The two
+  estimators differ by order 1/n, so on a decade of daily data the
+  threshold moves by around 0.003 degrees C and counts are typically
+  unchanged; the gap is larger on short series.
 
 ### Deprecations
 
@@ -788,11 +775,10 @@ CRAN release: 2026-05-09
 
 - [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md),
   [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md),
-  [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md),
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md)
-  gain a `mode = c( "excess", "absolute")` argument. `"excess"`
-  (default) keeps the existing measure, degrees beyond the threshold.
-  `"absolute"` returns mean / peak raw temperature on event days.
+  `ck_cwm()`, `ck_cwa()` gain a `mode = c( "excess", "absolute")`
+  argument. `"excess"` (default) keeps the existing measure, degrees
+  beyond the threshold. `"absolute"` returns mean / peak raw temperature
+  on event days.
 - New function
   [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   implements the Excess Heat Factor of Nairn and Fawcett (2013), the
@@ -839,9 +825,8 @@ CRAN release: 2026-05-09
   (proper calendar-day spell duration).
   [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
   was already ETCCDI-compliant.
-- [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md)
-  is retained as a quick series-quantile approximation; its
-  documentation now points to
+- `ck_warm_spell()` is retained as a quick series-quantile
+  approximation; its documentation now points to
   [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md)
   for the canonical ETCCDI definition.
 
@@ -856,15 +841,9 @@ CRAN release: 2026-05-09
   [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md),
   [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md)
   (number, frequency, duration, magnitude, amplitude). Cold-wave duals:
-  [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md),
-  [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md),
-  [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md),
-  [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md),
-  [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md).
+  `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()`.
 - The ‘CWD’ acronym is used both by ‘ETCCDI’ (Consecutive Wet Days) and
-  for Cold Wave Duration.
-  [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)
-  here is the cold-wave version;
+  for Cold Wave Duration. `ck_cwd()` here is the cold-wave version;
   [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md)
   is the ETCCDI precipitation index. Both function-level documentation
   pages cross-reference the other.

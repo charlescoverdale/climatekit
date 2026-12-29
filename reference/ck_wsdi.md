@@ -72,8 +72,7 @@ aggregates daily data over a period follows the ETCCDI completeness rule
 (Zhang and Yang 2004; `max.missing.days` in climdex.pcic): a month with
 more than 3 missing days is `NA`, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
-month of their season to pass the monthly rule; the heatwave and
-cold-wave families and
+month of their season to pass the monthly rule; the heatwave family and
 [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
 need no more than 15 missing days in the year or season. A day is
 missing when its value is `NA` or its date is absent from `dates`, so

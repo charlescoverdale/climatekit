@@ -24,10 +24,7 @@ ck_browse(sector = NULL, standard = NULL, search = NULL)
 
   Character (length 1) or `NULL`. Filter to indices under this standard:
   `"ETCCDI"`, `"ET-SCI"`, `"agroclimatic"`, `"comfort"`, `"drought"` or
-  `"energy"`. `"ETCCDI-approx"`
-  ([`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md))
-  and `"ET-SCI-approx"` (the cold waves) mark indices close to a
-  standard but not in it. `NULL` (default) returns all rows.
+  `"energy"`. `NULL` (default) returns all rows.
 
 - search:
 

@@ -46,31 +46,24 @@ and others a plain name
 | R99p | `climdex.r99ptot()` | [`ck_r99p()`](https://charlescoverdale.github.io/climatekit/reference/ck_r99p.md) |
 | PRCPTOT | `climdex.prcptot()` | [`ck_total_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_total_precip.md) |
 
-Two rows above are acronym traps.
-[`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)
-is **not** the CWD in that table: it is cold-wave duration, and ETCCDI
-consecutive wet days is
-[`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md).
-Likewise
+Watch the letters CDD:
 [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.md)
-is not ETCCDI CDD; consecutive dry days is
-[`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md).
-[`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
-resolves `"cwd"` to cold-wave duration and `"cdd"` to consecutive dry
-days, following the meaning each `ck_*` function already carried, and
-also accepts `"consecutive_wet_days"`, `"consecutive_dry_days"` and
-`"cold_wave_duration"` when you would rather be explicit.
+is not ETCCDI CDD, which is consecutive dry days
+([`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.md)).
+In
+[`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md),
+`"cdd"` is consecutive dry days, and consecutive wet days is
+`"wet_days"` or `"consecutive_wet_days"`. `"cwd"` is not accepted,
+because it meant cold-wave duration in earlier versions.
 
-Beyond ETCCDI 27, `climatekit` also exposes the ET-SCI heatwave family
+Beyond ETCCDI 27, `climatekit` also has the ET-SCI heatwave family
 ([`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md),
 [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md),
 [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md),
 [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md),
-[`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md))
-and its mirror image for cold waves
-([`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-etc.), agroclimatic indices (Huglin, Winkler, Branas), drought indices
-(SPI, SPEI), and comfort indices (heat index, humidex, wind chill).
+[`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md)),
+agroclimatic indices (Huglin, Winkler, Branas), drought indices (SPI,
+SPEI), and comfort indices (heat index, humidex, wind chill).
 
 [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md)
 returns a table that maps every ETCCDI code to its `climatekit`

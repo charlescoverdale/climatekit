@@ -17,16 +17,10 @@
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_csdi.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_cwa.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_cwd.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_cwf.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_cwm.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_cwn.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_ehf.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_first_frost.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_from_netcdf.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_frost_days.html</loc></url>
@@ -67,7 +61,6 @@
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_txn.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_txx.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_very_heavy_precip.html</loc></url>
-<url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.html</loc></url>
 <url><loc>https://charlescoverdale.github.io/climatekit/reference/ck_winkler.html</loc></url>

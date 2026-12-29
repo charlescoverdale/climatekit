@@ -7,36 +7,36 @@ downloads](https://cranlogs.r-pkg.org/badges/climatekit)](https://CRAN.R-project
 [![Total
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/climatekit)](https://CRAN.R-project.org/package=climatekit)
 [![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**climatekit** turns daily weather records into climate indices: frost
-days, heatwaves, droughts, growing seasons and 50 more.
+**This package is experimental.** The indices follow published
+definitions, apart from the two frost dates, which have none.
 
-## Seventy-five years of weather is a lot of rows
+Calculate climate indices from daily weather records in R: frost days,
+heatwaves, dry spells, drought, growing seasons and more than 40 others.
 
-A weather station writes down the same few numbers every day: the
-highest temperature, the lowest, and the rain. Seventy-five years of
-that is more than 27,000 rows, and nobody can read a trend in them.
+## What is a climate index?
 
-A climate index boils those rows down to one number a year that means
-something. How many nights froze? How long was the longest dry spell?
-How hot was the worst heatwave? Two expert teams working under the World
-Meteorological Organization have written down exact definitions, so that
-an answer from Kenya can be set beside one from Kent:
+A climate index turns daily weather records into one number for each
+year, month or season, such as the number of frosts or the length of the
+longest dry spell. Two groups of experts working with the World
+Meteorological Organization have published standard definitions, so that
+results from different places can be compared:
 
-- **ETCCDI**, the Expert Team on Climate Change Detection and Indices,
-  has the best known set: 27 indices of extreme heat, cold and rain
-- **ET-SCI**, the Expert Team on Sector-specific Climate Indices, added
+- ETCCDI (the Expert Team on Climate Change Detection and Indices)
+  defined 27 indices of extreme heat, cold and rain
+- ET-SCI (the Expert Team on Sector-specific Climate Indices) added
   others for health, farming and water, such as heatwaves
 
-The definitions look simple until you compute them. What happens to a
-dry spell that runs over New Year? Is a missing day a day without frost?
-Which part of the year is summer in Adelaide? Two scripts that answer
-these differently give different climates. `climatekit` follows the
-published definitions, says what it does in each case, and works on
-ordinary columns of a data frame.
+`climatekit` follows these definitions where there is one. Each help
+page says which definition is used, and what happens with missing days,
+spells that run over the end of a year, and summers in the southern
+hemisphere.
+
+You supply the daily data as ordinary vectors. The package doesn’t
+download anything.
 
 ## How is this different from what already exists?
 
@@ -59,12 +59,12 @@ job:
 | [SPEI](https://CRAN.R-project.org/package=SPEI) | Drought indices, with more ways of fitting them, by the authors of the SPEI |
 | [xclim](https://github.com/Ouranosinc/xclim) | More than 180 indicators and large gridded data sets, in Python |
 
-`climatekit` is for the case in between: an analyst with a table of
-daily weather who wants standard indices from CRAN, a trend test and a
-check for missing days, without learning a new class of object. The 27
-ETCCDI indices have been compared with climdex.pcic on the record below:
-once the same options are set they agree, except in a few months with a
-day exactly on a percentile threshold.
+We built `climatekit` for people who have a table of daily weather and
+want the standard indices, a trend test and a check for missing days,
+each in one line. The 27 ETCCDI indices have been compared with
+climdex.pcic on the record below: once the same options are set they
+agree, except in a few months with a day exactly on a percentile
+threshold.
 [`vignette("climdex-migration")`](https://charlescoverdale.github.io/climatekit/articles/climdex-migration.md)
 lists where the defaults differ, and how each package treats a missing
 day.
@@ -120,19 +120,14 @@ tail(frost, 3)
 year <- as.integer(format(frost$period, "%Y"))
 early <- mean(frost$value[year <= 1979])
 late <- mean(frost$value[year >= 1995])
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(year, frost$value, type = "h", lwd = 5, lend = 1, col = "#a9bfd8", ylim = c(0, 110), yaxs = "i",
-     xlab = "", ylab = "Nights below 0\u00b0C")
-segments(c(1950, 1995), c(early, late), c(1979, 2024), lwd = 3, col = "#1f4e79")
-text(c(1964.5, 2009.5), 102, sprintf("Average: %.0f", c(early, late)), col = "#1f4e79", font = 2)
-title("Frosty nights in Central Park, New York", adj = 0, font.main = 1)
 ```
 
 ![Bar chart of the number of nights below freezing in Central Park each
 year from 1950 to 2024, with the average of the first and last thirty
 years. The average falls from about 71 to about 59
 nights.](reference/figures/README-frost-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/climatekit/blob/main/README.Rmd).)
 
 New York averaged 71 nights below freezing a year in the first 30 years,
 and 59 in the last 30. Part of that may be the city itself, which stores
@@ -204,12 +199,6 @@ twelve months with what is normal for that time of year. Zero is normal,
 ``` r
 
 spi <- ck_spi(weather$prcp, weather$date, scale = 12)
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(spi$period, spi$value, type = "h", col = ifelse(spi$value < 0, "#c0392b", "#1f4e79"),
-     ylim = c(-3.2, 3.2), yaxs = "i", xlab = "", ylab = "SPI, 12 months")
-abline(h = 0)
-title("Wet and dry years in Central Park, New York", adj = 0, font.main = 1)
 ```
 
 ![Chart of the twelve-month Standardised Precipitation Index for Central
@@ -252,7 +241,7 @@ subset(all, period == "2024-01-01")
 ```
 
 [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
-lists all 54 names, and `ck_browse("health")` picks out those for one
+lists all 47 names, and `ck_browse("health")` picks out those for one
 use.
 
 ## Functions
@@ -265,17 +254,16 @@ use.
 | [`ck_summer_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_summer_days.md), [`ck_tropical_nights()`](https://charlescoverdale.github.io/climatekit/reference/ck_tropical_nights.md) | Days above 25°C, and nights that stay above 20°C |
 | [`ck_txx()`](https://charlescoverdale.github.io/climatekit/reference/ck_txx.md), [`ck_tnx()`](https://charlescoverdale.github.io/climatekit/reference/ck_tnx.md), [`ck_txn()`](https://charlescoverdale.github.io/climatekit/reference/ck_txn.md), [`ck_tnn()`](https://charlescoverdale.github.io/climatekit/reference/ck_tnn.md) | Hottest day, warmest night, coldest day, coldest night |
 | [`ck_tx90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx90p.md), [`ck_tn90p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn90p.md), [`ck_tx10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tx10p.md), [`ck_tn10p()`](https://charlescoverdale.github.io/climatekit/reference/ck_tn10p.md) | Share of days and nights that are unusually warm or cold for the date |
-| [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md), [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md), [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md) | Days in long warm or cold spells |
+| [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md), [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md) | Days in long warm or cold spells |
 | [`ck_diurnal_range()`](https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.md) | Average gap between day and night |
 | [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md) | Length of the growing season |
 
-### Heatwaves and cold waves
+### Heatwaves
 
 | Function | Description |
 |----|----|
 | [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md), [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md), [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md) | Number of heatwaves each summer, days in them, and length of the longest |
 | [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md), [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md) | Average and peak temperature of heatwaves |
-| [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md), [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md), [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md), [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md), [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md) | The same five for cold waves in winter |
 | [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md) | Excess Heat Factor |
 
 ### Rain and drought
@@ -299,7 +287,6 @@ use.
 | [`ck_huglin()`](https://charlescoverdale.github.io/climatekit/reference/ck_huglin.md), [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md), [`ck_branas()`](https://charlescoverdale.github.io/climatekit/reference/ck_branas.md) | Wine-growing indices |
 | [`ck_heating_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_heating_degree_days.md), [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.md) | Demand for heating and for cooling |
 | [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md), [`ck_humidex()`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md), [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md) | What the temperature feels like |
-| [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md) | A simple fire weather score |
 
 ### Trends and missing days
 
@@ -335,16 +322,8 @@ use.
   frost, growing-season and wine functions, and `season = "july_june"`
   to
   [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
-- **[`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
-  is a rough guide only.** Use
-  [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian
-  Fire Weather Index
 - **[`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.md)
   does nothing** and will be removed: the package saves no files
-- **Two things share the letters CWD**: consecutive wet days
-  ([`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.md))
-  and how long a cold wave lasts
-  ([`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md))
 
 ## Academic references
 

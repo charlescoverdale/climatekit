@@ -65,11 +65,10 @@ argument that takes one value, such as <code>lat</code>, must be constant.</p></
 <dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
 <dd><p>Character. Name of the index to compute (e.g.
 <code>"frost_days"</code>). Use <code><a href="ck_available.html">ck_available()</a></code> to see valid names.</p>
-<p>Two acronyms each stand for two indices, and <code>climatekit</code> follows the
-meaning its own <code>ck_*</code> function carries: <code>"cwd"</code> is cold-wave duration
-(<code><a href="ck_cwd.html">ck_cwd()</a></code>), not ETCCDI consecutive wet days, and <code>"cdd"</code> is ETCCDI
-consecutive dry days (<code><a href="ck_dry_days.html">ck_dry_days()</a></code>), not cooling degree days. The unambiguous aliases <code>"consecutive_wet_days"</code>,
-<code>"consecutive_dry_days"</code> and <code>"cold_wave_duration"</code> are also accepted.</p></dd>
+<p><code>"cdd"</code> is ETCCDI consecutive dry days (<code><a href="ck_dry_days.html">ck_dry_days()</a></code>), not cooling
+degree days. <code>"consecutive_dry_days"</code> and <code>"consecutive_wet_days"</code> are
+also accepted. <code>"cwd"</code> is not, because it meant cold-wave duration in
+earlier versions.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -79,11 +79,7 @@ are cut at 31 December.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Note: the same letters CWD also denote the <strong>cold-wave duration</strong>
-index, which is unrelated and is implemented in <code><a href="ck_cwd.html">ck_cwd()</a></code>. In
-<code><a href="ck_compute.html">ck_compute()</a></code> the name <code>"cwd"</code> resolves to cold-wave duration, not to
-this function; use <code>"wet_days"</code> or the unambiguous alias
-<code>"consecutive_wet_days"</code> for consecutive wet days.</p>
+    <p>In <code><a href="ck_compute.html">ck_compute()</a></code> the name is <code>"wet_days"</code> or <code>"consecutive_wet_days"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="spells-across-the-year-end">Spells across the year end<a class="anchor" aria-label="anchor" href="#spells-across-the-year-end"></a></h2>
@@ -107,8 +103,8 @@ aggregates daily data over a period follows the ETCCDI completeness rule
 (Zhang and Yang 2004; <code>max.missing.days</code> in climdex.pcic): a month with
 more than 3 missing days is <code>NA</code>, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
-month of their season to pass the monthly rule; the heatwave and
-cold-wave families and <code><a href="ck_ehf.html">ck_ehf()</a></code> need no more than 15 missing days in
+month of their season to pass the monthly rule; the heatwave
+family and <code><a href="ck_ehf.html">ck_ehf()</a></code> need no more than 15 missing days in
 the year or season. A day is missing when its value is <code>NA</code> or its date
 is absent from <code>dates</code>, so the partial first and last years of a record
 are <code>NA</code> too. Rows may be in any order; a date that is <code>NA</code> or repeated

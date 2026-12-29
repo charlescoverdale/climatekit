@@ -32,8 +32,6 @@ Daily temperature indices
   : Warm Spell Duration Index (WSDI)
 - [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
   : Cold Spell Duration Index (CSDI)
-- [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.md)
-  : Warm Spell Days (Series-Quantile Approximation)
 - [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md)
   : Heatwave Number (HWN)
 - [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md)
@@ -44,16 +42,6 @@ Daily temperature indices
   : Heatwave Magnitude (HWM)
 - [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md)
   : Heatwave Amplitude (HWA)
-- [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
-  : Cold-Wave Number (CWN)
-- [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md)
-  : Cold-Wave Frequency (CWF)
-- [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md)
-  : Cold-Wave Duration (CWD)
-- [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md)
-  : Cold-Wave Magnitude (CWM)
-- [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md)
-  : Cold-Wave Amplitude (CWA)
 - [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
   : Excess Heat Factor (EHF, Nairn & Fawcett 2013)
 - [`ck_diurnal_range()`](https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.md)
@@ -119,9 +107,9 @@ Growing-season and viticulture indices
 - [`ck_pet()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet.md)
   : Potential Evapotranspiration (Hargreaves Method)
 
-## Comfort and Hazard
+## Comfort
 
-Heat, fire, and wind indices
+Heat and wind indices
 
 - [`ck_heat_index()`](https://charlescoverdale.github.io/climatekit/reference/ck_heat_index.md)
   : Heat Index
@@ -129,8 +117,6 @@ Heat, fire, and wind indices
   : Humidex
 - [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.md)
   : Wind Chill Temperature
-- [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
-  : Fire Danger Index (Simplified)
 
 ## Trends and data quality
 

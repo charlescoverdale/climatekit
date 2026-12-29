@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Unified Climate Indices for Temperature, Precipitation, and Drought">
-<meta name="description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave family and its mirror image for cold waves, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index of one variable over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
-<meta property="og:description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave family and its mirror image for cold waves, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index of one variable over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
+<meta name="description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave family, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index of one variable over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
+<meta property="og:description" content="Compute the standard suite of climate indices from daily weather observations. Provides the canonical ETCCDI 27 (Expert Team on Climate Change Detection and Indices), the ET-SCI heatwave family, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices (SPI, SPEI) accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a Date vector; outputs are tidy data frames. Optional gridded support via terra applies any index of one variable over a SpatRaster and reads netCDF input. No external API calls; pairs with data packages such as readnoaa. References: Alexander et al. (2006) &lt;doi:10.1029/2005JD006290&gt;; Zhang et al. (2011) &lt;doi:10.1002/wcc.147&gt;; Zhang et al. (2005) &lt;doi:10.1175/JCLI3366.1&gt;.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -49,20 +49,19 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="climatekit">climatekit<a class="anchor" aria-label="anchor" href="#climatekit"></a>
 </h1></div>
-<p><a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://www.r-pkg.org/badges/version/climatekit" alt="CRAN status"></a> <a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/climatekit" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/climatekit" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
-<p><strong>climatekit</strong> turns daily weather records into climate indices: frost days, heatwaves, droughts, growing seasons and 50 more.</p>
+<p><a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://www.r-pkg.org/badges/version/climatekit" alt="CRAN status"></a> <a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/climatekit" alt="CRAN downloads"></a> <a href="https://CRAN.R-project.org/package=climatekit" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/climatekit" alt="Total Downloads"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
+<p><strong>This package is experimental.</strong> The indices follow published definitions, apart from the two frost dates, which have none.</p>
+<p>Calculate climate indices from daily weather records in R: frost days, heatwaves, dry spells, drought, growing seasons and more than 40 others.</p>
 <div class="section level2">
-<h2 id="seventy-five-years-of-weather-is-a-lot-of-rows">Seventy-five years of weather is a lot of rows<a class="anchor" aria-label="anchor" href="#seventy-five-years-of-weather-is-a-lot-of-rows"></a>
+<h2 id="what-is-a-climate-index">What is a climate index?<a class="anchor" aria-label="anchor" href="#what-is-a-climate-index"></a>
 </h2>
-<p>A weather station writes down the same few numbers every day: the highest temperature, the lowest, and the rain. Seventy-five years of that is more than 27,000 rows, and nobody can read a trend in them.</p>
-<p>A climate index boils those rows down to one number a year that means something. How many nights froze? How long was the longest dry spell? How hot was the worst heatwave? Two expert teams working under the World Meteorological Organization have written down exact definitions, so that an answer from Kenya can be set beside one from Kent:</p>
+<p>A climate index turns daily weather records into one number for each year, month or season, such as the number of frosts or the length of the longest dry spell. Two groups of experts working with the World Meteorological Organization have published standard definitions, so that results from different places can be compared:</p>
 <ul>
-<li>
-<strong>ETCCDI</strong>, the Expert Team on Climate Change Detection and Indices, has the best known set: 27 indices of extreme heat, cold and rain</li>
-<li>
-<strong>ET-SCI</strong>, the Expert Team on Sector-specific Climate Indices, added others for health, farming and water, such as heatwaves</li>
+<li>ETCCDI (the Expert Team on Climate Change Detection and Indices) defined 27 indices of extreme heat, cold and rain</li>
+<li>ET-SCI (the Expert Team on Sector-specific Climate Indices) added others for health, farming and water, such as heatwaves</li>
 </ul>
-<p>The definitions look simple until you compute them. What happens to a dry spell that runs over New Year? Is a missing day a day without frost? Which part of the year is summer in Adelaide? Two scripts that answer these differently give different climates. <code>climatekit</code> follows the published definitions, says what it does in each case, and works on ordinary columns of a data frame.</p>
+<p><code>climatekit</code> follows these definitions where there is one. Each help page says which definition is used, and what happens with missing days, spells that run over the end of a year, and summers in the southern hemisphere.</p>
+<p>You supply the daily data as ordinary vectors. The package doesn’t download anything.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -103,7 +102,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>climatekit</code> is for the case in between: an analyst with a table of daily weather who wants standard indices from CRAN, a trend test and a check for missing days, without learning a new class of object. The 27 ETCCDI indices have been compared with climdex.pcic on the record below: once the same options are set they agree, except in a few months with a day exactly on a percentile threshold. <code><a href="articles/climdex-migration.html">vignette("climdex-migration")</a></code> lists where the defaults differ, and how each package treats a missing day.</p>
+<p>We built <code>climatekit</code> for people who have a table of daily weather and want the standard indices, a trend test and a check for missing days, each in one line. The 27 ETCCDI indices have been compared with climdex.pcic on the record below: once the same options are set they agree, except in a few months with a day exactly on a percentile threshold. <code><a href="articles/climdex-migration.html">vignette("climdex-migration")</a></code> lists where the defaults differ, and how each package treats a missing day.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -140,15 +139,9 @@
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">period</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">year</span> <span class="op">&lt;=</span> <span class="fl">1979</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">late</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">1995</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">frost</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"h"</span>, lwd <span class="op">=</span> <span class="fl">5</span>, lend <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"#a9bfd8"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">110</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Nights below 0\u00b0C"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1950</span>, <span class="fl">1995</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">early</span>, <span class="va">late</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1979</span>, <span class="fl">2024</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1964.5</span>, <span class="fl">2009.5</span><span class="op">)</span>, <span class="fl">102</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Average: %.0f"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">early</span>, <span class="va">late</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>, font <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Frosty nights in Central Park, New York"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">late</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">frost</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">1995</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-frost-1.png" alt="Bar chart of the number of nights below freezing in Central Park each year from 1950 to 2024, with the average of the first and last thirty years. The average falls from about 71 to about 59 nights." width="100%"></p>
+<p><sub>The code for the charts on this page is in <a href="https://github.com/charlescoverdale/climatekit/blob/main/README.Rmd" class="external-link">README.Rmd</a>.</sub></p>
 <p>New York averaged 71 nights below freezing a year in the first 30 years, and 59 in the last 30. Part of that may be the city itself, which stores heat and gives it back at night.</p>
 </div>
 <div class="section level3">
@@ -192,13 +185,7 @@
 </h3>
 <p>The Standardised Precipitation Index (SPI) compares the rain of the last twelve months with what is normal for that time of year. Zero is normal, -1 is dry and -2 is extremely dry:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">spi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_spi.html">ck_spi</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">prcp</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, scale <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">spi</span><span class="op">$</span><span class="va">period</span>, <span class="va">spi</span><span class="op">$</span><span class="va">value</span>, type <span class="op">=</span> <span class="st">"h"</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">spi</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="st">"#c0392b"</span>, <span class="st">"#1f4e79"</span><span class="op">)</span>,</span>
-<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3.2</span>, <span class="fl">3.2</span><span class="op">)</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"SPI, 12 months"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Wet and dry years in Central Park, New York"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">spi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ck_spi.html">ck_spi</a></span><span class="op">(</span><span class="va">weather</span><span class="op">$</span><span class="va">prcp</span>, <span class="va">weather</span><span class="op">$</span><span class="va">date</span>, scale <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-drought-1.png" alt="Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the 1960s." width="100%"></p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spi</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">spi</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
@@ -222,7 +209,7 @@
 <span><span class="co">#&gt; 300 2024-01-01    52 tropical_nights days</span></span>
 <span><span class="co">#&gt; 375 2024-01-01    41        dry_days days</span></span>
 <span><span class="co">#&gt; 450 2024-01-01    93 max_1day_precip   mm</span></span></code></pre></div>
-<p><code><a href="reference/ck_available.html">ck_available()</a></code> lists all 54 names, and <code>ck_browse("health")</code> picks out those for one use.</p>
+<p><code><a href="reference/ck_available.html">ck_available()</a></code> lists all 47 names, and <code>ck_browse("health")</code> picks out those for one use.</p>
 </div>
 </div>
 <div class="section level2">
@@ -267,7 +254,7 @@
 </tr>
 <tr>
 <td>
-<code><a href="reference/ck_wsdi.html">ck_wsdi()</a></code>, <code><a href="reference/ck_csdi.html">ck_csdi()</a></code>, <code><a href="reference/ck_warm_spell.html">ck_warm_spell()</a></code>
+<code><a href="reference/ck_wsdi.html">ck_wsdi()</a></code>, <code><a href="reference/ck_csdi.html">ck_csdi()</a></code>
 </td>
 <td>Days in long warm or cold spells</td>
 </tr>
@@ -283,7 +270,7 @@
 </table>
 </div>
 <div class="section level3">
-<h3 id="heatwaves-and-cold-waves">Heatwaves and cold waves<a class="anchor" aria-label="anchor" href="#heatwaves-and-cold-waves"></a>
+<h3 id="heatwaves">Heatwaves<a class="anchor" aria-label="anchor" href="#heatwaves"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -306,12 +293,6 @@
 <code><a href="reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="reference/ck_hwa.html">ck_hwa()</a></code>
 </td>
 <td>Average and peak temperature of heatwaves</td>
-</tr>
-<tr>
-<td>
-<code><a href="reference/ck_cwn.html">ck_cwn()</a></code>, <code><a href="reference/ck_cwf.html">ck_cwf()</a></code>, <code><a href="reference/ck_cwd.html">ck_cwd()</a></code>, <code><a href="reference/ck_cwm.html">ck_cwm()</a></code>, <code><a href="reference/ck_cwa.html">ck_cwa()</a></code>
-</td>
-<td>The same five for cold waves in winter</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_ehf.html">ck_ehf()</a></code></td>
@@ -419,10 +400,6 @@
 </td>
 <td>What the temperature feels like</td>
 </tr>
-<tr>
-<td><code><a href="reference/ck_fire_danger.html">ck_fire_danger()</a></code></td>
-<td>A simple fire weather score</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -510,11 +487,7 @@
 <strong>South of the equator</strong>, give a negative <code>lat</code> to the heatwave, frost, growing-season and wine functions, and <code>season = "july_june"</code> to <code><a href="reference/ck_ehf.html">ck_ehf()</a></code>
 </li>
 <li>
-<strong><code><a href="reference/ck_fire_danger.html">ck_fire_danger()</a></code> is a rough guide only.</strong> Use <a href="https://CRAN.R-project.org/package=cffdrs" class="external-link">cffdrs</a> for the Canadian Fire Weather Index</li>
-<li>
 <strong><code><a href="reference/clear_cache.html">clear_cache()</a></code> does nothing</strong> and will be removed: the package saves no files</li>
-<li>
-<strong>Two things share the letters CWD</strong>: consecutive wet days (<code><a href="reference/ck_wet_days.html">ck_wet_days()</a></code>) and how long a cold wave lasts (<code><a href="reference/ck_cwd.html">ck_cwd()</a></code>)</li>
 </ul>
 </div>
 </div>
