@@ -13,6 +13,12 @@
 #' single variable. terra and ncdf4 must be installed (both are listed
 #' in `Suggests:`).
 #'
+#' Regional climate models, such as those of EURO-CORDEX, use a rotated grid:
+#' its axes are degrees from a moved pole, not longitude and latitude. terra
+#' takes some of these files for ordinary longitude and latitude. The raster
+#' then comes back without a coordinate system, with a warning, so that
+#' [ck_apply_grid()] asks for a latitude and does not use the wrong one.
+#'
 #' @param path Character. Path to a netCDF file.
 #' @param var Character or `NULL`. Variable to extract. If `NULL`, the
 #'   default behaviour of [terra::rast()] applies.
@@ -46,11 +52,33 @@ ck_from_netcdf <- function(path, var = NULL) {
   if (!file.exists(path)) {
     cli::cli_abort("File not found: {.path {path}}.")
   }
-  if (is.null(var)) {
-    terra::rast(path)
-  } else {
-    terra::rast(path, subds = var)
+  out <- if (is.null(var)) terra::rast(path) else terra::rast(path, subds = var)
+  if (!.is_rotated(out) && .file_is_rotated(path, terra::varnames(out)[1L])) {
+    terra::crs(out) <- ""
+    cli::cli_warn(c(
+      "The grid of {.path {path}} is rotated: its axes are not longitude and latitude.",
+      "i" = "The raster has no coordinate system. {.fn ck_apply_grid} needs {.arg lat} for an index that depends on latitude."
+    ))
   }
+  out
+}
+
+# A rotated grid has latitudes of its own, on either side of zero wherever the
+# region is. terra::is.lonlat() is TRUE for it, with or without a coordinate
+# system that says so.
+.is_rotated <- function(x) {
+  grepl("DERIVINGCONVERSION|ob_tran", terra::crs(x))
+}
+
+# terra knows some rotated netCDF files, and guesses plain longitude and latitude
+# for those that do not give the radius of the earth. The file itself says which.
+.file_is_rotated <- function(path, var) {
+  about <- tryCatch(
+    suppressWarnings(terra::describe(sprintf("NETCDF:\"%s\":%s", path, var))),
+    error = function(e) character()
+  )
+  any(grepl("grid_mapping_name=rotated_latitude_longitude|standard_name=grid_latitude",
+            about))
 }
 
 #' Apply a climatekit Index Function Over a SpatRaster
@@ -64,11 +92,24 @@ ck_from_netcdf <- function(path, var = NULL) {
 #'
 #' Many indices depend on latitude, which sets the season or the day length.
 #' Where `fun` has a `lat` argument and you give none, each cell gets the
-#' latitude of its centre. That needs a raster in longitude and latitude; on
-#' any other grid give `lat` yourself. A grid that crosses the equator can
-#' then have two sets of layers, because the seasons of the two hemispheres
-#' start on different dates: a heatwave summer is labelled 1 May in the north
-#' and 1 November in the south, and each layer is `NA` in the other half.
+#' latitude of its centre. That needs a raster whose coordinate system is
+#' longitude and latitude. On any other grid give `lat` yourself: one value,
+#' used for every cell. `fun` must have `lat` among its own arguments. A
+#' wrapper such as `function(v, d) ck_winkler(v, d)` gets no latitude, and
+#' [ck_winkler()] then takes its default, 50 degrees north.
+#'
+#' The rotated grids of regional climate models, such as EURO-CORDEX, need
+#' `lat` too. Their own latitudes run to about 20 on either side of zero over
+#' Europe, so half of it would get the seasons of the south. A rotated grid is
+#' refused where the coordinate system shows it. It does not always: terra
+#' labels some of these files as longitude and latitude. [ck_from_netcdf()]
+#' looks in the file for that.
+#'
+#' A grid that crosses the equator can have two sets of layers, because the
+#' seasons of the two hemispheres start on different dates: a heatwave summer
+#' is labelled 1 May in the north and 1 November in the south, and each layer
+#' is `NA` in the other half. A message says when a grid has cells on both
+#' sides.
 #'
 #' All cells must share the same `dates`. Cells that are entirely `NA`
 #' are returned as `NA`. Run-time scales linearly with the number of
@@ -122,14 +163,30 @@ ck_apply_grid <- function(x, fun, dates, ...) {
 
   # The latitude of each cell, for a function that asks for one
   cell_lat <- NULL
-  if ("lat" %in% names(formals(args(fun))) && !"lat" %in% names(list(...))) {
-    if (!isTRUE(terra::is.lonlat(x, perhaps = TRUE, warn = FALSE))) {
+  arguments <- formals(args(fun))
+  if ("lat" %in% names(arguments) && !"lat" %in% names(list(...))) {
+    known <- nzchar(terra::crs(x))
+    rotated <- .is_rotated(x)
+    if (known && !rotated && isTRUE(terra::is.lonlat(x))) {
+      cell_lat <- terra::yFromCell(x, seq_len(terra::ncell(x)))
+      if (any(cell_lat < 0) && any(cell_lat > 0)) {
+        cli::cli_inform(c(
+          "i" = "{.arg x} has cells on both sides of the equator, and each gets the seasons of its own side.",
+          "i" = "The rotated grid of a regional climate model looks the same. If {.arg x} is one, give {.arg lat}."
+        ))
+      }
+    } else if (!is.null(arguments$lat)) {
+      # An index whose `lat` is NULL by default asks for it when it needs one
       cli::cli_abort(c(
         "{.arg fun} needs a latitude and {.arg x} is not in longitude and latitude.",
+        "i" = if (rotated) {
+          "It is on a rotated grid, which has latitudes of its own."
+        } else if (!known) {
+          "It has no coordinate system. If its axes are longitude and latitude, say so with {.code terra::crs(x) <- \"EPSG:4326\"}."
+        },
         "i" = "Give {.arg lat}, or project {.arg x} first with {.fn terra::project}."
       ))
     }
-    cell_lat <- terra::yFromCell(x, seq_len(terra::ncell(x)))
   }
 
   run <- function(vals, cell) {

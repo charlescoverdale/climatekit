@@ -34,11 +34,24 @@ shape).
 \details{
 Many indices depend on latitude, which sets the season or the day length.
 Where \code{fun} has a \code{lat} argument and you give none, each cell gets the
-latitude of its centre. That needs a raster in longitude and latitude; on
-any other grid give \code{lat} yourself. A grid that crosses the equator can
-then have two sets of layers, because the seasons of the two hemispheres
-start on different dates: a heatwave summer is labelled 1 May in the north
-and 1 November in the south, and each layer is \code{NA} in the other half.
+latitude of its centre. That needs a raster whose coordinate system is
+longitude and latitude. On any other grid give \code{lat} yourself: one value,
+used for every cell. \code{fun} must have \code{lat} among its own arguments. A
+wrapper such as \code{function(v, d) ck_winkler(v, d)} gets no latitude, and
+\code{\link[=ck_winkler]{ck_winkler()}} then takes its default, 50 degrees north.
+
+The rotated grids of regional climate models, such as EURO-CORDEX, need
+\code{lat} too. Their own latitudes run to about 20 on either side of zero over
+Europe, so half of it would get the seasons of the south. A rotated grid is
+refused where the coordinate system shows it. It does not always: terra
+labels some of these files as longitude and latitude. \code{\link[=ck_from_netcdf]{ck_from_netcdf()}}
+looks in the file for that.
+
+A grid that crosses the equator can have two sets of layers, because the
+seasons of the two hemispheres start on different dates: a heatwave summer
+is labelled 1 May in the north and 1 November in the south, and each layer
+is \code{NA} in the other half. A message says when a grid has cells on both
+sides.
 
 All cells must share the same \code{dates}. Cells that are entirely \code{NA}
 are returned as \code{NA}. Run-time scales linearly with the number of

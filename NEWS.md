@@ -206,7 +206,14 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   and you give none. Every cell got the default, 50 degrees north. **Results
   change** for grids in the south: Melbourne's temperatures gave a Winkler
   index of 739 degree-days in a cell at 20 degrees south and now give 1,789.
-  A raster that is not in longitude and latitude stops and asks for `lat`.
+  A raster that is not in longitude and latitude stops and asks for `lat`,
+  and so does one without a coordinate system, or on the rotated grid of a
+  regional climate model such as EURO-CORDEX. A grid with cells on both sides
+  of the equator says so.
+
+* `ck_from_netcdf()` looks in the file for a rotated grid. terra takes some of
+  them for ordinary longitude and latitude. The raster then has no coordinate
+  system, and a warning says why.
 
 * `ck_compute()` passes on any element of `data` that matches an argument of
   the index function. `lat`, `wind`, `rh_min`, `rh_max` and `rs` were

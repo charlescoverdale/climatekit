@@ -21,6 +21,13 @@ file at \code{path} and returns a SpatRaster, optionally restricted to a
 single variable. terra and ncdf4 must be installed (both are listed
 in \verb{Suggests:}).
 }
+\details{
+Regional climate models, such as those of EURO-CORDEX, use a rotated grid:
+its axes are degrees from a moved pole, not longitude and latitude. terra
+takes some of these files for ordinary longitude and latitude. The raster
+then comes back without a coordinate system, with a warning, so that
+\code{\link[=ck_apply_grid]{ck_apply_grid()}} asks for a latitude and does not use the wrong one.
+}
 \examples{
 \dontrun{
   r <- ck_from_netcdf("tas_day.nc", var = "tas")

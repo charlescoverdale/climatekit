@@ -196,7 +196,7 @@ test_that("each cell gets its own latitude", {
     r
   }
   r <- grid(tavg)
-  got <- terra::values(ck_apply_grid(r, ck_winkler, dates))
+  got <- terra::values(suppressMessages(ck_apply_grid(r, ck_winkler, dates)))
   expect_equal(unname(got[1, ]), ck_winkler(tavg, dates, lat = 40)$value)
   # was the northern season
   expect_equal(unname(got[2, ]), ck_winkler(tavg, dates, lat = -40)$value)
@@ -204,8 +204,9 @@ test_that("each cell gets its own latitude", {
   expect_equal(one[1, ], one[2, ])
 
   # Seasons that start on different dates get their own layers
-  hw <- terra::values(ck_apply_grid(grid(x$tmax), ck_hwf, dates,
-                                    ref_start = 1961, ref_end = 1964))
+  hw <- terra::values(suppressMessages(
+    ck_apply_grid(grid(x$tmax), ck_hwf, dates, ref_start = 1961, ref_end = 1964)
+  ))
   for (i in 1:2) {
     own <- ck_hwf(x$tmax, dates, 1961, 1964, lat = c(40, -40)[i])
     expect_equal(unname(hw[i, as.character(own$period)]), own$value)
@@ -216,4 +217,95 @@ test_that("each cell gets its own latitude", {
   expect_error(ck_apply_grid(r, ck_winkler, dates), "latitude")
   expect_s4_class(ck_apply_grid(r, ck_winkler, dates, lat = -40), "SpatRaster")
   expect_s4_class(ck_apply_grid(r, ck_growing_degree_days, dates), "SpatRaster")
+})
+
+# Two years of the same daily temperatures in every cell
+one_climate <- function(dates, crs, ymin = -23, ymax = 21) {
+  r <- terra::rast(nrows = 4, ncols = 1, nlyrs = length(dates), crs = crs,
+                   xmin = -28, xmax = 18, ymin = ymin, ymax = ymax)
+  day <- as.POSIXlt(dates)$yday
+  terra::values(r) <- matrix(12 - 10 * cos(2 * pi * (day - 15) / 365), nrow = 4,
+                             ncol = length(dates), byrow = TRUE)
+  r
+}
+ROTATED <- paste("+proj=ob_tran +o_proj=longlat +o_lon_p=-162 +o_lat_p=39.25",
+                 "+lon_0=180 +to_meter=0.0174532925199433 +ellps=sphere")
+
+test_that("a rotated grid, or one that does not say what it is, needs a latitude", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("2001-01-01", "2002-12-31")
+  rotated <- one_climate(dates, ROTATED)
+  expect_error(ck_apply_grid(rotated, ck_winkler, dates), "rotated grid")
+  unknown <- one_climate(dates, "")
+  expect_error(ck_apply_grid(unknown, ck_winkler, dates), "no coordinate system")
+  # With one, every cell has the same season, as over Europe
+  for (r in list(rotated, unknown)) {
+    got <- terra::values(ck_apply_grid(r, ck_winkler, dates, lat = 50))
+    expect_equal(unname(got[1, ]), unname(got[4, ]))
+    expect_gt(min(got), 1000)
+  }
+  # An index without a latitude runs on any grid
+  expect_s4_class(ck_apply_grid(rotated, ck_txx, dates), "SpatRaster")
+})
+
+test_that("a grid with cells on both sides of the equator says so", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("2001-01-01", "2002-12-31")
+  expect_message(ck_apply_grid(one_climate(dates, "EPSG:4326"), ck_winkler, dates),
+                 "both sides of the equator")
+  expect_no_message(ck_apply_grid(one_climate(dates, "EPSG:4326", 40, 60), ck_winkler, dates))
+  expect_no_message(ck_apply_grid(one_climate(dates, "EPSG:4326"), ck_winkler, dates, lat = 50))
+})
+
+test_that("an index that can do without a latitude runs on a grid without one", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("2001-01-01", "2002-12-31")
+  r <- one_climate(dates, "EPSG:27700")
+  whole_year <- ck_apply_grid(r, ck_hwn, dates, season = "calendar",
+                              ref_start = 2001, ref_end = 2002)
+  expect_equal(names(whole_year), c("2001-01-01", "2002-01-01"))
+  expect_error(ck_apply_grid(r, ck_hwn, dates, ref_start = 2001, ref_end = 2002),
+               "failed in every cell")
+})
+
+test_that("ck_from_netcdf() notices a rotated grid that terra takes for an ordinary one", {
+  skip_if_not_installed("terra")
+  skip_if_not_installed("ncdf4")
+  # The layout of a EURO-CORDEX file, which does not give the radius of the earth
+  path <- withr::local_tempfile(fileext = ".nc")
+  write_nc <- function(rotated) {
+    lon <- ncdf4::ncdim_def(if (rotated) "rlon" else "lon", if (rotated) "degrees" else "degrees_east",
+                            seq(-28, 18, length.out = 6))
+    lat <- ncdf4::ncdim_def(if (rotated) "rlat" else "lat", if (rotated) "degrees" else "degrees_north",
+                            seq(-23, 21, length.out = 5))
+    time <- ncdf4::ncdim_def("time", "days since 2001-01-01", 0:9)
+    bounds <- ncdf4::ncdim_def("bnds", "", 1:2, create_dimvar = FALSE)
+    vars <- list(ncdf4::ncvar_def("tas", "K", list(lon, lat, time), 1e20),
+                 ncdf4::ncvar_def("time_bnds", "", list(bounds, time), NULL))
+    if (rotated) vars[[3]] <- ncdf4::ncvar_def("rotated_pole", "", list(), NULL, prec = "integer")
+    nc <- ncdf4::nc_create(path, vars, force_v4 = TRUE)
+    on.exit(ncdf4::nc_close(nc))
+    ncdf4::ncvar_put(nc, "tas", rep(280, 300))
+    if (rotated) {
+      ncdf4::ncatt_put(nc, "rlon", "standard_name", "grid_longitude")
+      ncdf4::ncatt_put(nc, "rlat", "standard_name", "grid_latitude")
+      ncdf4::ncatt_put(nc, "tas", "grid_mapping", "rotated_pole")
+      ncdf4::ncatt_put(nc, "rotated_pole", "grid_mapping_name", "rotated_latitude_longitude")
+      ncdf4::ncatt_put(nc, "rotated_pole", "grid_north_pole_latitude", 39.25)
+      ncdf4::ncatt_put(nc, "rotated_pole", "grid_north_pole_longitude", -162)
+    }
+  }
+  write_nc(rotated = TRUE)
+  said <- capture_warnings(r <- ck_from_netcdf(path, var = "tas"))
+  if (terra::crs(r) == "") {
+    expect_match(said, "is rotated", all = FALSE)
+  }
+  # In degrees Celsius the raster no longer knows its file
+  dates <- as.Date("2001-01-01") + 0:9
+  expect_error(ck_apply_grid(r - 273.15, ck_winkler, dates), "in longitude and latitude")
+
+  unlink(path)
+  write_nc(rotated = FALSE)
+  expect_no_warning(r <- ck_from_netcdf(path, var = "tas"))
+  expect_true(terra::is.lonlat(r))
 })
