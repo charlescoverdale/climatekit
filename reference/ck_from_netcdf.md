@@ -29,6 +29,16 @@ ck_from_netcdf(path, var = NULL)
 
 A SpatRaster (one layer per time step in the netCDF file).
 
+## Details
+
+Regional climate models, such as those of EURO-CORDEX, use a rotated
+grid: its axes are degrees from a moved pole, not longitude and
+latitude. terra takes some of these files for ordinary longitude and
+latitude. The raster then comes back without a coordinate system, with a
+warning, so that
+[`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md)
+asks for a latitude and does not use the wrong one.
+
 ## Examples
 
 ``` r

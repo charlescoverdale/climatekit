@@ -67,6 +67,12 @@ the tests were "significant". So more than one value a year gives a
 warning. Use `period = "annual"`, or take one calendar month at a time,
 such as every December of a 12-month SPI.
 
+With an SPI or SPEI of more than 12 months, one December still shares
+months with the next. On 60 years of random rain, the Decembers had a
+"significant" trend in 15 records of 100 at 24 months and in 33 at 48.
+With `correction = "pw"` it was 1 and 2, so use that; the other two
+corrections gave 11 or more.
+
 Serial correlation inflates Mann-Kendall significance: on AR(1) noise
 with lag-1 autocorrelation 0.5 and 60 years, the uncorrected test finds
 a "significant" trend about a quarter of the time at the 5 per cent
