@@ -81,3 +81,28 @@ test_that("bad input errors", {
   x <- data.frame(period = 1:10, value = 1:10)
   expect_error(ck_trend(x, by = "station"), "station")
 })
+
+test_that("ck_trend refuses two values for one period", {
+  a <- data.frame(period = as.Date(paste0(2001:2012, "-01-01")), value = 1:12,
+                  index = "txx", unit = "C", station = "a")
+  b <- a
+  b$value <- b$value + 0.5
+  b$station <- "b"
+  expect_error(ck_trend(rbind(a, b)), "same period") # S was 276 or 252
+  expect_error(ck_trend(rbind(a, b)), "by = ")
+  # Each station rises every year: S is the number of pairs
+  r <- ck_trend(rbind(a, b), by = "station")
+  expect_equal(r$s, c(choose(12, 2), choose(12, 2)))
+  expect_equal(ck_trend(rbind(a, b)[24:1, ], by = "station")$s, r$s)
+})
+
+test_that("ck_trend gives Kendall's tau-b when values are tied", {
+  y <- c(3, 3, 5, 4, 4, 4, 7, 6, 6, 8, 8, 9)
+  r <- ck_trend(y, time = 1991:2002)
+  expect_equal(r$tau, cor(1991:2002, y, method = "kendall"))
+  # Without ties nothing changes
+  y <- c(3, 1, 5, 4, 2, 7, 6, 10, 9, 8, 12, 11)
+  r <- ck_trend(y, time = 1991:2002)
+  expect_equal(r$tau, cor(1991:2002, y, method = "kendall"))
+  expect_true(is.na(ck_trend(rep(0, 12), time = 1991:2002)$tau))
+})

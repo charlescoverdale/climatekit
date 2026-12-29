@@ -426,3 +426,27 @@ test_that("ck_wsdi / ck_csdi reject mismatched lengths and missing reference", {
     "reference period"
   )
 })
+
+test_that("a reference period with few years of data gives one warning", {
+  d <- seq(as.Date("1985-01-01"), as.Date("1995-12-31"), by = "day")
+  set.seed(1)
+  t <- 15 + 10 * sin(2 * pi * as.integer(format(d, "%j")) / 365) +
+    rnorm(length(d))
+  p <- rgamma(length(d), 0.5, 0.1)
+  few <- "data in only 6 of its 30 years"
+  expect_warning(ck_tx90p(t, d), few)
+  expect_warning(ck_wsdi(t, d), few)
+  expect_warning(ck_hwn(t, d), few)
+  expect_warning(ck_r95p(p, d), few)
+  expect_warning(ck_ehf(t + 5, t - 5, d), few)
+  n <- 0L
+  withCallingHandlers(ck_tx90p(t, d, bootstrap = TRUE), warning = function(w) {
+    n <<- n + 1L
+    invokeRestart("muffleWarning")
+  })
+  expect_identical(n, 1L)
+  # A year whose values are all missing is not a year of data
+  t[format(d, "%Y") == "1990"] <- NA
+  expect_warning(ck_tx90p(t, d), "only 5 of its 30")
+  expect_no_warning(ck_tx90p(t, d, ref_start = 1986, ref_end = 1990))
+})

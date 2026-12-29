@@ -9,6 +9,10 @@
 #'
 #' @return A data frame with columns `value`, `index`, and `unit`.
 #'
+#' @references Osczevski, R., & Bluestein, M. (2005). The new wind chill
+#'   equivalent temperature chart. *Bulletin of the American Meteorological
+#'   Society*, 86(10), 1453-1458. \doi{10.1175/BAMS-86-10-1453}
+#'
 #' @export
 #' @examples
 #' ck_wind_chill(tavg = c(-5, -10, 0), wind_speed = c(20, 30, 15))
@@ -55,8 +59,12 @@ ck_wind_chill <- function(tavg, wind_speed) {
 #'
 #' @return A data frame with columns `value`, `index`, and `unit`.
 #'
-#' @references Rothfusz, L. P. (1990). The heat index equation.
-#'   NWS Technical Attachment SR 90-23.
+#' @references Rothfusz, L. P. (1990). The heat index "equation" (or, more
+#'   than you ever wanted to know about heat index). NWS Southern Region
+#'   Technical Attachment SR 90-23.
+#'
+#'   National Weather Service. The heat index equation.
+#'   <https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml>
 #'
 #' @export
 #' @examples

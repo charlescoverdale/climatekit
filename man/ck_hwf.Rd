@@ -45,10 +45,25 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 ET-SCI heatwave family index. Annual total number of days inside any
 heatwave event (see \code{\link[=ck_hwn]{ck_hwn()}} for the heatwave definition).
 }
+\section{Comparison with climpact}{
+
+\code{season = "summer"} follows climpact's definition of HWN, HWF and HWD,
+as does \code{mode = "absolute"} for HWM and HWA. Values can still differ,
+because climpact takes its percentiles over a 15-day window (5 days
+here), counts the last day or two of a heatwave that began before the
+season, and cuts a heatwave that outlasts the season 14 days after its
+end.
+}
+
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
         rnorm(length(dates))
 tail(ck_hwf(tmax, dates))
+}
+\references{
+Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
+waves. \emph{Journal of Climate}, 26(13), 4500-4517.
+\doi{10.1175/JCLI-D-12-00383.1}
 }

@@ -254,3 +254,18 @@ test_that("northern winter cold waves are not split at New Year", {
   expect_equal(row_of(ck_cwa(d$x, d$dates, season = "winter", lat = 51,
                              mode = "absolute"), "2000-11-01"), -10)
 })
+
+test_that("spell indices are NA, not 0, when the reference period has no data", {
+  x <- fake_climate()
+  before <- x$dates < as.Date("1965-01-01")
+  x$tmax[before] <- NA
+  x$tmin[before] <- NA
+  hot <- list(ck_wsdi, ck_hwn, ck_hwf, ck_hwd)
+  cold <- list(ck_csdi, ck_cwn, ck_cwf, ck_cwd)
+  for (f in hot) {
+    expect_true(all(is.na(f(x$tmax, x$dates, 1961L, 1964L)$value))) # was 0
+  }
+  for (f in cold) {
+    expect_true(all(is.na(f(x$tmin, x$dates, 1961L, 1964L)$value)))
+  }
+})

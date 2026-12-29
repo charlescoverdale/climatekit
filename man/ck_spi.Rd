@@ -23,7 +23,8 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 Compute the SPI by fitting a parametric distribution to rolling monthly
 precipitation accumulations and transforming to standard normal
 deviates. Two distributions are supported: the two-parameter gamma
-(default; WMO-1090 standard) and the three-parameter Pearson III. Of the
+(default), as in the original SPI of McKee et al. (1993), and the
+three-parameter Pearson III. Of the
 distributions that Stagge et al. (2015) compared, they recommend the gamma
 for SPI, at every accumulation period and in every region of Europe.
 }
@@ -46,7 +47,7 @@ One distribution is fitted for each calendar month over the whole
 record. For \code{"gamma"}, the shape is Thom's (1958) closed-form
 approximation to the maximum-likelihood estimate, fitted to the
 positive accumulations, and zeros enter as a point mass equal to their
-share of the sample (McKee et al. 1993; Edwards and McKee 1997). This
+share of the sample (Edwards and McKee 1997). This
 is the estimator of the original SPI programs; the \code{SPEI} package's
 \code{spi()} fits the gamma by L-moments instead, so values from the two
 packages differ slightly. \code{"pearsonIII"} is fitted by the method of
@@ -58,6 +59,16 @@ A calendar month needs at least three complete accumulations to be
 fitted. A record in which no month has three is an error.
 }
 
+\section{Dry climates}{
+
+The index of a month without rain depends only on the share of years in
+which that month is dry: the driest value possible is the normal
+quantile of that share. Where more than half the years are dry it is
+above zero, so a dry month cannot register as a drought. A longer
+\code{scale} helps. A calendar month with rain in fewer than two years (three
+for \code{"pearsonIII"}) cannot be fitted and has no rows in the result.
+}
+
 \examples{
 dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
 set.seed(42)
@@ -66,7 +77,8 @@ ck_spi(precip, dates, scale = 3)
 }
 \references{
 McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of
-drought frequency and duration to time scales.
+drought frequency and duration to time scales. \emph{Eighth Conference on
+Applied Climatology}, Anaheim, California, 17-22 January 1993.
 
 Edwards, D. C., & McKee, T. B. (1997). Characteristics of 20th century
 drought in the United States at multiple time scales. Climatology Report

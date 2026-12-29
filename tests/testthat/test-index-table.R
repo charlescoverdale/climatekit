@@ -58,7 +58,7 @@ test_that("ck_compute args name real arguments of the target function", {
 })
 
 test_that("acronym-collision aliases resolve to the right index", {
-  # cwd keeps its ET-SCI meaning; wet days need the explicit alias
+  # cwd is cold-wave duration; wet days need the explicit alias
   expect_identical(climatekit:::.ck_resolve_index("cwd"), "cwd")
   expect_identical(climatekit:::.ck_resolve_index("consecutive_wet_days"), "wet_days")
   expect_identical(climatekit:::.ck_resolve_index("consecutive_dry_days"), "dry_days")
@@ -96,4 +96,18 @@ test_that("every percentile in the package uses the type 8 estimator", {
 test_that("clear_cache is deprecated but still returns invisibly", {
   expect_warning(res <- clear_cache(), "deprecated")
   expect_false(res)
+})
+
+test_that("only the heatwaves carry the ET-SCI label", {
+  # ET-SCI defines cold waves by the Excess Cold Factor, not by the 10th
+  # percentile of daily minimum temperature
+  waves <- function(x) paste0("ck_", x, c("n", "f", "d", "m", "a"))
+  expect_setequal(ck_browse(standard = "ET-SCI")$ck_function,
+                  c(waves("hw"), "ck_ehf"))
+  expect_setequal(ck_browse(standard = "ET-SCI-approx")$ck_function, waves("cw"))
+})
+
+test_that("every index names a reference", {
+  shown <- vapply(ck_available()$index, function(i) ck_metadata(i)$reference, "")
+  expect_true(all(nzchar(shown)))
 })

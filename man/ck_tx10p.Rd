@@ -26,8 +26,7 @@ data covering the reference period.}
 \code{"monthly"}.}
 
 \item{bootstrap}{Logical. If \code{TRUE}, apply the Zhang (2005) in-base
-bootstrap correction. Default \code{FALSE} for backward compatibility
-and speed.}
+bootstrap correction. Default \code{FALSE}, for speed.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -49,22 +48,22 @@ Set \code{bootstrap = TRUE} to apply the Zhang et al. (2005) in-base
 leave-one-out bootstrap, which removes the self-inclusion bias for
 years inside the reference period. The bootstrap is computationally
 expensive (roughly N^2 percentile fits for an N-year reference)
-but is the canonical climdex.pcic / climpact behaviour and is
-required for climate-change attribution work that spans the base.
+but is what climdex.pcic and climpact do. Use it for any trend that
+runs across the end of the reference period.
 }
 \section{Missing data}{
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+(Zhang and Yang 2004; \code{max.missing.days} in climdex.pcic): a month with
 more than 3 missing days is \code{NA}, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
 cold-wave families and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
 the year or season. A day is missing when its value is \code{NA} or its date
 is absent from \code{dates}, so the partial first and last years of a record
-are \code{NA} too. Rows may be in any order; a missing or repeated date is an
-error.
+are \code{NA} too. Rows may be in any order; a date that is \code{NA} or repeated
+is an error.
 Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
 \code{options(climatekit.missing = "ignore")} to compute over whatever days
 are present, as \code{climatekit} did before 0.3.0 (a period with no data at

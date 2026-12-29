@@ -1,0 +1,1 @@
+This folder holds the first draft of the paper, written for climatekit 0.1.0, which had thirty indices. It is kept for the record. Much of it is wrong for the present package. The current paper is in `../rj_submit/`.

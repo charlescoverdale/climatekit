@@ -38,3 +38,7 @@ dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 precip <- pmax(rgamma(length(dates), shape = 0.4, scale = 8) - 1, 0)
 tail(ck_r95p(precip, dates))
 }
+\references{
+ETCCDI. Climate change indices: definitions of the 27 core
+indices. \url{https://etccdi.pacificclimate.org/list_27_indices.shtml}
+}

@@ -16,8 +16,8 @@
 #   category     temperature / precipitation / drought / comfort / agroclimatic
 #   sector       agriculture / health / water / energy, NA where not sector-tagged
 #   unit         unit of the returned value
-#   standard     ETCCDI / ETCCDI-approx / ET-SCI / agroclimatic / comfort /
-#                drought / energy
+#   standard     ETCCDI / ETCCDI-approx / ET-SCI / ET-SCI-approx /
+#                agroclimatic / comfort / drought / energy
 #   citation_key BibTeX key for the defining reference
 #   args         comma-separated data columns ck_compute() requires
 #   description  one-line description, shown by ck_available()
@@ -52,15 +52,15 @@
     c("hwd", "ck_hwd", "HWD", "Heatwave duration", "temperature", "health", "days", "ET-SCI", "perkins2013measurement", "tmax,dates", "Length of the longest heatwave in the period (ET-SCI HWD)", "Perkins & Alexander 2013"),
     c("hwm", "ck_hwm", "HWM", "Heatwave magnitude", "temperature", "health", "\u00b0C", "ET-SCI", "perkins2013measurement", "tmax,dates", "Mean excess of daily maximum temperature over the 90th-percentile threshold on heatwave days", "Perkins & Alexander 2013"),
     c("hwa", "ck_hwa", "HWA", "Heatwave amplitude", "temperature", "health", "\u00b0C", "ET-SCI", "perkins2013measurement", "tmax,dates", "Largest excess of daily maximum temperature over the 90th-percentile threshold on a heatwave day", "Perkins & Alexander 2013"),
-    c("cwn", "ck_cwn", "CWN", "Cold-wave number", "temperature", "health", "events", "ET-SCI", "perkins2013measurement", "tmin,dates", "Annual count of cold-wave events (ET-SCI CWN; Tmin below the calendar-day 10th percentile for at least 3 days)", "Perkins & Alexander 2013"),
-    c("cwf", "ck_cwf", "CWF", "Cold-wave frequency", "temperature", "health", "days", "ET-SCI", "perkins2013measurement", "tmin,dates", "Annual count of days contributing to cold waves (ET-SCI CWF)", "Perkins & Alexander 2013"),
-    c("cwd", "ck_cwd", "CWD", "Cold-wave duration", "temperature", "health", "days", "ET-SCI", "perkins2013measurement", "tmin,dates", "Length of the longest cold wave in the period (ET-SCI CWD; not the ETCCDI consecutive wet days index, which is ck_wet_days)", "Perkins & Alexander 2013"),
-    c("cwm", "ck_cwm", "CWM", "Cold-wave magnitude", "temperature", "health", "\u00b0C", "ET-SCI", "perkins2013measurement", "tmin,dates", "Mean shortfall of daily minimum temperature below the 10th-percentile threshold on cold-wave days", "Perkins & Alexander 2013"),
-    c("cwa", "ck_cwa", "CWA", "Cold-wave amplitude", "temperature", "health", "\u00b0C", "ET-SCI", "perkins2013measurement", "tmin,dates", "Largest shortfall of daily minimum temperature below the 10th-percentile threshold on a cold-wave day", "Perkins & Alexander 2013"),
+    c("cwn", "ck_cwn", "CWN", "Cold-wave number", "temperature", "health", "events", "ET-SCI-approx", "perkins2013measurement", "tmin,dates", "Annual count of cold-wave events (CWN; Tmin below the calendar-day 10th percentile for at least 3 days)", "Heatwave definition of Perkins & Alexander 2013, reversed (see documentation)"),
+    c("cwf", "ck_cwf", "CWF", "Cold-wave frequency", "temperature", "health", "days", "ET-SCI-approx", "perkins2013measurement", "tmin,dates", "Annual count of days contributing to cold waves (CWF)", "Heatwave definition of Perkins & Alexander 2013, reversed (see documentation)"),
+    c("cwd", "ck_cwd", "CWD", "Cold-wave duration", "temperature", "health", "days", "ET-SCI-approx", "perkins2013measurement", "tmin,dates", "Length of the longest cold wave in the period (CWD; not the ETCCDI consecutive wet days index, which is ck_wet_days)", "Heatwave definition of Perkins & Alexander 2013, reversed (see documentation)"),
+    c("cwm", "ck_cwm", "CWM", "Cold-wave magnitude", "temperature", "health", "\u00b0C", "ET-SCI-approx", "perkins2013measurement", "tmin,dates", "Mean shortfall of daily minimum temperature below the 10th-percentile threshold on cold-wave days", "Heatwave definition of Perkins & Alexander 2013, reversed (see documentation)"),
+    c("cwa", "ck_cwa", "CWA", "Cold-wave amplitude", "temperature", "health", "\u00b0C", "ET-SCI-approx", "perkins2013measurement", "tmin,dates", "Largest shortfall of daily minimum temperature below the 10th-percentile threshold on a cold-wave day", "Heatwave definition of Perkins & Alexander 2013, reversed (see documentation)"),
     c("ehf", "ck_ehf", "EHF", "Excess Heat Factor", "temperature", "health", "\u00b0C^2", "ET-SCI", "nairn2013defining", "tmax,tmin,dates", "Excess Heat Factor, the Bureau of Meteorology operational heatwave metric", "Nairn & Fawcett 2013"),
-    c("heating_degree_days", "ck_heating_degree_days", NA_character_, "Heating degree days", "temperature", "energy", "degree-days", "energy", NA_character_, "tavg,dates", "Sum of (base - Tavg) for days below base temperature", "ASHRAE"),
-    c("cooling_degree_days", "ck_cooling_degree_days", NA_character_, "Cooling degree days", "temperature", "energy", "degree-days", "energy", NA_character_, "tavg,dates", "Sum of (Tavg - base) for days above base temperature", "ASHRAE"),
-    c("growing_degree_days", "ck_growing_degree_days", NA_character_, "Growing degree days", "temperature", "agriculture", "degree-days", "agroclimatic", NA_character_, "tavg,dates", "Sum of (Tavg - base) for days above base temperature", "McMaster & Wilhelm 1997"),
+    c("heating_degree_days", "ck_heating_degree_days", NA_character_, "Heating degree days", "temperature", "energy", "degree-days", "energy", NA_character_, "tavg,dates", "Sum of (base - Tavg) for days below base temperature", "Environment and Climate Change Canada"),
+    c("cooling_degree_days", "ck_cooling_degree_days", NA_character_, "Cooling degree days", "temperature", "energy", "degree-days", "energy", NA_character_, "tavg,dates", "Sum of (Tavg - base) for days above base temperature", "Environment and Climate Change Canada"),
+    c("growing_degree_days", "ck_growing_degree_days", NA_character_, "Growing degree days", "temperature", "agriculture", "degree-days", "agroclimatic", "mcmaster1997growing", "tavg,dates", "Sum of (Tavg - base) for days above base temperature", "McMaster & Wilhelm 1997"),
     c("total_precip", "ck_total_precip", "PRCPTOT", "Total wet-day precipitation", "precipitation", "water", "mm", "ETCCDI", "alexander2006global", "precip,dates", "Total precipitation on days of 1 mm or more", "ETCCDI"),
     c("dry_days", "ck_dry_days", "CDD", "Consecutive dry days", "precipitation", "water", "days", "ETCCDI", "alexander2006global", "precip,dates", "Maximum consecutive dry days (precip < threshold)", "ETCCDI"),
     c("wet_days", "ck_wet_days", "CWD", "Consecutive wet days", "precipitation", "water", "days", "ETCCDI", "alexander2006global", "precip,dates", "Maximum consecutive wet days (precip >= threshold)", "ETCCDI"),
@@ -76,14 +76,14 @@
     c("pet", "ck_pet", NA_character_, "Potential evapotranspiration (Hargreaves)", "drought", "water", "mm", "drought", "hargreaves1985reference", "tmin,tmax,lat,dates", "Potential evapotranspiration (Hargreaves method)", "Hargreaves & Samani 1985"),
     c("pet_pm", "ck_pet_pm", NA_character_, "Reference evapotranspiration (FAO-56 Penman-Monteith)", "drought", "water", "mm", "drought", "allen1998crop", "tmin,tmax,lat,dates", "Reference evapotranspiration (FAO-56 Penman-Monteith method)", "Allen et al. 1998"),
     c("huglin", "ck_huglin", NA_character_, "Huglin heliothermal index", "agroclimatic", "agriculture", "degree-days", "agroclimatic", "huglin1978nouveau", "tmin,tmax,dates,lat", "Huglin heliothermal index for viticulture", "Huglin 1978"),
-    c("winkler", "ck_winkler", NA_character_, "Winkler index", "agroclimatic", "agriculture", "degree-days", "agroclimatic", "winkler1974general", "tavg,dates", "Winkler index (growing degree days for wine regions)", "Amerine & Winkler 1944"),
+    c("winkler", "ck_winkler", NA_character_, "Winkler index", "agroclimatic", "agriculture", "degree-days", "agroclimatic", "amerine1944composition", "tavg,dates", "Winkler index (growing degree days for wine regions)", "Amerine & Winkler 1944"),
     c("branas", "ck_branas", NA_character_, "Branas hydrothermal index", "agroclimatic", "agriculture", "mm\u00b7\u00b0C", "agroclimatic", NA_character_, "precip,tavg,dates", "Branas hydrothermal index", "Branas et al. 1946"),
-    c("first_frost", "ck_first_frost", NA_character_, "First autumn frost date", "agroclimatic", "agriculture", "day of year", "agroclimatic", NA_character_, "tmin,dates", "Date of first autumn frost (Tmin < 0\u00b0C)", ""),
-    c("last_frost", "ck_last_frost", NA_character_, "Last spring frost date", "agroclimatic", "agriculture", "day of year", "agroclimatic", NA_character_, "tmin,dates", "Date of last spring frost (Tmin < 0\u00b0C)", ""),
+    c("first_frost", "ck_first_frost", NA_character_, "First autumn frost date", "agroclimatic", "agriculture", "day of year", "agroclimatic", NA_character_, "tmin,dates", "Date of first autumn frost (Tmin < 0\u00b0C)", "No published standard (see documentation)"),
+    c("last_frost", "ck_last_frost", NA_character_, "Last spring frost date", "agroclimatic", "agriculture", "day of year", "agroclimatic", NA_character_, "tmin,dates", "Date of last spring frost (Tmin < 0\u00b0C)", "No published standard (see documentation)"),
     c("heat_index", "ck_heat_index", NA_character_, "Heat index (NWS apparent temperature)", "comfort", "health", "\u00b0C", "comfort", "rothfusz1990heat", "tavg,humidity", "Heat index (apparent temperature)", "Rothfusz 1990"),
     c("humidex", "ck_humidex", NA_character_, "Canadian humidex", "comfort", "health", "unitless", "comfort", "masterton1979humidex", "tavg,dewpoint", "Canadian humidex", "Masterton & Richardson 1979"),
-    c("wind_chill", "ck_wind_chill", NA_character_, "Wind chill", "comfort", "health", "\u00b0C", "comfort", "osczevski2005new", "tavg,wind_speed", "Wind chill temperature", "Environment Canada / NWS"),
-    c("fire_danger", "ck_fire_danger", NA_character_, "Fire danger proxy", "comfort", NA_character_, "unitless", "comfort", NA_character_, "tavg,humidity,wind_speed,precip", "Simplified fire danger proxy (not FWI)", "")
+    c("wind_chill", "ck_wind_chill", NA_character_, "Wind chill", "comfort", "health", "\u00b0C", "comfort", "osczevski2005new", "tavg,wind_speed", "Wind chill temperature", "Osczevski & Bluestein 2005"),
+    c("fire_danger", "ck_fire_danger", NA_character_, "Fire danger proxy", "comfort", NA_character_, "unitless", "comfort", NA_character_, "tavg,humidity,wind_speed,precip", "Simplified fire danger proxy (not FWI)", "No published standard (see documentation)")
   )
   m <- do.call(rbind, rows)
   colnames(m) <- c("index", "ck_function", "code", "name", "category",
@@ -112,11 +112,11 @@
 
 #' Unambiguous aliases accepted by ck_compute() and ck_metadata()
 #'
-#' ETCCDI and ET-SCI both use the abbreviation CWD, for consecutive wet days
-#' and for cold-wave duration respectively, and CDD is ETCCDI consecutive dry
-#' days but climpact cooling degree days. `climatekit` resolves `"cwd"` to the
-#' ET-SCI cold-wave duration and `"cdd"` to the ETCCDI consecutive dry days
-#' index, which are the meanings the corresponding `ck_*` functions carry.
+#' CWD stands for consecutive wet days (ETCCDI) and for cold-wave duration,
+#' and CDD for consecutive dry days (ETCCDI) and for cooling degree days.
+#' `climatekit` resolves `"cwd"` to cold-wave duration and `"cdd"` to
+#' consecutive dry days, which are the meanings the corresponding `ck_*`
+#' functions carry.
 #' These aliases let callers say which one they mean without relying on that.
 #'
 #' @return A named character vector mapping alias to canonical index name.

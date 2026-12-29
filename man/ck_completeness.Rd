@@ -27,15 +27,15 @@ period-aggregated \code{climatekit} index applies.
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+(Zhang and Yang 2004; \code{max.missing.days} in climdex.pcic): a month with
 more than 3 missing days is \code{NA}, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
 cold-wave families and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
 the year or season. A day is missing when its value is \code{NA} or its date
 is absent from \code{dates}, so the partial first and last years of a record
-are \code{NA} too. Rows may be in any order; a missing or repeated date is an
-error.
+are \code{NA} too. Rows may be in any order; a date that is \code{NA} or repeated
+is an error.
 Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
 \code{options(climatekit.missing = "ignore")} to compute over whatever days
 are present, as \code{climatekit} did before 0.3.0 (a period with no data at
@@ -52,9 +52,7 @@ ck_completeness(tmin, dates)
 ck_completeness(tmin, dates, period = "monthly")[1:3, ]
 }
 \references{
-Zhang, X., Alexander, L., Hegerl, G. C., Jones, P., Klein Tank, A.,
-Peterson, T. C., Trewin, B., & Zwiers, F. W. (2011). Indices for
-monitoring changes in extremes based on daily temperature and
-precipitation data. \emph{WIREs Climate Change}, 2(6), 851-870.
-\doi{10.1002/wcc.147}
+Zhang, X., & Yang, F. (2004). \emph{RClimDex (1.0) User Manual}. Climate
+Research Branch, Environment Canada, Downsview, Ontario. The rule is in
+Appendix C.
 }

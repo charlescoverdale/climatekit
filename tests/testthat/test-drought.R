@@ -9,18 +9,6 @@ test_that("ck_spi returns data frame with correct structure", {
   expect_equal(unique(result$unit), "dimensionless")
 })
 
-test_that("ck_spi values are roughly standard normal", {
-  dates <- seq(as.Date("2015-01-01"), as.Date("2023-12-31"), by = "day")
-  set.seed(123)
-  precip <- rgamma(length(dates), shape = 2, rate = 0.5)
-  result <- ck_spi(precip, dates, scale = 3)
-  # Mean should be near 0, sd near 1
-
-  expect_true(abs(mean(result$value, na.rm = TRUE)) < 0.5)
-  expect_true(sd(result$value, na.rm = TRUE) > 0.3)
-  expect_true(sd(result$value, na.rm = TRUE) < 2)
-})
-
 test_that("ck_spi rejects too-short data", {
   dates <- as.Date("2024-01-01") + 0:29
   precip <- rep(1, 30)
@@ -103,19 +91,6 @@ test_that("PET Hargreaves reference value for lat=45, July 15", {
   expect_true(result$value < 10)
 })
 
-test_that("SPI with known gamma-distributed data", {
-  # Generate 5 years of data from known gamma
-  dates <- seq(as.Date("2018-01-01"), as.Date("2022-12-31"), by = "day")
-  set.seed(42)
-  precip <- rgamma(length(dates), shape = 2, rate = 0.5)
-  result <- ck_spi(precip, dates, scale = 3)
-  # SPI values should be roughly standard normal
-  vals <- result$value[!is.na(result$value)]
-  expect_true(abs(mean(vals)) < 0.5)
-  expect_true(sd(vals) > 0.5)
-  expect_true(sd(vals) < 2.0)
-})
-
 test_that("SPI fits per calendar month", {
   # With seasonal precipitation (wet summers, dry winters),
   # per-month fitting should produce values closer to 0 within each month
@@ -163,31 +138,6 @@ test_that("SPEI warns on fitting failure rather than silently falling back", {
 })
 
 # Distribution choice (Phase C) ----------------------------------------------
-
-test_that("ck_spi pearsonIII produces standardised output", {
-  dates <- seq(as.Date("1961-01-01"), as.Date("1990-12-31"), by = "day")
-  set.seed(101)
-  precip <- rgamma(length(dates), shape = 0.5, rate = 0.1)
-  g <- ck_spi(precip, dates, scale = 3, distribution = "gamma")
-  p3 <- ck_spi(precip, dates, scale = 3, distribution = "pearsonIII")
-  expect_s3_class(p3, "data.frame")
-  # Standardised: mean near 0, sd near 1
-  expect_lt(abs(mean(p3$value, na.rm = TRUE)), 0.3)
-  expect_lt(abs(sd(p3$value, na.rm = TRUE) - 1), 0.3)
-  # gamma and pearsonIII should agree to within reasonable tolerance
-  expect_gt(cor(g$value, p3$value, use = "complete.obs"), 0.9)
-})
-
-test_that("ck_spei gev produces standardised output", {
-  dates <- seq(as.Date("1961-01-01"), as.Date("1990-12-31"), by = "day")
-  set.seed(102)
-  precip <- rgamma(length(dates), shape = 0.5, rate = 0.1)
-  pet <- rep(3, length(dates))
-  gev <- ck_spei(precip, pet, dates, scale = 3, distribution = "gev")
-  expect_s3_class(gev, "data.frame")
-  expect_lt(abs(mean(gev$value, na.rm = TRUE)), 0.3)
-  expect_lt(abs(sd(gev$value, na.rm = TRUE) - 1), 0.3)
-})
 
 test_that("invalid distribution argument is rejected", {
   dates <- seq(as.Date("2020-01-01"), as.Date("2023-12-31"), by = "day")
@@ -239,4 +189,199 @@ test_that("ck_pet_pm rejects invalid arguments", {
                "same length")
   expect_error(ck_pet_pm(tmin, tmax, lat = 45, dates = dates, albedo = 1.5),
                "\\[0, 1\\]")
+})
+
+test_that("SPEI is a standardised index under every distribution", {
+  # SPI and SPEI are standard normal deviates by construction. Before
+  # v0.2.2 the default log-logistic fit returned mean 1.61, sd 3.10.
+  set.seed(1)
+  dates <- seq(as.Date("1940-01-01"), by = "day", length.out = 80 * 365)
+  precip <- rgamma(length(dates), shape = 0.6, rate = 0.15)
+  pet <- 3 + 2 * sin(2 * pi * as.integer(format(dates, "%j")) / 365)
+
+  for (dist in c("log-logistic", "gev")) {
+    v <- suppressWarnings(
+      ck_spei(precip, pet, dates, scale = 3, distribution = dist)$value)
+    v <- v[is.finite(v)]
+    expect_gt(length(v), 500)
+    expect_lt(abs(mean(v)), 0.15, label = paste("SPEI", dist, "mean"))
+    expect_lt(abs(sd(v) - 1), 0.15, label = paste("SPEI", dist, "sd"))
+  }
+  for (dist in c("gamma", "pearsonIII")) {
+    v <- ck_spi(precip, dates, scale = 3, distribution = dist)$value
+    v <- v[is.finite(v)]
+    expect_lt(abs(mean(v)), 0.15, label = paste("SPI", dist, "mean"))
+    expect_lt(abs(sd(v) - 1), 0.15, label = paste("SPI", dist, "sd"))
+  }
+})
+
+test_that("SPI and SPEI stay within the documented bounds and keep their order", {
+  bound <- stats::qnorm(0.999)
+  set.seed(8)
+  total <- stats::rgamma(480, 4, scale = 15)
+  total[480] <- 5000 # this outlier gave 5.3 before
+  d <- monthly_rain(total)
+  dry <- 0 * d$x
+  runs <- list(
+    ck_spi(d$x, d$dates, 1), ck_spi(d$x, d$dates, 1, "pearsonIII"),
+    ck_spei(d$x, dry, d$dates, 1), ck_spei(d$x, dry, d$dates, 1, "gev")
+  )
+  for (r in runs) {
+    expect_lte(max(abs(r$value)), bound)
+    for (m in 1:12) {
+      i <- seq(m, 480, 12)
+      expect_false(is.unsorted(r$value[i][order(total[i])]))
+    }
+  }
+  expect_equal(runs[[1]]$value[480], bound)
+})
+
+test_that("a record too short to fit is an error", {
+  d <- monthly_rain(1:24)
+  expect_error(ck_spi(d$x, d$dates, 1), "at least 3")
+  expect_error(ck_spei(d$x, 0 * d$x, d$dates, 1), "at least 3")
+  # GEV has three parameters and needs a fourth value
+  d <- monthly_rain(stats::rgamma(36, 2))
+  expect_equal(nrow(ck_spi(d$x, d$dates, 1)), 36)
+  expect_error(ck_spei(d$x, 0 * d$x, d$dates, 1, "gev"), "at least 4")
+})
+
+test_that("a fractional number of months is an error", {
+  d <- seq(as.Date("1991-01-01"), as.Date("1996-12-31"), by = "day")
+  p <- rep(c(0, 4, 9), length.out = length(d))
+  expect_error(ck_spi(p, d, scale = 2.7), "whole number")
+  expect_error(ck_spei(p, p / 2, d, scale = 2.7), "whole number")
+  expect_error(ck_spi(p, d, scale = NA_real_), "whole number")
+})
+
+test_that("GEV values beyond the fitted bound are extreme, not zero", {
+  # GEV fitted by hand: L-moments as mean differences over all pairs and
+  # triples, and the exact equation for the shape (Hosking 1990)
+  gev_cdf <- function(x) {
+    pairs <- utils::combn(sort(x), 2)
+    triples <- utils::combn(sort(x), 3)
+    l2 <- mean(pairs[2, ] - pairs[1, ]) / 2
+    l3 <- mean(triples[3, ] - 2 * triples[2, ] + triples[1, ]) / 3
+    k <- stats::uniroot(function(k) 2 * (1 - 3^-k) / (1 - 2^-k) - 3 - l3 / l2,
+                        c(0.01, 3), tol = 1e-10)$root
+    a <- l2 * k / ((1 - 2^-k) * gamma(1 + k))
+    u <- mean(x) - a * (1 - gamma(1 + k)) / k
+    list(cdf = exp(-pmax(1 - k * (x - u) / a, 0)^(1 / k)), bound = u + a / k)
+  }
+  # The fitted upper bound, about 80 mm, is below the wettest January
+  january <- c(18, 24, 38, 43, 47, 50, 53, 58, 59, 60, 62, 63, 64, 66, 84)
+  hand <- gev_cdf(january)
+  expect_lt(hand$bound, 84)
+  set.seed(6)
+  total <- stats::runif(180, 40, 80)
+  total[seq(1, 180, 12)] <- january
+  d <- monthly_rain(total)
+  index <- function(sign) {
+    # A dry bound is the mirror image: the water balance is -total
+    zero <- 0 * d$x
+    r <- if (sign > 0) ck_spei(d$x, zero, d$dates, 1, "gev") else
+      ck_spei(zero, d$x, d$dates, 1, "gev")
+    r$value[format(r$period, "%m") == "01"]
+  }
+  wet <- index(1)
+  expect_equal(wet[15], stats::qnorm(0.999)) # was 0
+  # Hosking's approximation to the shape is good to about 0.01 here
+  expect_lt(max(abs(wet - stats::qnorm(pmin(pmax(hand$cdf, 0.001), 0.999)))), 0.05)
+  expect_false(is.unsorted(wet))
+  expect_false(is.unsorted(rev(index(-1))))
+  # The log-logistic has bounds too
+  r <- ck_spei(d$x, 0 * d$x, d$dates, 1)
+  expect_false(is.unsorted(r$value[format(r$period, "%m") == "01"]))
+})
+
+test_that("negatively skewed water balances are fitted, not dropped", {
+  # Before 0.2.3 the log-logistic fit required L-skewness > 0 and returned
+  # NA for the whole month otherwise. The generalised logistic form covers
+  # -1 < tau3 < 1.
+  set.seed(11)
+  x <- 5 - rlnorm(500, 0, 0.6)   # L-skewness about -0.3
+  z <- climatekit:::.loglogistic_to_normal(x)
+  expect_true(all(is.finite(z)))
+  expect_lt(abs(mean(z)), 0.05)
+  expect_lt(abs(sd(z) - 1), 0.05)
+  expect_true(all(diff(z[order(x)]) >= 0))
+})
+
+test_that("the generalised logistic form matches the log-logistic one when tau3 > 0", {
+  # Vicente-Serrano et al. (2010): F(x) = 1 / (1 + ((x - xi) / alpha)^-beta)
+  # with beta = 1 / tau3 and alpha, xi from the gamma-function identities
+  set.seed(3)
+  x <- 2 + rlnorm(300, 0, 0.5)
+  xs <- sort(x)
+  n <- length(xs); r <- seq_len(n)
+  b0 <- mean(xs); b1 <- sum((r - 1) / (n - 1) * xs) / n
+  b2 <- sum((r - 1) * (r - 2) / ((n - 1) * (n - 2)) * xs) / n
+  l1 <- b0; l2 <- 2 * b1 - b0; t3 <- (6 * b2 - 6 * b1 + b0) / l2
+  beta <- 1 / t3
+  g <- gamma(1 + 1 / beta) * gamma(1 - 1 / beta)
+  alpha <- l2 * beta / g
+  xi <- l1 - alpha * g
+  a <- (x - xi) / alpha
+  cdf <- ifelse(a <= 0, 0.001, 1 / (1 + a^(-beta)))
+  cdf <- pmin(pmax(cdf, 0.001), 0.999)
+  expect_equal(climatekit:::.loglogistic_to_normal(x), stats::qnorm(cdf),
+               tolerance = 1e-10)
+})
+
+test_that("extraterrestrial radiation is correct at the poles and in FAO-56", {
+  ra <- function(lat, d) {
+    climatekit:::.extraterrestrial_radiation(
+      lat, as.integer(format(as.Date(d), "%j"))) * 2.45
+  }
+  # FAO-56 Example 8: 3 September at 20 S -> 32.2 MJ/m2/day
+  expect_equal(ra(-20, "2001-09-03"), 32.2, tolerance = 0.01)
+
+  # Ra is a radiation flux and can never be negative. Before v0.2.2 the
+  # polar branch was chosen by hemisphere, giving -47.75 at 80 N in December.
+  for (lat in c(-89, -80, -70, 0, 70, 80, 89)) {
+    for (d in c("2001-03-21", "2001-06-21", "2001-09-21", "2001-12-21")) {
+      expect_gte(ra(lat, d), 0)
+    }
+  }
+  # Polar night at both poles gives exactly zero; polar day gives a maximum
+  expect_equal(ra(80, "2001-12-21"), 0)
+  expect_equal(ra(-80, "2001-06-21"), 0)
+  expect_gt(ra(-80, "2001-12-21"), 40)
+  expect_gt(ra(80, "2001-06-21"), 40)
+
+  # and ETo stays physical rather than reaching millions of mm/day
+  eto <- ck_pet_pm(tmin = -30, tmax = -20, lat = 80,
+                   dates = as.Date("2001-12-21"))$value
+  expect_lt(eto, 5)
+  expect_gte(eto, 0)
+})
+
+test_that("evapotranspiration comes back in the caller's row order", {
+  x <- lapply(fake_climate(), `[`, c(200, 10, 90, 10))
+  each <- function(f) {
+    vapply(1:4, function(i) f(x$tmin[i], x$tmax[i], 45, x$dates[i])$value,
+           numeric(1))
+  }
+  for (f in list(ck_pet, ck_pet_pm)) {
+    r <- f(x$tmin, x$tmax, 45, x$dates)
+    expect_equal(r$date, x$dates)
+    expect_equal(r$value, each(f))
+  }
+})
+
+test_that("a day with a missing input has no evapotranspiration", {
+  dates <- as.Date("2024-07-01") + 0:4
+  tmin <- c(15, NA, 14, 15, 15)
+  tmax <- c(30, 32, 28, NA, 30)
+  gap <- c(FALSE, TRUE, FALSE, TRUE, FALSE)
+  pm <- ck_pet_pm(tmin, tmax, 45, dates)$value
+  expect_identical(is.na(pm), gap) # was 0 mm
+  expect_true(all(pm[!gap] > 4))
+  expect_identical(is.na(ck_pet(tmin, tmax, 45, dates)$value), gap)
+  ok <- rep(15, 5)
+  one_na <- c(2, NA, 2, 2, 2)
+  expect_true(is.na(ck_pet_pm(ok, ok + 15, 45, dates, wind = one_na)$value[2]))
+  expect_true(is.na(ck_pet_pm(ok, ok + 15, 45, dates, rs = 10 * one_na)$value[2]))
+  # A total below zero, on a clear still winter day, is still 0
+  expect_equal(ck_pet_pm(-20, -5, 60, as.Date("2024-01-01"), wind = 0)$value, 0)
 })

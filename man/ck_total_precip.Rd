@@ -47,3 +47,7 @@ ck_total_precip(precip, dates)
 precip[1:20] <- NA
 ck_total_precip(precip, dates)
 }
+\references{
+ETCCDI. Climate change indices: definitions of the 27 core
+indices. \url{https://etccdi.pacificclimate.org/list_27_indices.shtml}
+}

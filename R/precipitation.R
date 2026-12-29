@@ -28,6 +28,7 @@
 #' count only days within the year, as `climatekit` did before 0.3.0.
 #' Monthly values always count days within the month.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -63,7 +64,7 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
 #' Maximum number of consecutive days with precipitation at or above a
 #' threshold. This is the ETCCDI **CWD** index.
 #'
-#' Note: the same letters CWD also denote the ET-SCI **cold-wave duration**
+#' Note: the same letters CWD also denote the **cold-wave duration**
 #' index, which is unrelated and is implemented in [ck_cwd()]. In
 #' [ck_compute()] the name `"cwd"` resolves to cold-wave duration, not to
 #' this function; use `"wet_days"` or the unambiguous alias
@@ -89,6 +90,7 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
 #' count only days within the year, as `climatekit` did before 0.3.0.
 #' Monthly values always count days within the month.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -145,6 +147,7 @@ ck_wet_days <- function(precip, dates, threshold = 1, period = "annual",
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @export
 #' @examples
 #' set.seed(1)
@@ -186,6 +189,7 @@ ck_total_precip <- function(precip, dates, period = "annual",
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -217,6 +221,7 @@ ck_heavy_precip <- function(precip, dates, threshold = 10, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -247,6 +252,7 @@ ck_very_heavy_precip <- function(precip, dates, threshold = 20, period = "annual
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -284,6 +290,7 @@ ck_max_1day_precip <- function(precip, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -335,6 +342,7 @@ ck_max_5day_precip <- function(precip, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -389,6 +397,7 @@ ck_precip_intensity <- function(precip, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @export
 #' @examples
 #' set.seed(1)
@@ -411,6 +420,7 @@ ck_r95p <- function(precip, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @export
 #' @examples
 #' set.seed(1)

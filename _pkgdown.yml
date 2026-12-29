@@ -96,13 +96,13 @@ reference:
       - ck_completeness
 
   - title: "Gridded / netCDF"
-    desc: "Apply any climatekit index over a SpatRaster or read netCDF input"
+    desc: "Run an index of one variable over every cell of a raster; read netCDF input"
     contents:
       - ck_apply_grid
       - ck_from_netcdf
 
   - title: "General"
-    desc: "Compute any index by name; metadata; ETCCDI 27 audit; catalogue"
+    desc: "Compute any index by name; look up what there is"
     contents:
       - ck_compute
       - ck_available

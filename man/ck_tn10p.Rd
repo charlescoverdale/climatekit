@@ -26,8 +26,7 @@ data covering the reference period.}
 \code{"monthly"}.}
 
 \item{bootstrap}{Logical. If \code{TRUE}, apply the Zhang (2005) in-base
-bootstrap correction. Default \code{FALSE} for backward compatibility
-and speed.}
+bootstrap correction. Default \code{FALSE}, for speed.}
 }
 \value{
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
@@ -43,15 +42,15 @@ the same convention as \code{\link[=ck_tx10p]{ck_tx10p()}} and supports the same
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+(Zhang and Yang 2004; \code{max.missing.days} in climdex.pcic): a month with
 more than 3 missing days is \code{NA}, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
 cold-wave families and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
 the year or season. A day is missing when its value is \code{NA} or its date
 is absent from \code{dates}, so the partial first and last years of a record
-are \code{NA} too. Rows may be in any order; a missing or repeated date is an
-error.
+are \code{NA} too. Rows may be in any order; a date that is \code{NA} or repeated
+is an error.
 Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
 \code{options(climatekit.missing = "ignore")} to compute over whatever days
 are present, as \code{climatekit} did before 0.3.0 (a period with no data at
@@ -66,4 +65,10 @@ dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
         rnorm(length(dates))
 tail(ck_tn10p(tmin, dates))
+}
+\references{
+Zhang, X., Hegerl, G. C., Zwiers, F. W., & Kenyon, J.
+(2005). Avoiding inhomogeneity in percentile-based indices of
+temperature extremes. \emph{Journal of Climate}, 18(11), 1641-1651.
+\doi{10.1175/JCLI3366.1}.
 }

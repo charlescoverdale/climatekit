@@ -89,3 +89,9 @@ test_that("EHF July-June years keep a southern summer together", {
   jj <- ck_ehf(tmax, tmin, dates, stat = "n_positive", season = "july_june")
   expect_equal(sum(cal$value), sum(jj$value))
 })
+
+test_that("EHF says when the record is too short", {
+  dates <- day_seq("1970-01-01", "1970-01-20")
+  expect_error(ck_ehf(rep(30, 20), rep(20, 20), dates), "at least 33")
+  expect_error(ck_ehf(30, 20, dates[1]), "at least 33")
+})

@@ -90,8 +90,9 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 #' The Winkler index (also called growing degree days for viticulture)
 #' accumulates daily mean temperature above 10 degrees C during the growing
 #' season: April to October in the Northern Hemisphere, October to April in
-#' the Southern Hemisphere. The southern season spans two calendar years and
-#' is reported under the year in which it starts.
+#' the Southern Hemisphere. Amerine and Winkler (1944) defined it for
+#' California; the southern season mirrors theirs. It spans two calendar
+#' years and is reported under the year in which it starts.
 #'
 #' @param tavg Numeric vector of daily average temperatures (degrees C).
 #' @param dates Date vector of the same length as `tavg`.
@@ -101,7 +102,8 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
 #' @references Amerine, M. A., & Winkler, A. J. (1944). Composition and
-#'   quality of musts and wines of California grapes.
+#'   quality of musts and wines of California grapes. *Hilgardia*, 15(6),
+#'   493-675. \doi{10.3733/hilg.v15n06p493}
 #'
 #' @inheritSection ck_completeness Missing data
 #' @export
@@ -151,7 +153,7 @@ ck_winkler <- function(tavg, dates, lat = 50) {
 #' season: April-August in the Northern Hemisphere; October-February
 #' in the Southern Hemisphere. The Southern Hemisphere season spans
 #' two calendar years and is reported under the year in which it
-#' starts.
+#' starts. Some authors run the northern season to September.
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param tavg Numeric vector of daily mean temperatures (degrees C).
@@ -162,7 +164,7 @@ ck_winkler <- function(tavg, dates, lat = 50) {
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
 #' @references Branas, J., Bernon, G., & Levadoux, L. (1946).
-#'   Elements de viticulture generale.
+#'   *Elements de viticulture generale*.
 #'
 #' @inheritSection ck_completeness Missing data
 #' @export
@@ -227,9 +229,10 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
 #'
 #' Day of year of the first autumn frost (Tmin < 0 degrees C) in each
 #' year. Hemisphere is selected by `lat`: in the Northern Hemisphere
-#' (`lat >= 0`) the search starts at July 1 (DOY 183); in the Southern
-#' Hemisphere it starts at March 1 (DOY 60), matching the autumn entry
-#' for each.
+#' (`lat >= 0`) the search starts on 2 July (day 183; 1 July in a leap
+#' year); in the Southern Hemisphere it starts on 1 March (day 60; 29
+#' February in a leap year). It ends on 31 December, so a year whose first
+#' frost comes in the following January is `NA`.
 #'
 #' @param tmin Numeric vector of daily minimum temperatures (degrees C).
 #' @param dates Date vector of the same length as `tmin`.
@@ -259,8 +262,8 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
   doy <- as.integer(format(dates, "%j"))
   unique_years <- unique(years)
 
-  # NH autumn: search after July 1 (DOY 183).
-  # SH autumn: search after March 1 (DOY 60).
+  # NH autumn: from day 183, 2 July (1 July in a leap year).
+  # SH autumn: from day 60, 1 March (29 February in a leap year).
   cutoff <- if (lat >= 0) 183L else 60L
 
   incomplete <- is.na(.mask_incomplete_periods(

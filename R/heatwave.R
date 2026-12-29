@@ -1,12 +1,12 @@
-# ET-SCI heatwave and cold-wave family indices.
+# ET-SCI heatwave indices, and their mirror image for cold waves.
 #
-# Definitions follow the Expert Team on Sector-specific Climate Indices.
-# A heat wave is a period of at least three consecutive days with daily
-# maximum temperature exceeding the 90th percentile of the calendar-day
-# distribution from a reference period (default 1961-1990). The cold-wave
-# dual uses daily minimum temperature below the 10th percentile of the
-# calendar-day base. Each heatwave / cold-wave family produces five
-# annual statistics:
+# The heatwaves follow the Expert Team on Sector-specific Climate Indices:
+# at least three consecutive days with daily maximum temperature above the
+# 90th percentile of the calendar-day distribution from a reference period
+# (default 1961-1990). The cold waves turn that round, with daily minimum
+# temperature below the 10th percentile. ET-SCI itself defines cold waves
+# by the Excess Cold Factor, which is not implemented here. Each family
+# has five annual statistics:
 #
 # - HWN / CWN: number of events
 # - HWF / CWF: frequency (total days in events)
@@ -19,7 +19,7 @@
 # events of each event's mean temperature, and the peak temperature of the
 # event with the highest mean.
 #
-# Note: `ck_cwd` here is ET-SCI Cold Wave Duration; the ETCCDI CWD
+# Note: `ck_cwd` here is cold-wave duration; the ETCCDI CWD
 # (Consecutive Wet Days) is a different index and lives in
 # precipitation.R as `ck_wet_days`.
 
@@ -143,9 +143,10 @@
 #' daily Tmax above the 90th percentile of the calendar-day distribution
 #' from a reference period (default 1961 to 1990).
 #'
-#' Single-threshold definition (TX-only). For the dual-threshold
-#' Perkins-Alexander variant (TX and TN both above 90th percentile) see
-#' `climpact`.
+#' This is the definition based on daily maximum temperature. Perkins and
+#' Alexander (2013) also define heatwaves by daily minimum temperature and
+#' by the Excess Heat Factor. climpact computes all three, and [ck_ehf()]
+#' gives the Excess Heat Factor here.
 #'
 #' @inheritParams ck_tx10p
 #' @param min_spell Integer. Minimum spell length in days (default 3,
@@ -167,11 +168,19 @@
 #' once. A gap in `dates` breaks a heatwave. A season with more than 15
 #' missing days is `NA` (see [ck_completeness()]).
 #'
+#' @section Comparison with climpact:
+#' `season = "summer"` follows climpact's definition of HWN, HWF and HWD,
+#' as does `mode = "absolute"` for HWM and HWA. Values can still differ,
+#' because climpact takes its percentiles over a 15-day window (5 days
+#' here), counts the last day or two of a heatwave that began before the
+#' season, and cuts a heatwave that outlasts the season 14 days after its
+#' end.
+#'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
 #' @references
-#' Perkins, S. E., & Alexander, L. V. (2013). On the measurement of
-#' heatwaves. *Journal of Climate*, 26(13), 4500-4517.
+#' Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
+#' waves. *Journal of Climate*, 26(13), 4500-4517.
 #' \doi{10.1175/JCLI-D-12-00383.1}
 #'
 #' @export
@@ -204,6 +213,8 @@ ck_hwn <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' heatwave event (see [ck_hwn()] for the heatwave definition).
 #'
 #' @inheritParams ck_hwn
+#' @inheritSection ck_hwn Comparison with climpact
+#' @inherit ck_hwn references
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -234,6 +245,8 @@ ck_hwf <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' event in each year (see [ck_hwn()] for the heatwave definition).
 #'
 #' @inheritParams ck_hwn
+#' @inheritSection ck_hwn Comparison with climpact
+#' @inherit ck_hwn references
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -271,7 +284,8 @@ ck_hwd <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' @param mode One of `"excess"` (default), in degrees above the threshold,
 #'   or `"absolute"`, the ET-SCI definition in degrees C.
 #'
-#' @inheritSection ck_hwa Comparison with climpact
+#' @inheritSection ck_hwn Comparison with climpact
+#' @inherit ck_hwn references
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -311,12 +325,8 @@ ck_hwm <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' @param mode One of `"excess"` (default), in degrees above the threshold,
 #'   or `"absolute"`, the ET-SCI definition in degrees C.
 #'
-#' @section Comparison with climpact:
-#' `mode = "absolute"` with `season = "summer"` follows climpact's
-#' definition, but values can still differ because climpact takes its
-#' percentiles over a 15-day window (5 days here), counts the last day or
-#' two of a heatwave that began before the season, and cuts a heatwave
-#' that outlasts the season 14 days after its end.
+#' @inheritSection ck_hwn Comparison with climpact
+#' @inherit ck_hwn references
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -347,14 +357,18 @@ ck_hwa <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Cold-Wave Number (CWN)
 #'
-#' ET-SCI cold-wave family index. Annual count of distinct cold-wave
-#' events, where a cold wave is a span of at least three consecutive
-#' days with daily Tmin below the 10th percentile of the calendar-day
-#' distribution from a reference period (default 1961 to 1990).
+#' Annual count of distinct cold waves, where a cold wave is a span of at
+#' least three consecutive days with daily Tmin below the 10th percentile
+#' of the calendar-day distribution from a reference period (default 1961
+#' to 1990).
+#'
+#' This is the heatwave definition of [ck_hwn()] turned round. It is not
+#' the ET-SCI cold wave, which is defined by the Excess Cold Factor of
+#' Nairn and Fawcett (2013) and computed by climpact.
 #'
 #' @inheritParams ck_tn10p
-#' @param min_spell Integer. Minimum spell length in days (default 3,
-#'   the ET-SCI standard).
+#' @param min_spell Integer. Minimum spell length in days (default 3, as
+#'   for heatwaves).
 #' @param season Character. The period each value covers.
 #'   `"calendar"` (default) is the calendar year. `"july_june"` is the year
 #'   starting 1 July. `"winter"` is the extended winter, November to March
@@ -373,6 +387,11 @@ ck_hwa <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #' than 15 missing days is `NA` (see [ck_completeness()]).
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
+#'
+#' @references
+#' Nairn, J. R., & Fawcett, R. J. B. (2013). Defining heatwaves: heatwave
+#' defined as a heat-impact event servicing all community and business
+#' sectors in Australia. *CAWCR Technical Report No. 060*.
 #'
 #' @export
 #' @examples
@@ -397,8 +416,8 @@ ck_cwn <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 
 #' Cold-Wave Frequency (CWF)
 #'
-#' ET-SCI cold-wave family index. Annual total number of days inside any
-#' cold-wave event (see [ck_cwn()] for the cold-wave definition).
+#' Annual total number of days inside any cold wave. See [ck_cwn()] for the
+#' definition, which is not the ET-SCI one.
 #'
 #' @inheritParams ck_cwn
 #'
@@ -425,11 +444,10 @@ ck_cwf <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
   .spell_result(stats, as.numeric(stats$f), "cwf", "days")
 }
 
-#' Cold-Wave Duration (CWD, ET-SCI)
+#' Cold-Wave Duration (CWD)
 #'
-#' ET-SCI cold-wave family index. Length in days of the longest
-#' cold-wave event in each year (see [ck_cwn()] for the cold-wave
-#' definition).
+#' Length in days of the longest cold wave in each year. See [ck_cwn()] for
+#' the definition, which is not the ET-SCI one.
 #'
 #' Note: the same letters CWD also denote the ETCCDI **Consecutive Wet
 #' Days** precipitation index, which is unrelated and is implemented in

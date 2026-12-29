@@ -21,22 +21,23 @@ A data frame with columns \code{period}, \code{value}, \code{index}, and \code{u
 The Winkler index (also called growing degree days for viticulture)
 accumulates daily mean temperature above 10 degrees C during the growing
 season: April to October in the Northern Hemisphere, October to April in
-the Southern Hemisphere. The southern season spans two calendar years and
-is reported under the year in which it starts.
+the Southern Hemisphere. Amerine and Winkler (1944) defined it for
+California; the southern season mirrors theirs. It spans two calendar
+years and is reported under the year in which it starts.
 }
 \section{Missing data}{
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+(Zhang and Yang 2004; \code{max.missing.days} in climdex.pcic): a month with
 more than 3 missing days is \code{NA}, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
 cold-wave families and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
 the year or season. A day is missing when its value is \code{NA} or its date
 is absent from \code{dates}, so the partial first and last years of a record
-are \code{NA} too. Rows may be in any order; a missing or repeated date is an
-error.
+are \code{NA} too. Rows may be in any order; a date that is \code{NA} or repeated
+is an error.
 Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
 \code{options(climatekit.missing = "ignore")} to compute over whatever days
 are present, as \code{climatekit} did before 0.3.0 (a period with no data at
@@ -53,5 +54,6 @@ ck_winkler(tavg, dates)
 }
 \references{
 Amerine, M. A., & Winkler, A. J. (1944). Composition and
-quality of musts and wines of California grapes.
+quality of musts and wines of California grapes. \emph{Hilgardia}, 15(6),
+493-675. \doi{10.3733/hilg.v15n06p493}
 }

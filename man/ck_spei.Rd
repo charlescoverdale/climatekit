@@ -59,7 +59,7 @@ ck_spei(precip, pet, dates, scale = 3)
 Vicente-Serrano, S. M., Begueria, S., & Lopez-Moreno, J. I.
 (2010). A multiscalar drought index sensitive to global warming: the
 Standardized Precipitation Evapotranspiration Index. \emph{Journal of Climate},
-23(7), 1696-1718.
+23(7), 1696-1718. \doi{10.1175/2009JCLI2909.1}.
 
 Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Van Loon, A. F., &
 Stahl, K. (2015). Candidate distributions for climatological drought

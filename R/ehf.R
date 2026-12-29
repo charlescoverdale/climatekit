@@ -90,6 +90,11 @@
 #' or less-acclimatised events. This is the operational heatwave
 #' metric used by the Australian Bureau of Meteorology.
 #'
+#' Each day's EHF uses the mean of that day and the two before it. Nairn
+#' and Fawcett (2013) label the same three days by the first of them, so
+#' their dates are two days earlier. Their reference period is 1971 to
+#' 2000; the default here is 1961 to 1990.
+#'
 #' Three annual summaries are exposed via the `stat` argument:
 #' \itemize{
 #'   \item \code{"max"} (default): peak EHF in the year. Strongest
@@ -126,8 +131,8 @@
 #' heatwave defined as a heat-impact event servicing all community and
 #' business sectors in Australia. *CAWCR Technical Report No. 060*.
 #'
-#' Perkins, S. E., & Alexander, L. V. (2013). On the measurement of
-#' heatwaves. *Journal of Climate*, 26(13), 4500-4517.
+#' Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
+#' waves. *Journal of Climate*, 26(13), 4500-4517.
 #' \doi{10.1175/JCLI-D-12-00383.1}.
 #'
 #' @export

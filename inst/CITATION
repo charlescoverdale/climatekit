@@ -20,7 +20,8 @@ bibentry(
   author  = c(
     person("Lisa V.", "Alexander"),
     person("Xuebin", "Zhang"),
-    person("Thomas C.", "Peterson")
+    person("Thomas C.", "Peterson"),
+    person("others")
   ),
   journal = "Journal of Geophysical Research: Atmospheres",
   year    = "2006",

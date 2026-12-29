@@ -24,8 +24,8 @@ data covering the reference period.}
 \item{ref_start, ref_end}{Integer. Reference period boundary years
 (inclusive). Defaults to 1961 and 1990.}
 
-\item{min_spell}{Integer. Minimum spell length in days (default 3,
-the ET-SCI standard).}
+\item{min_spell}{Integer. Minimum spell length in days (default 3, as
+for heatwaves).}
 
 \item{mode}{One of \code{"excess"} (default), in degrees below the threshold,
 or \code{"absolute"}, in degrees C.}

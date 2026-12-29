@@ -23,8 +23,8 @@ data covering the reference period.}
 \item{ref_start, ref_end}{Integer. Reference period boundary years
 (inclusive). Defaults to 1961 and 1990.}
 
-\item{min_spell}{Integer. Minimum spell length in days (default 3,
-the ET-SCI standard).}
+\item{min_spell}{Integer. Minimum spell length in days (default 3, as
+for heatwaves).}
 
 \item{season}{Character. The period each value covers.
 \code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
@@ -42,12 +42,16 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-ET-SCI cold-wave family index. Annual count of distinct cold-wave
-events, where a cold wave is a span of at least three consecutive
-days with daily Tmin below the 10th percentile of the calendar-day
-distribution from a reference period (default 1961 to 1990).
+Annual count of distinct cold waves, where a cold wave is a span of at
+least three consecutive days with daily Tmin below the 10th percentile
+of the calendar-day distribution from a reference period (default 1961
+to 1990).
 }
 \details{
+This is the heatwave definition of \code{\link[=ck_hwn]{ck_hwn()}} turned round. It is not
+the ET-SCI cold wave, which is defined by the Excess Cold Factor of
+Nairn and Fawcett (2013) and computed by climpact.
+
 Each cold wave belongs to the season in which it starts and keeps its
 full length, so a cold wave running across the end of a season is
 counted once. A gap in \code{dates} breaks a cold wave. A season with more
@@ -59,4 +63,9 @@ dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "\%j")) / 365) +
         rnorm(length(dates))
 tail(ck_cwn(tmin, dates))
+}
+\references{
+Nairn, J. R., & Fawcett, R. J. B. (2013). Defining heatwaves: heatwave
+defined as a heat-impact event servicing all community and business
+sectors in Australia. \emph{CAWCR Technical Report No. 060}.
 }

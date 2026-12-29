@@ -48,15 +48,26 @@ daily Tmax above the 90th percentile of the calendar-day distribution
 from a reference period (default 1961 to 1990).
 }
 \details{
-Single-threshold definition (TX-only). For the dual-threshold
-Perkins-Alexander variant (TX and TN both above 90th percentile) see
-\code{climpact}.
+This is the definition based on daily maximum temperature. Perkins and
+Alexander (2013) also define heatwaves by daily minimum temperature and
+by the Excess Heat Factor. climpact computes all three, and \code{\link[=ck_ehf]{ck_ehf()}}
+gives the Excess Heat Factor here.
 
 Each heatwave belongs to the season in which it starts and keeps its
 full length, so a heatwave running across the end of a season is counted
 once. A gap in \code{dates} breaks a heatwave. A season with more than 15
 missing days is \code{NA} (see \code{\link[=ck_completeness]{ck_completeness()}}).
 }
+\section{Comparison with climpact}{
+
+\code{season = "summer"} follows climpact's definition of HWN, HWF and HWD,
+as does \code{mode = "absolute"} for HWM and HWA. Values can still differ,
+because climpact takes its percentiles over a 15-day window (5 days
+here), counts the last day or two of a heatwave that began before the
+season, and cuts a heatwave that outlasts the season 14 days after its
+end.
+}
+
 \examples{
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
@@ -68,7 +79,7 @@ tail(ck_hwn(tmax, dates))
 tail(ck_hwn(tmax, dates, season = "summer", lat = -34))
 }
 \references{
-Perkins, S. E., & Alexander, L. V. (2013). On the measurement of
-heatwaves. \emph{Journal of Climate}, 26(13), 4500-4517.
+Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
+waves. \emph{Journal of Climate}, 26(13), 4500-4517.
 \doi{10.1175/JCLI-D-12-00383.1}
 }

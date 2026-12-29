@@ -155,3 +155,45 @@ test_that("complete records are unchanged by the rule", {
     expect_equal(strict, loose)
   }
 })
+
+test_that("days absent from dates break spells and five-day windows", {
+  dates <- day_seq("1961-01-01", "1964-12-31")
+  day <- function(from, n) dates %in% (as.Date(from) + 0:(n - 1))
+  keep <- !day("1963-07-05", 3)
+  value <- function(f, x) f(x[keep], dates[keep])$value[3]
+
+  # Ten days either side of the gap: 25 June to 4 July, 8 to 17 July
+  run <- day("1963-06-25", 10) | day("1963-07-05", 3) | day("1963-07-08", 10)
+  expect_equal(value(ck_dry_days, ifelse(run, 0, 5)), 10) # was 20
+  expect_equal(value(ck_wet_days, ifelse(run, 5, 0)), 10) # was 20
+
+  # 40 mm on 3, 4, 8 and 9 July: no five days hold more than two of them
+  storm <- ifelse(day("1963-07-03", 2) | day("1963-07-08", 2), 40, 0)
+  expect_equal(value(ck_max_5day_precip, storm), 80) # was 160
+
+  # Two four-day hot spells three days apart are not a six-day spell
+  hot <- ifelse(day("1963-07-01", 4) | day("1963-07-08", 4), 40, 20)
+  ref <- function(f, sign = 1) {
+    f(sign * hot[keep], dates[keep], ref_start = 1961L, ref_end = 1964L)$value[3]
+  }
+  expect_equal(ref(ck_wsdi), 0) # was 8
+  expect_equal(ref(ck_csdi, -1), 0)
+  expect_equal(value(ck_warm_spell, hot), 0)
+})
+
+test_that("a year fails when one of its months fails", {
+  dates <- day_seq("1970-01-01", "1971-12-31")
+  july <- dates %in% (as.Date("1970-07-01") + 0:14)
+  t <- ifelse(july, NA, 30)
+  expect_equal(ck_txx(t, dates)$value, c(NA, 30))         # was 30, 30
+  expect_equal(ck_summer_days(t, dates)$value, c(NA, 365))
+  expect_equal(ck_total_precip(t, dates)$value, c(NA, 30 * 365))
+  expect_equal(ck_growing_season(t, dates)$value, c(NA, 365))
+  r <- ck_completeness(t, dates)
+  expect_equal(r$n_missing, c(15, 0))
+  expect_equal(r$complete, c(FALSE, TRUE))
+  # Four missing days fail a year if they share a month, not if they do not
+  four <- function(i) ck_frost_days(replace(rep(-1, 730), i, NA), dates)$value[1]
+  expect_true(is.na(four(182:185)))
+  expect_equal(four(c(1, 100, 182, 300)), 361)
+})

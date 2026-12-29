@@ -2,7 +2,7 @@
 % Please edit documentation in R/heatwave.R
 \name{ck_cwd}
 \alias{ck_cwd}
-\title{Cold-Wave Duration (CWD, ET-SCI)}
+\title{Cold-Wave Duration (CWD)}
 \usage{
 ck_cwd(
   tmin,
@@ -23,8 +23,8 @@ data covering the reference period.}
 \item{ref_start, ref_end}{Integer. Reference period boundary years
 (inclusive). Defaults to 1961 and 1990.}
 
-\item{min_spell}{Integer. Minimum spell length in days (default 3,
-the ET-SCI standard).}
+\item{min_spell}{Integer. Minimum spell length in days (default 3, as
+for heatwaves).}
 
 \item{season}{Character. The period each value covers.
 \code{"calendar"} (default) is the calendar year. \code{"july_june"} is the year
@@ -42,9 +42,8 @@ picks the hemisphere.}
 A data frame with columns \code{period}, \code{value}, \code{index}, and \code{unit}.
 }
 \description{
-ET-SCI cold-wave family index. Length in days of the longest
-cold-wave event in each year (see \code{\link[=ck_cwn]{ck_cwn()}} for the cold-wave
-definition).
+Length in days of the longest cold wave in each year. See \code{\link[=ck_cwn]{ck_cwn()}} for
+the definition, which is not the ET-SCI one.
 }
 \details{
 Note: the same letters CWD also denote the ETCCDI \strong{Consecutive Wet

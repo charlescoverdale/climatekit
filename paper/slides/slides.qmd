@@ -3,7 +3,7 @@ title: "climatekit"
 subtitle: "Unified climate indices in R"
 author: "Charles Coverdale"
 institute: "London, United Kingdom"
-date: "2026-12-26"
+date: "2026-12-29"
 date-format: "MMMM YYYY"
 format:
   beamer:
@@ -63,10 +63,10 @@ Four stakeholder groups, four live use cases. 60 seconds.
 
 ## What is already out there
 
-- **`climdex.pcic`**: the reference R implementation of ETCCDI and the engine of Climpact; archived from CRAN in May 2023, now GitHub only
+- **`climdex.pcic`**: the long-standing R implementation of the ETCCDI indices and the engine of Climpact; archived from CRAN in May 2023, now GitHub only
 - **`ClimInd`**: 138 sector-oriented indices at monthly, seasonal, and annual resolution
 - **`SPEI`**: drought indices only
-- **`xclim`** (Python): broadest coverage, built for climate-model output
+- **`xclim`** (Python): more than 180 indicators, built for climate-model output
 
 \vspace{0.5em}
 
@@ -83,8 +83,8 @@ archiving left. 45 seconds.
 ## What climatekit offers
 
 1. **Coverage**: 54 index functions. All 27 ETCCDI core indices (with the Zhang et al.\ in-base bootstrap), ET-SCI heatwaves, the Excess Heat Factor, SPI and SPEI, potential evapotranspiration, agroclimatic and comfort indices
-2. **Interface**: monthly, seasonal and annual indices share one four-column tidy schema, so outputs compose with `rbind()`; `ck_apply_grid()` runs any index over a gridded raster
-3. **Provenance**: pure R, no API calls; over 300 tests, which work each index out again from its published definition
+2. **Interface**: monthly, seasonal and annual indices share one four-column tidy schema, so outputs compose with `rbind()`; `ck_apply_grid()` runs an index of one variable over a gridded raster
+3. **Provenance**: pure R, no API calls; over 300 tests, one set of which works each index out again from its definition
 
 \vspace{0.5em}
 
@@ -139,7 +139,7 @@ Function families:
 - **Thermal comfort**: 4 functions
 - **Helpers**: `ck_trend()`, `ck_completeness()`, `ck_compute()`, `ck_catalogue()`, `ck_apply_grid()`
 
-Imports: `cli`, `stats`. R $\geq$ 4.1.0.
+Imports: `cli`, `rlang`, `stats`. R $\geq$ 4.1.0.
 
 :::
 ::: {.column width="40%"}
@@ -218,9 +218,8 @@ and the question. 30 seconds.
 
 ::: notes
 The money slide. Frost days fall sharply, summer days are roughly
-flat, growing degree days rise strongly. The signs match the warming
-of daily extremes over the US Northeast in Alexander et al. (2006) and
-Donat et al. (2013). Three function calls on three vectors. 90 seconds.
+flat, growing degree days rise strongly. Alexander et al. (2006) and
+Donat et al. (2013) also find more warming at night than by day. Three function calls on three vectors. 90 seconds.
 :::
 
 
@@ -238,7 +237,7 @@ Donat et al. (2013). Three function calls on three vectors. 90 seconds.
 ```
 
 ::: notes
-The ET-SCI family that health and adaptation work relies on.
+The heatwave measure the Australian Bureau of Meteorology uses.
 Year-to-year variation is so large that the rise of about 0.9 days per
 decade is not significant. 1950 has no value: the index looks back 32
 days. 30 seconds.
@@ -288,7 +287,7 @@ drought. 30 seconds.
 
 - **Daily input only**: sub-daily indices are out of scope
 - **Gridded support is a cell-by-cell loop**: slow for continental grids; `xclim` or Climpact suit large model ensembles
-- **Single-threshold heatwaves**: the Perkins and Alexander dual-threshold and EHF-defined event variants are not exposed
+- **Heatwaves on daily maximum temperature only**: those Perkins and Alexander define by minimum temperature and by EHF are not implemented
 - **No homogenisation or infilling**: quality control is upstream; a year with over 15 missing days, or over 3 in any month, has no value
 - **`ck_fire_danger()` is a proxy**, not the Canadian Fire Weather Index (use `cffdrs`)
 

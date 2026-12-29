@@ -100,7 +100,7 @@ test_that("ck_convert_temp rejects non-numeric", {
   expect_error(ck_convert_temp("a", "C", "F"), "numeric")
 })
 
-# ck_etccdi_27 audit table ----------------------------------------------------
+# ck_etccdi_27 table ----------------------------------------------------------
 
 test_that("ck_etccdi_27 returns canonical 27 rows with required columns", {
   tab <- ck_etccdi_27()
@@ -207,9 +207,9 @@ test_that("ck_catalogue ck_function entries are real exports", {
 test_that("ck_catalogue ETCCDI rows match ck_etccdi_27 implemented entries", {
   cat <- ck_catalogue()
   etccdi_rows <- subset(cat, standard == "ETCCDI")
-  audit <- subset(ck_etccdi_27(), status == "implemented")
+  table_27 <- subset(ck_etccdi_27(), status == "implemented")
   # Every implemented ETCCDI ck_function should appear in the catalogue.
-  expect_true(all(audit$ck_function %in% etccdi_rows$ck_function))
+  expect_true(all(table_27$ck_function %in% etccdi_rows$ck_function))
 })
 
 test_that("ck_browse filters by standard", {
@@ -239,4 +239,38 @@ test_that("ck_browse rejects non-string args", {
 
 test_that("ck_browse with no args returns the full catalogue", {
   expect_equal(nrow(ck_browse()), nrow(ck_catalogue()))
+})
+
+test_that("ck_compute passes on every element that matches an argument", {
+  dates <- day_seq("2001-07-01", "2003-06-30")
+  n <- length(dates)
+  s <- cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365)
+  x <- list(dates = dates, tmin = 10 + 4 * s, tmax = 22 + 6 * s,
+            tavg = 8 + 8 * s, precip = rep(2, n), lat = -35,
+            wind = rep(6, n), rh_min = rep(20, n), rh_max = rep(50, n),
+            rs = 15 + 8 * s, station = "a")
+  direct <- list(
+    pet_pm = ck_pet_pm(x$tmin, x$tmax, -35, dates, wind = x$wind,
+                       rh_min = x$rh_min, rh_max = x$rh_max, rs = x$rs),
+    growing_season = ck_growing_season(x$tavg, dates, lat = -35),
+    branas = ck_branas(x$precip, x$tavg, dates, lat = -35),
+    winkler = ck_winkler(x$tavg, dates, lat = -35),
+    last_frost = ck_last_frost(x$tmin - 8, dates, lat = -35)
+  )
+  for (nm in names(direct)) {
+    y <- x
+    if (nm == "last_frost") y$tmin <- y$tmin - 8
+    expect_equal(ck_compute(y, nm), direct[[nm]], info = nm)
+    # A data frame holds lat as a constant column
+    expect_equal(ck_compute(as.data.frame(y), nm), direct[[nm]], info = nm)
+  }
+  # An argument given directly wins, and may supply a required one
+  expect_equal(ck_compute(x, "growing_season", lat = 35),
+               ck_growing_season(x$tavg, dates, lat = 35))
+  expect_equal(ck_compute(x[c("dates", "tmin", "tmax")], "pet", lat = -35),
+               ck_pet(x$tmin, x$tmax, -35, dates))
+  # Two stations in one table
+  y <- as.data.frame(x)
+  y$lat[1] <- 40
+  expect_error(ck_compute(y, "growing_season"), "lat.*takes one value")
 })

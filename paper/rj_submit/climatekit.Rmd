@@ -1,13 +1,13 @@
 ---
 title: "climatekit: Unified Climate Indices for Temperature, Precipitation, and Drought in R"
-date: "2026-12-26"
+date: "2026-12-29"
 abstract: >
   The climatekit package computes climate indices from daily station
   observations behind a single R interface. It implements all
   twenty-seven ETCCDI core indices, including the percentile-based
   indices with an optional Zhang et al. in-base bootstrap, together
-  with the ET-SCI heatwave and cold-wave families, the Excess Heat
-  Factor, the Standardised Precipitation Index and Standardised
+  with the ET-SCI heatwave indices and their cold-wave counterparts, the
+  Excess Heat Factor, the Standardised Precipitation Index and Standardised
   Precipitation-Evapotranspiration Index, potential
   evapotranspiration by the Hargreaves and FAO-56 Penman-Monteith
   methods, viticultural indices, and thermal-comfort measures. In
@@ -15,8 +15,8 @@ abstract: >
   data frames; those that summarise a period share the same four
   columns, so their outputs compose directly. One completeness rule
   decides when a month or year has too many missing days to be given a
-  value. Two helpers test an index series for trend and apply any index
-  cell by cell to a gridded daily raster. The package is pure R, has no API
+  value. Two helpers test an index series for trend and apply an index
+  of one variable cell by cell to a gridded daily raster. The package is pure R, has no API
   calls, and is available on CRAN. A case study on the 1950 to 2024 New
   York Central Park record illustrates the temperature, precipitation,
   drought, and heatwave indices. This version of the paper describes
@@ -68,18 +68,17 @@ parametric drought cover, and public-health agencies monitor
 heatwave exposure. R users have several options. \CRANpkg{SPEI}
 covers drought indices. \CRANpkg{ClimInd} computes a broad catalogue
 of 138 sector-oriented indices at monthly, seasonal, and annual
-resolution. \pkg{climdex.pcic}, the reference R implementation of
-the ETCCDI indices and the engine behind the WMO-endorsed Climpact
+resolution. \pkg{climdex.pcic}, the long-standing R implementation of
+the ETCCDI indices and the engine behind the Climpact
 software, was archived from CRAN in May 2023 and is now distributed
 only from GitHub.
 
 \CRANpkg{climatekit} is aimed at the gap that archive left: a
 maintained CRAN package that implements the ETCCDI core set to its
-published definitions, adds the ET-SCI heatwave indices that
-health and adaptation work now relies on, and returns tidy output.
-Every index carries a catalogue entry (code, standard, unit, and
-source citation), and each definition is tested against the
-published formula rather than only against the package's own
+published definitions, adds the ET-SCI heatwave indices, and returns
+tidy output. Every index carries a catalogue entry (code, standard,
+unit, and source, where it has one), and each definition is tested
+against its formula rather than only against the package's own
 earlier output. This paper describes development version 0.2.4.9000,
 on GitHub, which corrects errors in the CRAN release, 0.2.4 (see the
 corrections at the end of the paper).
@@ -110,10 +109,10 @@ records [@alexander2006global], gridded reconstructions
 make them the common language of observed and projected change in
 extremes.
 
-The implementation history follows the same arc. The original
-\emph{RClimDex} station tool was succeeded by \pkg{climdex.pcic},
+The implementation history follows the same arc. The
+\emph{RClimDex} station tool was followed by \pkg{climdex.pcic},
 which became the algorithmic basis of \emph{Climpact}. The Python
-package \emph{xclim} now offers the broadest coverage for
+package \emph{xclim} offers more than 180 indicators and is built for
 climate-model output. \CRANpkg{climatekit} is a pure-R companion to
 this stack: no compiled code, no Fortran or Python dependency, and
 index definitions documented against their sources.
@@ -144,10 +143,9 @@ precipitation accumulated over a chosen window (commonly three, six,
 or twelve months), separately for each calendar month, and maps the
 fitted probabilities to a standard normal. On the McKee scale, values
 from $-1.0$ to $-1.49$ indicate moderate drought, $-1.5$ to $-1.99$
-severe drought, and $-2$ or below extreme drought. The gamma
-distribution is the WMO default; @guttman1999accepting recommends
-the three-parameter Pearson III as the more robust choice across
-climates. @vicente2010multiscalar extended the approach to the
+severe drought, and $-2$ or below extreme drought. They fitted a
+gamma distribution; @guttman1999accepting recommends the
+three-parameter Pearson III. @vicente2010multiscalar extended the approach to the
 Standardised Precipitation-Evapotranspiration Index (SPEI), which
 replaces precipitation with a climatic water balance (precipitation
 minus potential evapotranspiration) and fits a three-parameter
@@ -176,8 +174,8 @@ heatwave measure of the Australian Bureau of Meteorology.
 [@huglin1978nouveau] accumulates daily heat above $10^\circ$C from
 1 April to 30 September with a day-length correction, to compare how
 suited places are to growing wine grapes. The Winkler index
-[@winkler1974general] is the corresponding growing degree-day
-measure used in California. The US National Weather Service heat
+[@amerine1944composition] is the corresponding sum of degree days, from
+April to October, devised for California. The US National Weather Service heat
 index [@rothfusz1990heat] and the Canadian humidex
 [@masterton1979humidex] convert temperature and humidity into an
 apparent temperature; wind chill [@osczevski2005new] is the
@@ -185,8 +183,8 @@ cold-weather counterpart.
 
 # Package design
 
-\CRANpkg{climatekit} is pure R. Runtime imports are \CRANpkg{cli}
-and `stats`; R 4.1.0 or later is required. \CRANpkg{terra} and
+\CRANpkg{climatekit} is pure R. It imports \CRANpkg{cli},
+\CRANpkg{rlang}, and `stats`; R 4.1.0 or later is required. \CRANpkg{terra} and
 \CRANpkg{ncdf4} are suggested for gridded input. The test suite has
 over three hundred tests. One set works each index out a second time
 from its published definition, in separate code, and compares the two
@@ -194,8 +192,12 @@ on a twelve-year daily record with missing values, absent rows, and
 shuffled dates. Another holds the package to published numbers: the
 National Weather Service heat index and wind chill charts, the two
 FAO-56 worked examples for daily evapotranspiration, and the FAO-56
-radiation tables, including at the poles. The percentile-day indices
-equal those of \pkg{climdex.pcic} to rounding error.
+radiation tables, including at the poles. On the
+Central Park record the twenty-seven ETCCDI indices equal those of
+\pkg{climdex.pcic}, once the same options are set, except in 22 of 900
+months for TX10p and one for TN10p. In those months a day equals the
+threshold exactly, and \pkg{climdex.pcic} counts it as below because
+its threshold carries a rounding error.
 
 Forty-six of the 54 index functions return a data frame with columns
 `period`, `value`, `index`, and `unit`. `period` is a `Date` at the
@@ -214,7 +216,8 @@ Percentiles use the median-unbiased estimator (type 8 in R), as
 day, so it cannot simply be dropped from a count. A day is missing when
 its value is `NA` or its date is absent from the series, and a gap
 breaks a spell or a five-day window. The package follows the ETCCDI
-completeness rule [@zhang2011indices]: a month with more than three
+completeness rule, as set out in the \emph{RClimDex} manual
+[@zhang2004rclimdex]: a month with more than three
 missing days has no value, and nor does a year with more than fifteen
 or with any month that fails. Seasonal indices need every month of the
 season to pass; the heatwave families and the Excess Heat Factor use
@@ -236,8 +239,8 @@ ETCCDI core indices to the function that implements it.
 `ck_compute()` dispatches to any index by name from a list or data
 frame of inputs, and `ck_available()` lists the valid names. For
 gridded data, `ck_from_netcdf()` reads a netCDF file as a
-\CRANpkg{terra} raster and `ck_apply_grid()` applies any index
-function to every cell of a daily raster, returning a raster with
+\CRANpkg{terra} raster and `ck_apply_grid()` applies an index of
+one variable to every cell of a daily raster, returning a raster with
 one layer per reporting period.
 
 # Temperature indices
@@ -274,11 +277,14 @@ knitr::include_graphics("figures/fig6_central_park.pdf")
 
 `ck_hwn()`, `ck_hwf()`, `ck_hwd()`, `ck_hwm()`, and `ck_hwa()` return
 the five heatwave aspects of @perkins2013measurement, and `ck_cwn()`
-to `ck_cwa()` the cold-wave counterparts. The package uses a single
-threshold on daily maximum temperature (the calendar-day 90th
-percentile of the reference period); the dual-threshold variant that
-also requires minimum temperature to exceed its 90th percentile is
-not implemented. `ck_ehf()` returns an annual summary of the daily
+to `ck_cwa()` the cold-wave counterparts. A heatwave here is defined on
+daily maximum temperature (above the calendar-day 90th percentile of
+the reference period). @perkins2013measurement also define heatwaves by
+daily minimum temperature and by the Excess Heat Factor; the five
+aspects of those two are not implemented. A cold wave is the heatwave
+definition turned round: daily minimum temperature below its 10th
+percentile. The ET-SCI cold-wave indices are different, and rest on an
+Excess Cold Factor [@nairn2013defining]. `ck_ehf()` returns an annual summary of the daily
 Excess Heat Factor: its maximum, the number of days with positive
 EHF, or the sum of positive values.
 
@@ -341,7 +347,7 @@ knitr::include_graphics("figures/fig5_spi_central_park.pdf")
 # Agroclimatic and comfort indices
 
 `ck_huglin()`, `ck_winkler()`, and `ck_branas()` return viticultural
-heat indices, and `ck_first_frost()` and `ck_last_frost()` the
+indices, and `ck_first_frost()` and `ck_last_frost()` the
 frost-free window. At Central Park (latitude $40.8^\circ$N) the
 Huglin index averages 2,332 over 1950 to 2024, in the range usually
 classed as temperate-warm. It rises by about 15 units per decade, a
@@ -381,9 +387,10 @@ package's GitHub repository under `paper/`.
    linearly with the number of cells, so continental grids at high
    resolution are slow; \emph{xclim} or Climpact's gridded build are
    better suited to large model ensembles.
-3. The heatwave family uses a single maximum-temperature threshold.
-   The dual-threshold and EHF-defined event variants of
-   @perkins2013measurement are not exposed as event definitions.
+3. The heatwave family is defined on daily maximum temperature. The
+   heatwaves that @perkins2013measurement define by minimum temperature
+   and by the Excess Heat Factor are not implemented, and nor are the
+   ET-SCI cold-wave indices.
 4. Quality control and homogenisation are the user's responsibility.
    Years with too many missing days have no value, but gaps are not
    infilled, and inhomogeneities from station moves or instrument
@@ -431,7 +438,7 @@ log-logistic $F$.
 # Conclusion
 
 \CRANpkg{climatekit} implements the twenty-seven ETCCDI core indices,
-the ET-SCI heatwave families, the Excess Heat Factor, standardised
+the ET-SCI heatwave indices, the Excess Heat Factor, standardised
 drought indices, and a set of agroclimatic and comfort measures
 behind one tidy interface, with each definition documented against
 its source. Since \pkg{climdex.pcic} left CRAN, it gives R users a
@@ -441,7 +448,21 @@ analysis, and a bridge from station work to gridded data through
 
 # Corrections {-}
 
-This version replaces the one dated 5 December 2026. An audit of the
+**29 December 2026.** This version replaces the one dated 26 December. No
+result changes. Seven statements were wrong or could not be traced to a
+source. The paper said that the cold-wave functions follow the ET-SCI, whose
+cold-wave indices rest on the Excess Cold Factor. It described a
+heatwave variant that needs both maximum and minimum temperature to
+pass a threshold; @perkins2013measurement treat the two separately. It
+called the gamma distribution the World Meteorological Organization's
+default for the SPI and Climpact endorsed by that organisation; neither
+could be confirmed. It said that the percentile-day indices equal those
+of \pkg{climdex.pcic} to rounding error, which leaves out the months
+with a day exactly on a threshold. It said that the package imports only
+\CRANpkg{cli} and `stats`. And it gave @zhang2011indices as the source of the
+missing-day rule, which is in the \emph{RClimDex} manual.
+
+**26 December 2026.** That version replaced the one dated 5 December. An audit of the
 package found errors in the code and in the paper. Three results change:
 the Huglin index at Central Park averages 2,332, not 2,340, because the
 package now uses Huglin's published day-length steps in place of a

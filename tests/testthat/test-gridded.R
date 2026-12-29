@@ -80,3 +80,104 @@ test_that("ck_from_netcdf rejects non-string path", {
   skip_if_not_installed("terra")
   expect_error(ck_from_netcdf(c("a", "b")), "single character")
 })
+
+test_that("a missing day in one cell leaves the other cells of a grid alone", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("1961-01-01", "1966-12-31")
+  x <- t(vapply(1:4, function(i) fake_climate(dates, seed = i)$precip,
+                numeric(length(dates))))
+  x[1, dates == as.Date("1962-06-10")] <- NA
+  x[2, dates == as.Date("1965-02-10")] <- NA
+  got <- terra::values(ck_apply_grid(grid_of(x, dates), ck_spi, dates, scale = 1))
+  expect_equal(rowSums(!is.na(got)), c(71, 71, 72, 72)) # was 71, 71, 0, 0
+  for (j in 1:4) {
+    own <- ck_spi(x[j, ], dates, scale = 1)
+    expect_equal(unname(got[j, as.character(own$period)]), own$value,
+                 tolerance = 1e-6)
+  }
+  expect_true(is.na(got[1, "1962-06-01"]) && is.na(got[2, "1965-02-01"]))
+})
+
+test_that("a gridded index equals the index of each cell, for every index", {
+  skip_if_not_installed("terra")
+  skip_on_cran() # slow: every index on every cell, twice
+  dates <- day_seq("1961-01-01", "1964-12-31")
+  n <- length(dates)
+  # Which indices work on one variable, from the index table
+  tab <- as.data.frame(climatekit:::.ck_index_table())
+  tab <- tab[tab$args %in% c("tmin,dates", "tmax,dates", "tavg,dates",
+                             "precip,dates"), ]
+  expect_gt(nrow(tab), 40)
+  cells <- lapply(1:4, function(i) fake_climate(dates, seed = i))
+  set.seed(9)
+  # Gaps in one year only, as SPI needs three complete years of each month
+  gaps <- list(100:103, sample(1200:n, 30), integer(0), seq_len(n))
+  for (i in seq_len(nrow(tab))) {
+    v <- sub(",dates", "", tab$args[i])
+    x <- t(vapply(cells, function(cell) {
+      if (v == "tavg") (cell$tmin + cell$tmax) / 2 else cell[[v]]
+    }, numeric(n)))
+    for (j in 1:4) x[j, gaps[[j]]] <- NA
+    f <- get(tab$ck_function[i])
+    args <- if ("ref_start" %in% names(formals(f))) {
+      list(ref_start = 1961L, ref_end = 1964L)
+    }
+    g <- suppressWarnings(do.call(
+      ck_apply_grid, c(list(grid_of(x, dates), f, dates), args)))
+    got <- terra::values(g)
+    for (j in 1:3) {
+      own <- do.call(f, c(list(x[j, ], dates), args))
+      expected <- own$value[match(colnames(got), as.character(own$period))]
+      expect_equal(unname(got[j, ]), expected, tolerance = 1e-6,
+                   info = paste(tab$index[i], "cell", j))
+      expect_true(all(as.character(own$period) %in% colnames(got)))
+    }
+    expect_true(all(is.na(got[4, ])), info = tab$index[i])
+    expect_false(is.unsorted(colnames(got)))
+  }
+})
+
+test_that("cells keep their place in a grid of any shape", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("1961-01-01", "1963-12-31")
+  for (shape in list(c(1, 1), c(1, 4), c(3, 1), c(4, 1), c(2, 3))) {
+    n <- prod(shape)
+    r <- terra::rast(nrows = shape[1], ncols = shape[2], nlyrs = length(dates))
+    terra::values(r) <- matrix(seq_len(n), n, length(dates))
+    # Cell i has a constant value of i
+    g <- terra::values(ck_apply_grid(r, ck_txx, dates))
+    expect_equal(unname(g), matrix(as.numeric(seq_len(n)), n, 3)) # was mixed for one column
+  }
+})
+
+test_that("a cell where the index fails is NA, with one warning", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("1961-01-01", "1964-12-31")
+  x <- rbind(rep(NA_real_, length(dates)), fake_climate(dates, 1)$precip,
+             fake_climate(dates, 2)$precip)
+  x[1, 1:400] <- 5 # two Januaries only: too short to fit
+  expect_warning(g <- ck_apply_grid(grid_of(x, dates), ck_spi, dates, scale = 1),
+                 "failed in 1 cell")
+  got <- terra::values(g)
+  expect_equal(rowSums(!is.na(got)), c(0, 48, 48))
+  expect_error(ck_apply_grid(grid_of(x[c(1, 1), ], dates), ck_spi, dates, scale = 1),
+               "every cell")
+  # One layer per period is impossible if a period repeats
+  twice <- function(x, dates) data.frame(period = c(1, 1), value = 1:2)
+  expect_error(ck_apply_grid(grid_of(x, dates), twice, dates), "one row per period")
+})
+
+test_that("ck_apply_grid says a warning once, with the number of cells", {
+  skip_if_not_installed("terra")
+  d <- seq(as.Date("1985-01-01"), as.Date("1995-12-31"), by = "day")
+  set.seed(1)
+  r <- terra::rast(nrows = 2, ncols = 2, nlyrs = length(d))
+  terra::values(r) <- matrix(rnorm(4 * length(d), 15, 5), nrow = 4)
+  said <- character(0)
+  withCallingHandlers(ck_apply_grid(r, ck_tx90p, d), warning = function(w) {
+    said <<- c(said, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  expect_length(said, 1L)
+  expect_match(said, "In 4 cells: The reference period")
+})

@@ -22,3 +22,8 @@ and wind speeds above 4.8 km/h.
 \examples{
 ck_wind_chill(tavg = c(-5, -10, 0), wind_speed = c(20, 30, 15))
 }
+\references{
+Osczevski, R., & Bluestein, M. (2005). The new wind chill
+equivalent temperature chart. \emph{Bulletin of the American Meteorological
+Society}, 86(10), 1453-1458. \doi{10.1175/BAMS-86-10-1453}
+}

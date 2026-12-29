@@ -43,13 +43,13 @@ R has several good packages for this, and the best choice depends on the job:
 
 | Package | What it is best at |
 |---|---|
-| [climdex.pcic](https://github.com/pacificclimate/climdex.pcic) | The reference code for the 27 ETCCDI indices. Data go into an object of its own first. It left CRAN in 2023 and is maintained on GitHub |
+| [climdex.pcic](https://github.com/pacificclimate/climdex.pcic) | The long-standing code for the 27 ETCCDI indices. Data go into an object of its own first. It left CRAN in 2023 and is maintained on GitHub |
 | [climpact](https://github.com/ARCCSS-extremes/climpact) | The ET-SCI indices, with an app you can use without writing code. On GitHub |
-| [ClimInd](https://CRAN.R-project.org/package=ClimInd) | The widest choice, 138 indices, including snow, wind and cloud. Last updated in 2021 |
+| [ClimInd](https://CRAN.R-project.org/package=ClimInd) | 138 indices, including snow, wind and cloud. Last updated in 2021 |
 | [SPEI](https://CRAN.R-project.org/package=SPEI) | Drought indices, with more ways of fitting them, by the authors of the SPEI |
-| [xclim](https://github.com/Ouranosinc/xclim) | Large gridded data sets, in Python |
+| [xclim](https://github.com/Ouranosinc/xclim) | More than 180 indicators and large gridded data sets, in Python |
 
-`climatekit` is for the case in between: an analyst with a table of daily weather who wants standard indices on CRAN, a trend test and a check for missing days, without learning a new class of object. The 27 ETCCDI indices have been compared with climdex.pcic: they agree once the same options are set, and `vignette("climdex-migration")` lists where the defaults differ.
+`climatekit` is for the case in between: an analyst with a table of daily weather who wants standard indices from CRAN, a trend test and a check for missing days, without learning a new class of object. The 27 ETCCDI indices have been compared with climdex.pcic on the record below: once the same options are set they agree, except in a few months with a day exactly on a percentile threshold. `vignette("climdex-migration")` lists where the defaults differ, and how each package treats a missing day.
 
 ## Installation
 
@@ -141,13 +141,13 @@ peak <- which.max(ifelse(year_of(weather$date) == worst, three, NA))
 stopifnot(worst == 1999)
 ```
 
-The most intense since 1950 was in `r worst`. `ck_hwn()`, `ck_hwd()` and their relatives count heatwaves and measure how long they last, and `season = "july_june"` keeps a southern summer in one piece.
+The most intense in this record was in `r worst`. `ck_hwn()`, `ck_hwd()` and their relatives count heatwaves and measure how long they last, and `season = "july_june"` keeps a southern summer in one piece.
 
 ### 4. How deep was the worst drought?
 
 The Standardised Precipitation Index (SPI) compares the rain of the last twelve months with what is normal for that time of year. Zero is normal, -1 is dry and -2 is extremely dry:
 
-```{r drought, fig.alt = "Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the mid 1960s."}
+```{r drought, fig.alt = "Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the 1960s."}
 spi <- ck_spi(weather$prcp, weather$date, scale = 12)
 
 par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
@@ -243,13 +243,13 @@ subset(all, period == "2024-01-01")
 | `ck_browse()`, `ck_catalogue()` | The catalogue, whole or for one use or standard |
 | `ck_etccdi_27()` | The 27 ETCCDI codes and the function for each |
 | `ck_compute()` | Compute an index by name |
-| `ck_apply_grid()`, `ck_from_netcdf()` | Run an index over a grid, and read a netCDF file |
+| `ck_apply_grid()`, `ck_from_netcdf()` | Run an index of one variable over a grid, and read a netCDF file |
 | `ck_convert_temp()` | Celsius, Fahrenheit and Kelvin |
 
 ### Good to know
 
 - **A missing day is not a frost-free day.** A month with more than 3 missing days is `NA`, and so is a year with more than 15, or with any month that fails. That is the ETCCDI rule. `ck_completeness()` shows where the gaps are, and `options(climatekit.missing = "ignore")` turns the rule off
-- **One station at a time.** Rows can be in any order, but a repeated or missing date is an error
+- **One station at a time.** Rows can be in any order, but a date that is repeated, or is `NA`, is an error
 - **The reference period matters** for anything measured against a percentile. The default is 1961 to 1990
 - **South of the equator**, give `lat` to the frost, growing-season and wine functions, and `season = "july_june"` to the heatwave ones
 - **`ck_fire_danger()` is a rough guide only.** Use [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian Fire Weather Index
@@ -259,11 +259,11 @@ subset(all, period == "2024-01-01")
 ## Academic references
 
 - Alexander, L. V., Zhang, X., Peterson, T. C. et al. (2006). Global observed changes in daily climate extremes of temperature and precipitation. *Journal of Geophysical Research: Atmospheres*, 111(D5), D05109. [doi:10.1029/2005JD006290](https://doi.org/10.1029/2005JD006290). Applied the indices worldwide, for 1951 to 2003.
-- Zhang, X., Alexander, L., Hegerl, G. C. et al. (2011). Indices for monitoring changes in extremes based on daily temperature and precipitation data. *WIREs Climate Change*, 2(6), 851-870. [doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147). The best introduction to what the indices are and how they go wrong.
+- Zhang, X., Alexander, L., Hegerl, G. C. et al. (2011). Indices for monitoring changes in extremes based on daily temperature and precipitation data. *WIREs Climate Change*, 2(6), 851-870. [doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147). A review of the indices and of the pitfalls in computing them.
 - Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding inhomogeneity in percentile-based indices of temperature extremes. *Journal of Climate*, 18(11), 1641-1651. [doi:10.1175/JCLI3366.1](https://doi.org/10.1175/JCLI3366.1). Why percentile indices jump at the edge of the reference period, and the cure that `bootstrap = TRUE` applies.
 - Nairn, J. R. and Fawcett, R. J. B. (2015). The Excess Heat Factor: a metric for heatwave intensity and its use in classifying heatwave severity. *International Journal of Environmental Research and Public Health*, 12(1), 227-253. [doi:10.3390/ijerph120100227](https://doi.org/10.3390/ijerph120100227). The method behind `ck_ehf()`.
 
-The help page of each index gives its own source. A [working paper](https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf) describes the package, and `citation("climatekit")` has the reference for it.
+The help page of each index gives its source, where it has one. A [working paper](https://charlescoverdale.github.io/files/coverdale_climatekit_2026.pdf) describes the package, and `citation("climatekit")` has the reference for it.
 
 ## Related packages
 
@@ -272,7 +272,7 @@ The help page of each index gives its own source. A [working paper](https://char
 | [readnoaa](https://github.com/charlescoverdale/readnoaa) | Daily weather from more than 100,000 stations, in the shape climatekit wants |
 | [heatwaveR](https://CRAN.R-project.org/package=heatwaveR) | Heatwaves and cold spells in the sea and the air, one event at a time |
 | [cffdrs](https://CRAN.R-project.org/package=cffdrs) | The Canadian Forest Fire Danger Rating System |
-| [terra](https://CRAN.R-project.org/package=terra) | Maps and grids: `ck_apply_grid()` runs any index over one |
+| [terra](https://CRAN.R-project.org/package=terra) | Maps and grids: `ck_apply_grid()` runs an index of one variable over every cell |
 | [carbondata](https://github.com/charlescoverdale/carbondata) | Prices and emissions in carbon markets |
 
 ## Licence

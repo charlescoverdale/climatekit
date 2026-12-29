@@ -31,6 +31,10 @@ measurement.
 ck_heat_index(tavg = c(30, 35, 40), humidity = c(60, 70, 50))
 }
 \references{
-Rothfusz, L. P. (1990). The heat index equation.
-NWS Technical Attachment SR 90-23.
+Rothfusz, L. P. (1990). The heat index "equation" (or, more
+than you ever wanted to know about heat index). NWS Southern Region
+Technical Attachment SR 90-23.
+
+National Weather Service. The heat index equation.
+\url{https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml}
 }

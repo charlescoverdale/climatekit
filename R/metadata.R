@@ -156,7 +156,7 @@ ck_etccdi_27 <- function() {
       "Maximum precipitation amount in a single day within the period.",
       "ck_max_1day_precip", "implemented"),
     c("RX5day", "Max 5-day precipitation", "Precip", "mm",
-      "Maximum precipitation total over any 5 consecutive days within the period.",
+      "Maximum precipitation total over 5 consecutive days, counted in the period that holds the last day.",
       "ck_max_5day_precip", "implemented"),
     c("SDII", "Simple daily intensity", "Precip", "mm/day",
       "Mean precipitation amount on wet days (Precip >= 1 mm).",
@@ -169,7 +169,7 @@ ck_etccdi_27 <- function() {
     c("R20mm", "Very heavy precipitation days", "Precip", "days",
       "Annual count of days when precipitation >= 20 mm.",
       "ck_very_heavy_precip", "implemented"),
-    c("Rnnmm", "Days with precipitation above threshold", "Precip", "days",
+    c("Rnnmm", "Days with precipitation at or above a threshold", "Precip", "days",
       "Annual count of days when precipitation >= user-supplied threshold.",
       "ck_heavy_precip", "implemented"),
 
@@ -218,9 +218,11 @@ ck_etccdi_27 <- function() {
 #'   with this sector. Common values: `"agriculture"`, `"health"`,
 #'   `"water"`, `"energy"`. `NULL` (default) returns all rows.
 #' @param standard Character (length 1) or `NULL`. Filter to indices
-#'   under this standard. Common values: `"ETCCDI"`, `"ET-SCI"`,
-#'   `"ETCCDI-approx"`, `"agroclimatic"`, `"comfort"`, `"drought"`,
-#'   `"energy"`. `NULL` (default) returns all rows.
+#'   under this standard: `"ETCCDI"`, `"ET-SCI"`, `"agroclimatic"`,
+#'   `"comfort"`, `"drought"` or `"energy"`. `"ETCCDI-approx"`
+#'   ([ck_warm_spell()]) and `"ET-SCI-approx"` (the cold waves) mark
+#'   indices close to a standard but not in it. `NULL` (default) returns
+#'   all rows.
 #' @param search Character (length 1) or `NULL`. Free-text search; rows
 #'   are kept where the term appears (case-insensitive) in the function
 #'   name, the full name, or the ETCCDI code.

@@ -9,6 +9,9 @@
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @references ETCCDI. Climate change indices: definitions of the 27 core
+#'   indices. <https://etccdi.pacificclimate.org/list_27_indices.shtml>
+#'
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -38,6 +41,7 @@ ck_frost_days <- function(tmin, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -66,6 +70,7 @@ ck_ice_days <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -94,6 +99,7 @@ ck_summer_days <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -123,6 +129,7 @@ ck_tropical_nights <- function(tmin, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -152,6 +159,7 @@ ck_txx <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -181,6 +189,7 @@ ck_tnx <- function(tmin, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -210,6 +219,7 @@ ck_txn <- function(tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -244,8 +254,8 @@ ck_tnn <- function(tmin, dates, period = "annual") {
 #' leave-one-out bootstrap, which removes the self-inclusion bias for
 #' years inside the reference period. The bootstrap is computationally
 #' expensive (roughly N^2 percentile fits for an N-year reference)
-#' but is the canonical climdex.pcic / climpact behaviour and is
-#' required for climate-change attribution work that spans the base.
+#' but is what climdex.pcic and climpact do. Use it for any trend that
+#' runs across the end of the reference period.
 #'
 #' @param tmax Numeric vector of daily maximum temperatures (degrees C).
 #' @param dates Date vector of the same length as `tmax`. Must contain
@@ -255,8 +265,7 @@ ck_tnn <- function(tmin, dates, period = "annual") {
 #' @param period Character. Aggregation period: `"annual"` (default) or
 #'   `"monthly"`.
 #' @param bootstrap Logical. If `TRUE`, apply the Zhang (2005) in-base
-#'   bootstrap correction. Default `FALSE` for backward compatibility
-#'   and speed.
+#'   bootstrap correction. Default `FALSE`, for speed.
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
@@ -302,6 +311,7 @@ ck_tx10p <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_tx10p references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -338,6 +348,7 @@ ck_tn10p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_tx10p references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -374,6 +385,7 @@ ck_tx90p <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_tx10p references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -544,6 +556,10 @@ ck_growing_season <- function(tavg, dates, lat = 50) {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @references Environment and Climate Change Canada. Glossary: heating
+#'   degree-days and cooling degree-days, both from a base of 18 degrees C.
+#'   <https://climate.weather.gc.ca/glossary_e.html>
+#'
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -576,6 +592,7 @@ ck_heating_degree_days <- function(tavg, dates, base = 18, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_heating_degree_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -608,6 +625,11 @@ ck_cooling_degree_days <- function(tavg, dates, base = 18, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @references McMaster, G. S., & Wilhelm, W. W. (1997). Growing
+#'   degree-days: one equation, two interpretations. *Agricultural and
+#'   Forest Meteorology*, 87(4), 291-300.
+#'   \doi{10.1016/S0168-1923(97)00027-0}
+#'
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -639,6 +661,7 @@ ck_growing_degree_days <- function(tavg, dates, base = 10, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -681,6 +704,7 @@ ck_diurnal_range <- function(tmin, tmax, dates, period = "annual") {
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples
@@ -721,6 +745,7 @@ ck_wsdi <- function(tmax, dates, ref_start = 1961L, ref_end = 1990L,
 #'
 #' @return A data frame with columns `period`, `value`, `index`, and `unit`.
 #'
+#' @inherit ck_frost_days references
 #' @inheritSection ck_completeness Missing data
 #' @export
 #' @examples

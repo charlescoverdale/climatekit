@@ -21,23 +21,24 @@ A data frame with columns \code{period}, \code{value} (day of year),
 \description{
 Day of year of the first autumn frost (Tmin < 0 degrees C) in each
 year. Hemisphere is selected by \code{lat}: in the Northern Hemisphere
-(\code{lat >= 0}) the search starts at July 1 (DOY 183); in the Southern
-Hemisphere it starts at March 1 (DOY 60), matching the autumn entry
-for each.
+(\code{lat >= 0}) the search starts on 2 July (day 183; 1 July in a leap
+year); in the Southern Hemisphere it starts on 1 March (day 60; 29
+February in a leap year). It ends on 31 December, so a year whose first
+frost comes in the following January is \code{NA}.
 }
 \section{Missing data}{
 
 A missing day is not a dry, frost-free or average day. Every index that
 aggregates daily data over a period follows the ETCCDI completeness rule
-(Zhang et al. 2011; \code{max.missing.days} in climdex.pcic): a month with
+(Zhang and Yang 2004; \code{max.missing.days} in climdex.pcic): a month with
 more than 3 missing days is \code{NA}, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
 month of their season to pass the monthly rule; the heatwave and
 cold-wave families and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
 the year or season. A day is missing when its value is \code{NA} or its date
 is absent from \code{dates}, so the partial first and last years of a record
-are \code{NA} too. Rows may be in any order; a missing or repeated date is an
-error.
+are \code{NA} too. Rows may be in any order; a date that is \code{NA} or repeated
+is an error.
 Use \code{\link[=ck_completeness]{ck_completeness()}} to see which periods pass, and
 \code{options(climatekit.missing = "ignore")} to compute over whatever days
 are present, as \code{climatekit} did before 0.3.0 (a period with no data at
