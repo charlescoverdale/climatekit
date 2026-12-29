@@ -61,7 +61,7 @@ install.packages("climatekit")
 pak::pak("charlescoverdale/climatekit")
 ```
 
-This page describes the development version. Version 0.2.4 on CRAN has errors that change some results, the heatwave counts most of all: see the [change log](https://charlescoverdale.github.io/climatekit/news/).
+This page describes the development version. The heatwave counts and some other results differ from version 0.2.4 on CRAN: see the [change log](https://charlescoverdale.github.io/climatekit/news/).
 
 ## Examples
 

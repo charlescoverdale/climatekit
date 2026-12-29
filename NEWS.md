@@ -63,12 +63,9 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 * `ck_wsdi()` and `ck_csdi()` count a spell that crosses 31 December in full
   in the year in which it ends, the rule of the RClimDex manual (Zhang and
   Yang 2004). Each year got the days that fell in it. **Results change** for
-  years with a spell over New Year: on the manual's own example, 31 December
-  2000 to 6 January 2001, the cold spell days were 1 and 6 and are now 0 and
-  7. At New York 2 of 75 years change: cold spells in 2017 and 2018 were 10
-  and 2 days and are now 6 and 6, and warm spells in 2022 and 2023 were 2
-  and 6 and are now 0 and 8. The new last argument `span_years = FALSE` cuts
-  spells at 31 December, the default in climdex.pcic.
+  years with a spell over New Year: on the manual's own example the cold spell
+  days were 1 and 6 and are now 0 and 7. `span_years = FALSE`, the new last
+  argument, cuts spells at 31 December, the default in climdex.pcic.
 
 ### Precipitation
 
@@ -140,17 +137,13 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 
 * `ck_spi()` with the Pearson III and `ck_spei()` warn when months lie
   beyond the limit of the fitted distribution. Those months get the lowest
-  or highest value the index can take, however ordinary they are, and
-  nothing said so: at New York this happens in 9 of 900 months of the
-  one-month Pearson III.
+  or highest value the index can take, however ordinary they are.
 
 * `ck_pet_pm()` follows two limits in chapter 3 of FAO-56 that it left out.
   Radiation estimated from temperature is never more than on a clear day,
   and wind below 0.5 m/s counts as 0.5. **Results change** where the daily
   temperature range is large or the air is calm: 5 to 35 degrees C on 6 July
-  at 35 degrees north gave 8.42 mm and now gives 7.50 (9.61 before with
-  `krs = 0.19`). Over 30 years at New York the total falls by less than 0.1
-  per cent with either `krs`.
+  at 35 degrees north gave 8.42 mm and now gives 7.50.
 
 ### Heat, cold and comfort
 
@@ -160,22 +153,17 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   EHF of 7.62 next to a gap is now -3.02, the value of the complete record.
   A record under 33 days stops with an explanation.
 
-* **The heatwave indices now follow the ET-SCI definition by default, and
-  need `lat`.** `ck_hwn()`, `ck_hwf()`, `ck_hwd()`, `ck_hwm()` and
-  `ck_hwa()` were listed as ET-SCI indices but counted warm spells all year,
-  so 3 to 5 January 1990, with maxima of 11.7, 10.6 and 9.4 degrees C, was a
-  heatwave in New York. They now look only at the summer: May to September
-  in the north, November to March in the south. The threshold comes from a
-  15-day window (it was 5), a heatwave across the edge of the season is
-  treated as in climpact, `ck_hwd()` is `NA` rather than 0 without a
-  heatwave, and `ck_hwm()` and `ck_hwa()` give temperatures (`mode =
-  "absolute"`). All five equal climpact's own code at New York, Melbourne
-  and Adelaide in every summer that both can judge but one, where climpact
-  drops 29 February and with it a heatwave. **Results change for everybody who uses
-  them**: New York has 1.5 heatwaves a summer, not 3.5 a year, and the rise
-  of 0.25 a decade that the old count showed (p = 0.006) is gone (p =
-  0.79). `season = "calendar"` still counts warm spells all year, and `mode
-  = "excess"` still gives degrees above the threshold.
+* **The heatwave indices follow the ET-SCI definition by default, and need
+  `lat`.** `ck_hwn()` to `ck_hwa()` were listed as ET-SCI indices but counted
+  warm spells all year, winter included. They now cover the summer (May to
+  September in the north, November to March in the south) with a threshold
+  from a 15-day window, and `ck_hwm()` and `ck_hwa()` give temperatures.
+  **Results change for everybody who uses them**: New York has 1.5 heatwaves
+  a summer, not 3.5 a year, and the rise of 0.25 a decade (p = 0.006) is gone
+  (p = 0.79). All five equal climpact's own code at New York, Melbourne and
+  Adelaide, except in one summer where climpact drops 29 February.
+  `season = "calendar"` still counts warm spells all year, and
+  `mode = "excess"` gives degrees above the threshold.
 
 * The cold waves, `ck_cwn()` to `ck_cwa()`, change in the same way: by
   default they look at the winter, need `lat`, use a 15-day window and give
