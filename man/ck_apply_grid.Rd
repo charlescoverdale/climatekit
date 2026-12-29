@@ -16,7 +16,8 @@ arguments, returning a data frame with \code{period} and \code{value}).}
 \item{dates}{Date vector of length \code{terra::nlyr(x)}.}
 
 \item{...}{Additional named arguments forwarded to \code{fun} (for
-example \code{period = "annual"}, \code{ref_start}, \code{ref_end}).}
+example \code{period = "annual"}, \code{ref_start}, \code{ref_end}). A \code{lat} given
+here is used for every cell.}
 }
 \value{
 A SpatRaster with one layer for each period returned for any
@@ -31,6 +32,14 @@ frame with \code{period} and \code{value} columns (the standard climatekit
 shape).
 }
 \details{
+Many indices depend on latitude, which sets the season or the day length.
+Where \code{fun} has a \code{lat} argument and you give none, each cell gets the
+latitude of its centre. That needs a raster in longitude and latitude; on
+any other grid give \code{lat} yourself. A grid that crosses the equator can
+then have two sets of layers, because the seasons of the two hemispheres
+start on different dates: a heatwave summer is labelled 1 May in the north
+and 1 November in the south, and each layer is \code{NA} in the other half.
+
 All cells must share the same \code{dates}. Cells that are entirely \code{NA}
 are returned as \code{NA}. Run-time scales linearly with the number of
 cells; for very large grids consider sub-setting first.

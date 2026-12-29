@@ -106,3 +106,16 @@ test_that("ck_trend gives Kendall's tau-b when values are tied", {
   expect_equal(r$tau, cor(1991:2002, y, method = "kendall"))
   expect_true(is.na(ck_trend(rep(0, 12), time = 1991:2002)$tau))
 })
+
+test_that("more than one value a year gives a warning", {
+  months <- seq(as.Date("1981-01-01"), by = "month", length.out = 240)
+  x <- data.frame(period = months, value = sin(seq_along(months)), index = "a")
+  expect_warning(ck_trend(x), "more than one value a year")
+  expect_warning(ck_trend(x$value, time = 1981 + (0:239) / 12),
+                 "more than one value a year")
+  # One calendar month at a time, and seasons, are one value a year
+  expect_silent(ck_trend(x[format(x$period, "%m") == "12", ]))
+  # Months without a value do not count
+  x$value[format(x$period, "%m") != "06"] <- NA
+  expect_silent(ck_trend(x))
+})

@@ -10,6 +10,15 @@
 #' function (or several stacked with `rbind()`) and returns one row per
 #' index, or per group given in `by`.
 #'
+#' Give it one value a year. Monthly values carry the cycle of the seasons,
+#' which hides a trend: in simulated 40-year records with a trend that the
+#' yearly means always showed, the monthly values showed it 3 times in 100.
+#' An index with overlapping months, such as a 12-month SPI, fails the other
+#' way: on 50 years of random rain without a trend, more than half the tests
+#' were "significant". So more than one value a year gives a warning. Use
+#' `period = "annual"`, or take one calendar month at a time, such as every
+#' December of a 12-month SPI.
+#'
 #' Serial correlation inflates Mann-Kendall significance: on AR(1) noise
 #' with lag-1 autocorrelation 0.5 and 60 years, the uncorrected test finds
 #' a "significant" trend about a quarter of the time at the 5 per cent
@@ -32,7 +41,8 @@
 #'     series. In between the two.}
 #' }
 #' Sen's slope is always computed on the original series. The correction
-#' changes `z` and `p_value`; `"hamed_rao"` also widens the slope interval.
+#' changes `z` and `p_value`; `"hamed_rao"` also changes the slope interval,
+#' which can become wider or narrower.
 #'
 #' Missing values are dropped, and the corrections treat the years either
 #' side of a gap as neighbours. That matters little: with a quarter of 60
@@ -137,6 +147,18 @@ ck_trend <- function(x, time = NULL, per = c("decade", "year"),
     cli::cli_abort(c(
       "{.arg x} has more than one value for the same period in {.val {names(pieces)[repeated][1]}}.",
       "i" = "For several stations, give the column that tells them apart in {.arg by}, for example {.code by = \"station\"}."
+    ))
+  }
+
+  # The test takes the values as independent and alike, which the months of
+  # a year are not
+  within_year <- vapply(pieces, function(d) {
+    anyDuplicated(floor(.ck_decimal_year(d$period[!is.na(d$value)]))) > 0L
+  }, logical(1))
+  if (any(within_year)) {
+    cli::cli_warn(c(
+      "{.arg x} has more than one value a year in {.val {names(pieces)[within_year][1]}}, so {.field p_value} cannot be trusted.",
+      "i" = "Use {.code period = \"annual\"}, or test one calendar month at a time."
     ))
   }
 

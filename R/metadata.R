@@ -70,6 +70,11 @@ ck_metadata <- function(index) {
 #' given ETCCDI code, or filter to indices that climatekit currently
 #' implements: `subset(ck_etccdi_27(), !is.na(ck_function))`.
 #'
+#' ETCCDI requires a bootstrap for the four percentile indices (TX10p,
+#' TN10p, TX90p and TN90p) inside the reference period. It is off by default
+#' here because it is slow, so set `bootstrap = TRUE` in those four functions
+#' to follow the definition in full.
+#'
 #' @return A data frame with one row per canonical ETCCDI index and
 #'   columns `code`, `name`, `variable`, `unit`, `definition`,
 #'   `ck_function`, and `status`.

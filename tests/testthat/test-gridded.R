@@ -122,6 +122,7 @@ test_that("a gridded index equals the index of each cell, for every index", {
     args <- if ("ref_start" %in% names(formals(f))) {
       list(ref_start = 1961L, ref_end = 1964L)
     }
+    if ("lat" %in% names(formals(f))) args$lat <- 51
     g <- suppressWarnings(do.call(
       ck_apply_grid, c(list(grid_of(x, dates), f, dates), args)))
     got <- terra::values(g)
@@ -180,4 +181,39 @@ test_that("ck_apply_grid says a warning once, with the number of cells", {
   })
   expect_length(said, 1L)
   expect_match(said, "In 4 cells: The reference period")
+})
+
+test_that("each cell gets its own latitude", {
+  skip_if_not_installed("terra")
+  dates <- day_seq("1961-01-01", "1964-12-31")
+  x <- fake_climate(dates)
+  tavg <- (x$tmin + x$tmax) / 2
+  # The same record in a cell at 40 N and one at 40 S
+  grid <- function(v) {
+    r <- terra::rast(nrows = 2, ncols = 1, nlyrs = length(dates),
+                     xmin = 140, xmax = 150, ymin = -80, ymax = 80)
+    terra::values(r) <- rbind(v, v)
+    r
+  }
+  r <- grid(tavg)
+  got <- terra::values(ck_apply_grid(r, ck_winkler, dates))
+  expect_equal(unname(got[1, ]), ck_winkler(tavg, dates, lat = 40)$value)
+  # was the northern season
+  expect_equal(unname(got[2, ]), ck_winkler(tavg, dates, lat = -40)$value)
+  one <- terra::values(ck_apply_grid(r, ck_winkler, dates, lat = -40))
+  expect_equal(one[1, ], one[2, ])
+
+  # Seasons that start on different dates get their own layers
+  hw <- terra::values(ck_apply_grid(grid(x$tmax), ck_hwf, dates,
+                                    ref_start = 1961, ref_end = 1964))
+  for (i in 1:2) {
+    own <- ck_hwf(x$tmax, dates, 1961, 1964, lat = c(40, -40)[i])
+    expect_equal(unname(hw[i, as.character(own$period)]), own$value)
+    expect_true(all(is.na(hw[i, !colnames(hw) %in% as.character(own$period)])))
+  }
+
+  terra::crs(r) <- "EPSG:3577" # metres
+  expect_error(ck_apply_grid(r, ck_winkler, dates), "latitude")
+  expect_s4_class(ck_apply_grid(r, ck_winkler, dates, lat = -40), "SpatRaster")
+  expect_s4_class(ck_apply_grid(r, ck_growing_degree_days, dates), "SpatRaster")
 })

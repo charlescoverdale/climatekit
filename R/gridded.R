@@ -62,6 +62,14 @@ ck_from_netcdf <- function(path, var = NULL) {
 #' frame with `period` and `value` columns (the standard climatekit
 #' shape).
 #'
+#' Many indices depend on latitude, which sets the season or the day length.
+#' Where `fun` has a `lat` argument and you give none, each cell gets the
+#' latitude of its centre. That needs a raster in longitude and latitude; on
+#' any other grid give `lat` yourself. A grid that crosses the equator can
+#' then have two sets of layers, because the seasons of the two hemispheres
+#' start on different dates: a heatwave summer is labelled 1 May in the north
+#' and 1 November in the south, and each layer is `NA` in the other half.
+#'
 #' All cells must share the same `dates`. Cells that are entirely `NA`
 #' are returned as `NA`. Run-time scales linearly with the number of
 #' cells; for very large grids consider sub-setting first.
@@ -78,7 +86,8 @@ ck_from_netcdf <- function(path, var = NULL) {
 #'   arguments, returning a data frame with `period` and `value`).
 #' @param dates Date vector of length `terra::nlyr(x)`.
 #' @param ... Additional named arguments forwarded to `fun` (for
-#'   example `period = "annual"`, `ref_start`, `ref_end`).
+#'   example `period = "annual"`, `ref_start`, `ref_end`). A `lat` given
+#'   here is used for every cell.
 #'
 #' @return A SpatRaster with one layer for each period returned for any
 #'   cell (layer names are the period labels).
@@ -111,8 +120,24 @@ ck_apply_grid <- function(x, fun, dates, ...) {
   fun <- match.fun(fun)
   validate_dates(dates, terra::nlyr(x))
 
-  run <- function(vals) {
-    res <- fun(vals, dates, ...)
+  # The latitude of each cell, for a function that asks for one
+  cell_lat <- NULL
+  if ("lat" %in% names(formals(args(fun))) && !"lat" %in% names(list(...))) {
+    if (!isTRUE(terra::is.lonlat(x, perhaps = TRUE, warn = FALSE))) {
+      cli::cli_abort(c(
+        "{.arg fun} needs a latitude and {.arg x} is not in longitude and latitude.",
+        "i" = "Give {.arg lat}, or project {.arg x} first with {.fn terra::project}."
+      ))
+    }
+    cell_lat <- terra::yFromCell(x, seq_len(terra::ncell(x)))
+  }
+
+  run <- function(vals, cell) {
+    res <- if (is.null(cell_lat)) {
+      fun(vals, dates, ...)
+    } else {
+      fun(vals, dates, ..., lat = cell_lat[cell])
+    }
     if (!is.data.frame(res) || !all(c("period", "value") %in% names(res))) {
       cli::cli_abort(
         "{.arg fun} must return a data frame with {.field period} and {.field value} columns."
@@ -151,7 +176,7 @@ ck_apply_grid <- function(x, fun, dates, ...) {
       if (all(is.na(vals))) next
       has_data[cell] <- TRUE
       res <- tryCatch(
-        withCallingHandlers(run(vals), warning = function(w) {
+        withCallingHandlers(run(vals, cell), warning = function(w) {
           msg <- conditionMessage(w)
           warned[msg] <<- 1L + if (is.na(warned[msg])) 0L else warned[[msg]]
           invokeRestart("muffleWarning")

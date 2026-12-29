@@ -124,13 +124,14 @@ test_that("consecutive dry and wet days count whole spells", {
          define(runs_ending(rain >= 1), max, ok = !is.na(rain)))
 })
 
-# Percentile of the five calendar days centred on each day, 29 February
-# taking the threshold of 28 February
-calendar_threshold <- function(x, q) {
+# Percentile of the five (or 15) calendar days centred on each day, 29
+# February taking the threshold of 28 February
+calendar_threshold <- function(x, q, window = 5) {
   md <- format(days, "%m-%d")
   cal <- unique(md[year == 1961])
   thr <- vapply(seq_along(cal), function(k) {
-    near <- cal[((k - 3):(k + 1)) %% 365 + 1]
+    half <- (window - 1) / 2
+    near <- cal[((k - half - 1):(k + half - 1)) %% 365 + 1]
     stats::quantile(x[year <= last_ref & md %in% near], q, type = 8,
                     na.rm = TRUE, names = FALSE)
   }, numeric(1))
@@ -156,10 +157,15 @@ test_that("percentile days and spell durations follow ETCCDI", {
     agrees(run(ck_tn90p, tmin), define(warm, share, p))
     agrees(run(ck_tn10p, tmin), define(cold, share, p))
   }
+  # RClimDex manual, Appendix C: a spell counts in the year in which it ends
+  whole_spells <- function(cond) {
+    len <- runs_ending(cond)
+    ifelse(len >= 6, len, 0)
+  }
   agrees(ck_wsdi(on(tmax), dates, 1961, last_ref),
-         define(in_runs(hot, 6), sum, ok = !is.na(hot)))
+         define(whole_spells(hot), sum, ok = !is.na(hot)))
   agrees(ck_csdi(on(tmin), dates, 1961, last_ref),
-         define(in_runs(cold, 6), sum, ok = !is.na(cold)))
+         define(whole_spells(cold), sum, ok = !is.na(cold)))
   whole <- stats::quantile(tmax, 0.9, type = 8, na.rm = TRUE)
   agrees(ck_warm_spell(on(tmax), dates),
          define(in_runs(tmax > whole, 6), sum, ok = !is.na(tmax)))
@@ -185,17 +191,30 @@ test_that("the bootstrap leaves each base year out in turn", {
   expect_equal(r$value[r$period == as.Date("1964-01-01")], 100 * mean(tried))
 })
 
-test_that("heatwaves and cold waves follow Perkins and Alexander", {
-  waves <- function(x, thr, sign) {
+test_that("heatwaves and cold waves follow the climpact user guide", {
+  # Appendix D.1: thresholds from a 15-day window; events of three days or
+  # more; the extended summer of the hemisphere; days before the season are
+  # left out, and so are days more than 14 after it ends
+  waves <- function(x, thr, sign, first, last, whole_year) {
     beyond <- sign * (x - thr)
     hit <- in_runs(beyond > 0, 3)
     start <- which(hit & !c(FALSE, hit[-length(hit)]))
     end <- which(hit & !c(hit[-1], FALSE))
-    lapply(1961:1972, function(y) {
-      if (sum(is.na(beyond[year == y])) > 15) return(rep(NA_real_, 7))
-      k <- which(year[start] == y)
-      if (!length(k)) return(c(0, 0, 0, NA, NA, NA, NA))
-      ev <- lapply(k, function(i) start[i]:end[i])
+    lapply(seq_along(first), function(s) {
+      season <- days >= first[s] & days <= last[s]
+      if (sum(season & !is.na(beyond)) < last[s] - first[s] + 1 - 15) {
+        return(rep(NA_real_, 7))
+      }
+      k <- if (whole_year) {
+        which(season[start])
+      } else {
+        which(days[start] <= last[s] & days[end] >= first[s])
+      }
+      if (!length(k)) return(c(0, 0, NA, NA, NA, NA, NA))
+      ev <- lapply(k, function(i) {
+        i <- start[i]:end[i]
+        if (whole_year) i else i[days[i] >= first[s] & days[i] <= last[s] + 14]
+      })
       mean_of <- vapply(ev, function(i) mean(x[i]), numeric(1))
       worst <- ev[[which.max(sign * mean_of)]]
       c(length(ev), length(unlist(ev)), max(lengths(ev)),
@@ -203,17 +222,32 @@ test_that("heatwaves and cold waves follow Perkins and Alexander", {
         sign * max(sign * x[worst]))
     })
   }
-  check <- function(x, q, sign, f) {
-    want <- do.call(rbind, waves(x, calendar_threshold(x, q), sign))
-    get <- function(g, ...) g(on(x), dates, 1961, last_ref, ...)$value
-    got <- cbind(get(f[[1]]), get(f[[2]]), get(f[[3]]), get(f[[4]]),
-                 get(f[[5]]), get(f[[4]], mode = "absolute"),
-                 get(f[[5]], mode = "absolute"))
+  check <- function(x, q, sign, f, from, to, ...) {
+    y <- 1960:1972
+    first <- as.Date(paste0(y, from))
+    last <- as.Date(paste0(y + (to < from), to))
+    keep <- last >= days[1] & first <= days[length(days)]
+    whole_year <- identical(list(...), list(season = "calendar"))
+    want <- do.call(rbind, waves(x, calendar_threshold(x, q, 15), sign,
+                                 first[keep], last[keep], whole_year))
+    get <- function(g, ...) g(on(x), dates, 1961, last_ref, ...)
+    expect_equal(get(f[[1]], ...)$period, first[keep])
+    got <- cbind(get(f[[1]], ...)$value, get(f[[2]], ...)$value,
+                 get(f[[3]], ...)$value,
+                 get(f[[4]], ..., mode = "excess")$value,
+                 get(f[[5]], ..., mode = "excess")$value,
+                 get(f[[4]], ...)$value, get(f[[5]], ...)$value)
     expect_equal(got, want, tolerance = 1e-10)
-    expect_gt(sum(want[, 1], na.rm = TRUE), 10)
+    expect_gt(sum(want[, 1], na.rm = TRUE), 5)
   }
-  check(tmax, 0.9, 1, list(ck_hwn, ck_hwf, ck_hwd, ck_hwm, ck_hwa))
-  check(tmin, 0.1, -1, list(ck_cwn, ck_cwf, ck_cwd, ck_cwm, ck_cwa))
+  hot <- list(ck_hwn, ck_hwf, ck_hwd, ck_hwm, ck_hwa)
+  cold <- list(ck_cwn, ck_cwf, ck_cwd, ck_cwm, ck_cwa)
+  check(tmax, 0.9, 1, hot, "-05-01", "-09-30", lat = 51)
+  check(tmax, 0.9, 1, hot, "-11-01", "-03-31", lat = -35)
+  check(tmin, 0.1, -1, cold, "-11-01", "-03-31", lat = 51)
+  check(tmin, 0.1, -1, cold, "-05-01", "-09-30", lat = -35)
+  check(tmax, 0.9, 1, hot, "-01-01", "-12-31", season = "calendar")
+  check(tmin, 0.1, -1, cold, "-01-01", "-12-31", season = "calendar")
 })
 
 test_that("the Excess Heat Factor follows Nairn and Fawcett", {
@@ -321,7 +355,16 @@ index_by_month <- function(acc, cdf) {
   out[!is.na(acc)]
 }
 
-test_that("SPI follows McKee, with Thom's gamma or Pearson III by moments", {
+# Sample L-moments from their definition over all pairs and triples
+lmom <- function(x) {
+  x <- sort(x)
+  pairs <- utils::combn(length(x), 2)
+  triples <- utils::combn(length(x), 3)
+  c(mean(x), mean(x[pairs[2, ]] - x[pairs[1, ]]) / 2,
+    mean(x[triples[3, ]] - 2 * x[triples[2, ]] + x[triples[1, ]]) / 3)
+}
+
+test_that("SPI follows McKee, with Thom's gamma or Pearson III by L-moments", {
   gamma_cdf <- function(x) {
     p <- x[x > 0]
     a <- log(mean(p)) - mean(log(p))
@@ -329,13 +372,18 @@ test_that("SPI follows McKee, with Thom's gamma or Pearson III by moments", {
     dry <- mean(x == 0)
     dry + (1 - dry) * stats::pgamma(x, shape, scale = mean(p) / shape)
   }
+  # The shape whose L-skewness is that of the sample. The L-skewness of a
+  # gamma is 6 I(1/3; a, 2a) - 3 (Hosking 1990)
   pearson_cdf <- function(x) {
     p <- x[x > 0]
-    s <- stats::sd(p)
-    g <- mean((p - mean(p))^3) / s^3
-    shape <- 4 / g^2
-    y <- (x - mean(p)) / s * sign(g) * sqrt(shape) + shape
-    f <- stats::pgamma(y, shape, lower.tail = g > 0)
+    l <- lmom(p)
+    t3 <- l[3] / l[2]
+    shape <- stats::uniroot(function(a) {
+      6 * stats::pbeta(1 / 3, a, 2 * a) - 3 - abs(t3)
+    }, c(1e-3, 1e5), tol = 1e-10)$root
+    scale <- l[2] * sqrt(pi) * exp(lgamma(shape) - lgamma(shape + 0.5))
+    y <- shape + sign(t3) * (x - l[1]) / scale
+    f <- stats::pgamma(y, shape, lower.tail = t3 > 0)
     dry <- mean(x == 0)
     ifelse(x > 0, dry + (1 - dry) * f, dry)
   }
@@ -344,21 +392,14 @@ test_that("SPI follows McKee, with Thom's gamma or Pearson III by moments", {
     acc <- accumulate(few_gaps, scale)
     r <- ck_spi(few_gaps[shuffled], days[shuffled], scale)
     expect_equal(r$value, index_by_month(acc, gamma_cdf), tolerance = 1e-8)
-    r <- ck_spi(few_gaps[shuffled], days[shuffled], scale,
-                distribution = "pearsonIII")
-    expect_equal(r$value, index_by_month(acc, pearson_cdf), tolerance = 1e-6)
+    r <- suppressWarnings(ck_spi(few_gaps[shuffled], days[shuffled], scale,
+                                 distribution = "pearsonIII"))
+    # The package's formula for the shape is accurate to 3e-5
+    expect_equal(r$value, index_by_month(acc, pearson_cdf), tolerance = 1e-4)
   }
 })
 
 test_that("SPEI follows Vicente-Serrano, and the GEV by L-moments", {
-  # Sample L-moments from their definition over all pairs and triples
-  lmom <- function(x) {
-    x <- sort(x)
-    pairs <- utils::combn(length(x), 2)
-    triples <- utils::combn(length(x), 3)
-    c(mean(x), mean(x[pairs[2, ]] - x[pairs[1, ]]) / 2,
-      mean(x[triples[3, ]] - 2 * x[triples[2, ]] + x[triples[1, ]]) / 3)
-  }
   # Hosking (1990), generalised logistic
   logistic_cdf <- function(x) {
     l <- lmom(x)
@@ -400,6 +441,31 @@ test_that("evapotranspiration reproduces the FAO-56 worked examples", {
   expect_equal(r$value, 4.56, tolerance = 0.01)
   expect_equal(round(ck_pet(14.8, 26.6, lat = 45.72, dates = july)$value, 1),
                5.0)
+})
+
+test_that("evapotranspiration keeps to the limits of FAO-56 chapter 3", {
+  # A range of 30 degrees at 35 N gives more radiation than a clear sky by
+  # Eq. 50: 8.42 mm, and 9.61 with krs = 0.19, before the limit
+  july <- as.Date("2024-07-06")
+  clear <- ck_pet_pm(5, 35, lat = 35, dates = july)$value
+  expect_equal(clear, 7.50, tolerance = 0.001)
+  expect_equal(ck_pet_pm(5, 35, lat = 35, dates = july, krs = 0.19)$value,
+               clear)
+  # The same with clear-sky radiation given: Eq. 21 to 25 and Eq. 37
+  j <- as.integer(format(july, "%j"))
+  tilt <- 0.409 * sin(2 * pi / 365 * j - 1.39)
+  phi <- 35 * pi / 180
+  ws <- acos(-tan(phi) * tan(tilt))
+  ra <- 24 * 60 / pi * 0.0820 * (1 + 0.033 * cos(2 * pi / 365 * j)) *
+    (ws * sin(phi) * sin(tilt) + cos(phi) * cos(tilt) * sin(ws))
+  expect_equal(ck_pet_pm(5, 35, lat = 35, dates = july, rs = 0.75 * ra)$value,
+               clear)
+  # "u2 should be limited to about u2 >= 0.5 m/s"
+  calm <- ck_pet_pm(15, 30, lat = 35, dates = july, wind = 0)$value
+  expect_equal(calm, ck_pet_pm(15, 30, lat = 35, dates = july,
+                               wind = 0.5)$value) # was 4.39 against 4.72
+  # Watts per square metre are not MJ per day
+  expect_error(ck_pet_pm(15, 30, lat = 35, dates = july, rs = 255), "0.0864")
 })
 
 # --- Comfort ----------------------------------------------------------------
