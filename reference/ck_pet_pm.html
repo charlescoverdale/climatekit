@@ -135,12 +135,18 @@ day with a missing input.</p>
 extraterrestrial-radiation calculation.</p></li>
 <li><p><code>elev</code>: elevation above sea level in metres (default 0).</p></li>
 <li><p><code>wind</code>: 2-metre wind speed (m/s). Default 2 m/s (the
-FAO-56 fallback value when wind data are unavailable).</p></li>
+FAO-56 fallback value when wind data are unavailable). Values
+below 0.5 m/s are raised to 0.5, the limit FAO-56 sets for calm
+air.</p></li>
 <li><p><code>rh_min</code>, <code>rh_max</code>: minimum and maximum daily relative
 humidity (\<!-- %). If both are NULL (default), actual vapour -->
 pressure is estimated as <code>e0(tmin)</code> (FAO-56 Eq. 48).</p></li>
 <li><p><code>rs</code>: daily incoming solar radiation (MJ m^-2 day^-1).
-If NULL, estimated by Hargreaves-Samani: <code>Rs = krs * Ra * sqrt(Tmax - Tmin)</code> with <code>krs = 0.16</code> for inland sites.</p></li>
+If NULL, estimated by Hargreaves-Samani: <code>Rs = krs * Ra * sqrt(Tmax - Tmin)</code> with <code>krs = 0.16</code> for inland sites
+(FAO-56 Eq. 50), and never more than on a clear day (Eq. 37).
+A supplied value above the radiation at the top of the
+atmosphere is an error, most often W m^-2 that needs multiplying
+by 0.0864.</p></li>
 <li><p><code>albedo</code>: surface albedo (default 0.23, the FAO grass
 reference).</p></li>
 </ul></div>

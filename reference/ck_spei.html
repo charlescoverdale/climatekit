@@ -95,9 +95,13 @@ covers any L-skewness in <code>(-1, 1)</code>, as the <code>SPEI</code> package 
 is applied to the accumulated water balance directly; its location
 parameter absorbs any offset, so no shift of the data is needed.</p>
 <p>As in <code><a href="ck_spi.html">ck_spi()</a></code>, probabilities are bounded to <code>[0.001, 0.999]</code>, so the
-index lies within +/-3.09. A calendar month needs at least three
-complete accumulations to be fitted (four for <code>"gev"</code>), and a record in
-which no month has that many is an error.</p>
+index lies within +/-3.09. Both distributions can have a limit, and the
+fit can put it inside the data: a warning counts the months beyond it,
+which get +/-3.09 because of the fit and not because they are that rare.
+A calendar month needs at least three complete accumulations to be fitted
+(four for <code>"gev"</code>), and a record in which no month has that many is an
+error. That is far too few for a sound index: see <code><a href="ck_spi.html">ck_spi()</a></code> for the
+record length advised.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

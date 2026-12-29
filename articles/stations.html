@@ -68,7 +68,7 @@ standard set, the 27 ETCCDI indices plus heatwave, drought and
 agroclimatic families, from plain vectors of daily temperature and
 rainfall. It makes no API calls of its own, so the data here comes from
 NOAA’s GHCN-Daily archive through <a href="https://charlescoverdale.github.io/readnoaa/" class="external-link">readnoaa</a>. The
-records here were downloaded on 28 December 2026 from GHCN-Daily version
+records here were downloaded on 29 December 2026 from GHCN-Daily version
 3.35 and run to the end of 2025.</p>
 <p>This article tells five stories with five long station records. Each
 starts from the climatekit call that makes its index. The chart styling
@@ -129,9 +129,10 @@ recover from the heat of the day.</p>
 <h2 id="new-yorks-frosts-are-disappearing">2. New York’s frosts are disappearing<a class="anchor" aria-label="anchor" href="#new-yorks-frosts-are-disappearing"></a>
 </h2>
 <p>Central Park has one of the longest weather records in the United
-States, and not a day has been missed since 1870. Count the frost days,
-when the minimum falls below 0°C, and a winter now looks nothing like
-one in the 1870s.</p>
+States, with a reading for every day since 1870 (NOAA’s own checks
+question a few dozen of them, too few to change what follows). Count the
+frost days, when the minimum falls below 0°C, and a winter now looks
+nothing like one in the 1870s.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nyc</span> <span class="op">&lt;-</span> <span class="fu">station_days</span><span class="op">(</span><span class="st">"USW00094728"</span>, <span class="st">"1869-01-01"</span><span class="op">)</span></span>
 <span></span>
@@ -202,40 +203,45 @@ reference climate (1961 to 1990), and the month just gone, because heat
 that arrives suddenly does more harm than heat people have had weeks to
 adjust to. Any day with a positive EHF is in a heatwave; summing those
 values over a year gives one measure of how much heatwave a place
-endured.</p>
+endured. An Australian summer runs over New Year, so
+<code>season = "july_june"</code> counts from July to June and keeps
+each one in one piece. A calendar year would join the end of one summer
+to the start of the next.</p>
 <p>Adelaide Airport has a nearly complete record from 1955 that spans
 the reference period.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">adl</span> <span class="op">&lt;-</span> <span class="fu">station_days</span><span class="op">(</span><span class="st">"ASN00023034"</span>, <span class="st">"1955-01-01"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ehf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ck_ehf.html">ck_ehf</a></span><span class="op">(</span><span class="va">adl</span><span class="op">$</span><span class="va">tmax</span>, <span class="va">adl</span><span class="op">$</span><span class="va">tmin</span>, <span class="va">adl</span><span class="op">$</span><span class="va">date</span>, ref_start <span class="op">=</span> <span class="fl">1961</span>, ref_end <span class="op">=</span> <span class="fl">1990</span>,</span>
-<span>              stat <span class="op">=</span> <span class="st">"sum_positive"</span><span class="op">)</span></span>
+<span>              stat <span class="op">=</span> <span class="st">"sum_positive"</span>, season <span class="op">=</span> <span class="st">"july_june"</span><span class="op">)</span></span>
 <span><span class="va">ehf</span><span class="op">$</span><span class="va">year</span> <span class="op">&lt;-</span> <span class="fu">year_of</span><span class="op">(</span><span class="va">ehf</span><span class="op">$</span><span class="va">period</span><span class="op">)</span></span>
+<span><span class="va">ehf</span><span class="op">$</span><span class="va">summer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%d-%02d"</span>, <span class="va">ehf</span><span class="op">$</span><span class="va">year</span>, <span class="op">(</span><span class="va">ehf</span><span class="op">$</span><span class="va">year</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">ehf</span> <span class="op">&lt;-</span> <span class="va">ehf</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ehf</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="va">worst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ehf</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ehf</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="va">worst</span></span>
-<span><span class="co">#&gt;    year    value</span></span>
-<span><span class="co">#&gt; 55 2009 719.3848</span></span>
-<span><span class="co">#&gt; 65 2019 602.7671</span></span>
-<span><span class="co">#&gt; 46 2000 446.9102</span></span>
-<span><span class="co">#&gt; 61 2015 445.5208</span></span>
-<span><span class="co">#&gt; 28 1982 439.9609</span></span>
-<span><span class="co">#&gt; 19 1973 424.7141</span></span>
-<span><span class="co">#&gt; 35 1989 400.7626</span></span>
-<span><span class="co">#&gt; 54 2008 397.5077</span></span>
-<span><span class="co">#&gt; 52 2006 394.8123</span></span>
-<span><span class="co">#&gt; 60 2014 393.3829</span></span></code></pre></div>
-<p><img src="figures/stations-adl-chart-1.png" alt="Bar chart of the yearly sum of positive Excess Heat Factor at Adelaide Airport, 1956 to 2025. The ten highest years are highlighted; seven of them are from 2000 onwards, led by 2009 (719) and 2019 (603)." width="100%"></p>
-<p>The years from 2000 make up 37% of the record but seven of its ten
-worst heatwave years. The two worst stand well clear of the rest. In
-late January 2009 the airport passed 40°C on four days running, peaking
-at 44.0°C; a week later came the Black Saturday fires in Victoria. In
-2019 the airport reached 45.8°C on 24 January, its hottest day since
-records began there in 1955, and December brought three days above 42°C
-during the Black Summer fires. <code>stat = "n_positive"</code> counts
-heatwave days instead, and <code>stat = "max"</code> returns each year’s
-single most intense day.</p>
+<span><span class="va">worst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ehf</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ehf</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"summer"</span>, <span class="st">"year"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">worst</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"summer"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     summer    value</span></span>
+<span><span class="co">#&gt; 55 2008-09 512.9472</span></span>
+<span><span class="co">#&gt; 35 1988-89 497.7909</span></span>
+<span><span class="co">#&gt; 60 2013-14 469.4035</span></span>
+<span><span class="co">#&gt; 46 1999-00 435.0499</span></span>
+<span><span class="co">#&gt; 28 1981-82 426.2251</span></span>
+<span><span class="co">#&gt; 54 2007-08 420.4880</span></span>
+<span><span class="co">#&gt; 66 2019-20 411.5507</span></span>
+<span><span class="co">#&gt; 27 1980-81 411.1924</span></span>
+<span><span class="co">#&gt; 47 2000-01 399.8881</span></span>
+<span><span class="co">#&gt; 43 1996-97 385.8058</span></span></code></pre></div>
+<p><img src="figures/stations-adl-chart-1.png" alt="Bar chart of the sum of positive Excess Heat Factor at Adelaide Airport in each year from July to June, 1955-56 to 2024-25. The ten highest are highlighted; five of them are from 2000-01 onwards. The highest are 2008-09 (513) and 1988-89 (498)." width="100%"></p>
+<p>The summers from 2000-01 make up 36% of the record but five of its
+ten worst for heatwaves. The worst was 2008-09. In late January 2009 the
+airport passed 40°C on four days running, peaking at 44.0°C; a week
+later came the Black Saturday fires in Victoria. 1988-89, 20 summers
+earlier, was almost as bad.</p>
+<p>The hottest single day is a different question. That was 24 January
+2019, at 45.8°C, in a summer that ranks only 18th for its heatwaves.
+<code>stat = "max"</code> returns the most intense day of each year
+instead of the sum, and <code>stat = "n_positive"</code> the number of
+days above zero.</p>
 </div>
 <div class="section level2">
 <h2 id="melbournes-millennium-drought">5. Melbourne’s Millennium Drought<a class="anchor" aria-label="anchor" href="#melbournes-millennium-drought"></a>
@@ -258,13 +264,18 @@ closed in January 2015.</p>
 <span><span class="va">spei</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">spei</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;          period     value</span></span>
 <span><span class="co">#&gt; 1826 2007-05-01 -2.527495</span></span></code></pre></div>
-<p><img src="figures/stations-mel-chart-1.png" alt="Bar chart of the 12-month SPEI drought index at Melbourne, monthly from 1856 to 2011, red below zero and blue above, with the Federation, World War II and Millennium droughts shaded. The Millennium Drought stands out: the index stayed below zero for 60 months from October 2005 to September 2010, the longest run in the record, and reached its lowest value, -2.53, in May 2007." width="100%"></p>
+<p><img src="figures/stations-mel-chart-1.png" alt="Bar chart of the 12-month SPEI drought index at Melbourne, monthly from 1856 to 2011, red below zero and blue above, with the Federation, World War II and Millennium droughts shaded. The Millennium Drought stands out: the index stayed below zero for 60 months from October 2005 to September 2010, the longest unbroken run in the record, and reached its lowest value, -2.53, in May 2007." width="100%"></p>
 <p>The Millennium Drought ran from about 1997 until the rains of 2010,
 and its last five years were the worst. From October 2005 to September
 2010 the twelve-month SPEI never once rose above zero: 60 months in a
-row, the longest dry run in more than 150 years of record. The next
+row, the longest unbroken run in more than 150 years of record. The next
 longest, 44 months, ran from February 1997 to September 2000, earlier in
 the same drought. The lowest value of all, −2.53, came in May 2007.</p>
+<p>One earlier run may have been longer. Every value from February 1865
+to May 1870 is below zero too, but twelve of those months have no value,
+all because nobody wrote down the maximum temperature on 27 December
+1867. Put any plausible number in its place and the run is 64 months.
+The low of 2007 is still the lowest.</p>
 <p><code><a href="../reference/ck_spei.html">ck_spei()</a></code> uses a month only when every one of its days
 has a reading, because a month with a missing week of rain would look
 like a dry month. That leaves 43 gaps in the series, all in the 1850s

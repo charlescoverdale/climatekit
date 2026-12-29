@@ -1,6 +1,6 @@
 # Cold-Wave Frequency (CWF)
 
-Annual total number of days inside any cold wave. See
+Number of days in cold waves in each winter. See
 [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md)
 for the definition, which is not the ET-SCI one.
 
@@ -13,7 +13,7 @@ ck_cwf(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "winter"),
+  season = c("winter", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -40,13 +40,12 @@ ck_cwf(
 
 - season:
 
-  Character. The period each value covers. `"calendar"` (default) is the
-  calendar year. `"july_june"` is the year starting 1 July. `"winter"`
-  is the extended winter, November to March in the north and May to
-  September in the south (the mirror of the heatwave extended summer):
-  only days in it can be part of a cold wave. It keeps a Northern
-  Hemisphere winter in one period. Seasons are labelled by their first
-  day, so the 2009-10 northern winter is `period` 2009-11-01.
+  Character. The part of the year searched. `"winter"` (default) is
+  November to March in the north and May to September in the south, the
+  mirror of the heatwave summer. `"calendar"` and `"july_june"` search
+  the whole year, from 1 January or from 1 July, and so count unusually
+  cool spells in summer too. Seasons are labelled by their first day, so
+  the 2009-10 northern winter is `period` 2009-11-01.
 
 - lat:
 
@@ -62,14 +61,14 @@ A data frame with columns `period`, `value`, `index`, and `unit`.
 ``` r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_cwf(tmin, dates))
+tmin <- 5 - 8 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_cwf(tmin, dates, lat = 51))
 #>        period value index unit
-#> 26 1986-01-01     0   cwf days
-#> 27 1987-01-01     0   cwf days
-#> 28 1988-01-01     3   cwf days
-#> 29 1989-01-01     0   cwf days
-#> 30 1990-01-01     0   cwf days
-#> 31 1991-01-01     0   cwf days
+#> 27 1986-11-01     5   cwf days
+#> 28 1987-11-01     8   cwf days
+#> 29 1988-11-01     0   cwf days
+#> 30 1989-11-01     8   cwf days
+#> 31 1990-11-01    24   cwf days
+#> 32 1991-11-01    NA   cwf days
 ```

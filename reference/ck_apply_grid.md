@@ -31,7 +31,8 @@ ck_apply_grid(x, fun, dates, ...)
 - ...:
 
   Additional named arguments forwarded to `fun` (for example
-  `period = "annual"`, `ref_start`, `ref_end`).
+  `period = "annual"`, `ref_start`, `ref_end`). A `lat` given here is
+  used for every cell.
 
 ## Value
 
@@ -39,6 +40,15 @@ A SpatRaster with one layer for each period returned for any cell (layer
 names are the period labels).
 
 ## Details
+
+Many indices depend on latitude, which sets the season or the day
+length. Where `fun` has a `lat` argument and you give none, each cell
+gets the latitude of its centre. That needs a raster in longitude and
+latitude; on any other grid give `lat` yourself. A grid that crosses the
+equator can then have two sets of layers, because the seasons of the two
+hemispheres start on different dates: a heatwave summer is labelled 1
+May in the north and 1 November in the south, and each layer is `NA` in
+the other half.
 
 All cells must share the same `dates`. Cells that are entirely `NA` are
 returned as `NA`. Run-time scales linearly with the number of cells; for

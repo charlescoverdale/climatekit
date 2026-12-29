@@ -80,8 +80,8 @@ install.packages("climatekit")
 pak::pak("charlescoverdale/climatekit")
 ```
 
-This page describes the development version. Some results differ from
-version 0.2.4 on CRAN: see the [change
+This page describes the development version. The heatwave counts and
+some other results differ from version 0.2.4 on CRAN: see the [change
 log](https://charlescoverdale.github.io/climatekit/news/).
 
 ## Examples
@@ -192,8 +192,8 @@ head(heat[order(-heat$value), c("period", "value", "unit")], 3)
 The most intense in this record was in 1999.
 [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md),
 [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md)
-and their relatives count heatwaves and measure how long they last, and
-`season = "july_june"` keeps a southern summer in one piece.
+and their relatives count the heatwaves of each summer and measure how
+long they last. They need `lat`, to know when summer is.
 
 ### 4. How deep was the worst drought?
 
@@ -273,9 +273,9 @@ use.
 
 | Function | Description |
 |----|----|
-| [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md), [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md), [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md) | Number of heatwaves, days in them, and length of the longest |
-| [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md), [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md) | Average and peak intensity of heatwaves |
-| [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md), [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md), [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md), [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md), [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md) | The same five for cold waves |
+| [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md), [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md), [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md) | Number of heatwaves each summer, days in them, and length of the longest |
+| [`ck_hwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwm.md), [`ck_hwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwa.md) | Average and peak temperature of heatwaves |
+| [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.md), [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.md), [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.md), [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.md), [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.md) | The same five for cold waves in winter |
 | [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md) | Excess Heat Factor |
 
 ### Rain and drought
@@ -305,7 +305,7 @@ use.
 
 | Function | Description |
 |----|----|
-| [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md) | Mann-Kendall test and Sen’s slope for any index |
+| [`ck_trend()`](https://charlescoverdale.github.io/climatekit/reference/ck_trend.md) | Mann-Kendall test and Sen’s slope for any index with one value a year |
 | [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md) | Missing days in each month or year |
 
 ### Finding and computing indices
@@ -331,8 +331,10 @@ use.
   is repeated, or is `NA`, is an error
 - **The reference period matters** for anything measured against a
   percentile. The default is 1961 to 1990
-- **South of the equator**, give `lat` to the frost, growing-season and
-  wine functions, and `season = "july_june"` to the heatwave ones
+- **South of the equator**, give a negative `lat` to the heatwave,
+  frost, growing-season and wine functions, and `season = "july_june"`
+  to
+  [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
 - **[`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.md)
   is a rough guide only.** Use
   [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian

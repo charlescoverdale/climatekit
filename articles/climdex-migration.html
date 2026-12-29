@@ -301,9 +301,10 @@ trend that runs across the end of the reference period:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ck_tx90p.html">ck_tx90p</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">dates</span>, bootstrap <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Calendar-day window.</strong> Both packages use a 5-day
-window centred on each day of year for percentile estimation, pooled
-across the reference period. Both work on a 365-day calendar: 29
-February uses the threshold of 28 February and is left out of the
+window centred on each day of year for the ETCCDI percentile indices,
+pooled across the reference period. The heatwave family uses a 15-day
+window, as <code>climpact</code> does. Both work on a 365-day calendar:
+29 February uses the threshold of 28 February and is left out of the
 reference sample.</p>
 <p><strong>Five-day precipitation.</strong>
 <code><a href="../reference/ck_max_5day_precip.html">ck_max_5day_precip()</a></code> gives each five-day total to the month
@@ -316,13 +317,15 @@ a storm crosses a month or year end.</p>
 at its full length in the year it ends, the <code>climdex.pcic</code>
 default. <code>span_years = FALSE</code> matches
 <code>spells.can.span.years = FALSE</code>. <code><a href="../reference/ck_wsdi.html">ck_wsdi()</a></code> and
-<code><a href="../reference/ck_csdi.html">ck_csdi()</a></code> also let a spell run across 31 December and count
-its days in the year they fall in, which is
-<code>spells.can.span.years = TRUE</code>; for those two, the
-<code>climdex.pcic</code> default is <code>FALSE</code>.</p>
+<code><a href="../reference/ck_csdi.html">ck_csdi()</a></code> do the same, the rule of the RClimDex manual.
+<code>climdex.pcic</code> does not offer it for those two: by default it
+cuts spells at 31 December, which <code>span_years = FALSE</code>
+matches, and with <code>spells.can.span.years = TRUE</code> it counts
+the days of a spell in the year they fall in.</p>
 <p><strong>Spell-counting conventions.</strong> Both packages use 6 days
 minimum for WSDI / CSDI. The heatwave family uses 3 days minimum
-(<code>min_spell = 3L</code>), as <code>climpact</code> does.</p>
+(<code>min_spell = 3L</code>) and looks only at the summer, as
+<code>climpact</code> does, so it needs <code>lat</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="sanity-check-workflow">Sanity-check workflow<a class="anchor" aria-label="anchor" href="#sanity-check-workflow"></a>
@@ -350,8 +353,8 @@ month by month. Where results differ, check these first:</p>
 <li>
 <strong>Options.</strong> <code>bootstrap = TRUE</code> for TX10p,
 TN10p, TX90p and TN90p; <code>center.mean.on.last.day = TRUE</code> in
-<code>climdex.rx5day()</code>; <code>spells.can.span.years = TRUE</code>
-in <code>climdex.wsdi()</code> and <code>climdex.csdi()</code>.</li>
+<code>climdex.rx5day()</code>; <code>span_years = FALSE</code> in
+<code><a href="../reference/ck_wsdi.html">ck_wsdi()</a></code> and <code><a href="../reference/ck_csdi.html">ck_csdi()</a></code>.</li>
 <li>
 <strong>Missing days.</strong> Both packages make a month
 <code>NA</code> when more than 3 days are missing, and a year

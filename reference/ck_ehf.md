@@ -3,7 +3,7 @@
 Annual summary of the daily Excess Heat Factor heatwave intensity
 metric. EHF combines a 3-day mean daily temperature anomaly above the
 95th percentile of the reference period with an acclimatisation term
-(3-day mean minus previous 30-day mean). Positive EHF days indicate
+(3-day mean minus previous 30-day mean). A positive EHF indicates
 heatwave conditions; larger values indicate more severe or
 less-acclimatised events. This is the operational heatwave metric used
 by the Australian Bureau of Meteorology.
@@ -69,8 +69,9 @@ Three annual summaries are exposed via the `stat` argument:
 - `"max"` (default): peak EHF in the year. Strongest single-day
   intensity.
 
-- `"n_positive"`: count of days with `EHF > 0`. A
-  frequency-of-heatwave-conditions measure.
+- `"n_positive"`: count of days with `EHF > 0`. This is fewer than the
+  number of days in heatwaves: each value covers three days, so climpact
+  also counts the two days before the first.
 
 - `"sum_positive"`: sum of EHF on days with `EHF > 0`. A
   severity-weighted total.

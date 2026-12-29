@@ -18,7 +18,8 @@ ck_wind_chill(tavg, wind_speed)
 
 - wind_speed:
 
-  Numeric vector of wind speeds (km/h).
+  Numeric vector of wind speeds (km/h), measured at 10 metres, the
+  standard height of an anemometer.
 
 ## Value
 

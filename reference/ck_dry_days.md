@@ -50,12 +50,13 @@ the name `"cdd"` resolves here, to consecutive dry days;
 ## Spells across the year end
 
 A dry spell belongs to the year in which it ends and keeps its full
-length, as in climdex.pcic (`spells.can.span.years = TRUE`), so a value
-can exceed 366 days. A spell still running on the last day of the record
-counts as ending there. A year that is dry throughout, inside a longer
-spell, is `NA` because no spell ends in it. Use `span_years = FALSE` to
-count only days within the year, as `climatekit` did before 0.3.0.
-Monthly values always count days within the month.
+length, the rule of the RClimDex manual (Zhang and Yang 2004, Appendix
+C) and the default in climdex.pcic (`spells.can.span.years = TRUE`), so
+a value can exceed 366 days. A spell still running on the last day of
+the record counts as ending there. A year that is dry throughout, inside
+a longer spell, is `NA` because no spell ends in it. Use
+`span_years = FALSE` to count only days within the year, as `climatekit`
+did before 0.3.0. Monthly values always count days within the month.
 
 ## Missing data
 

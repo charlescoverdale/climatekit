@@ -59,9 +59,14 @@ parameter absorbs any offset, so no shift of the data is needed.
 As in
 [`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md),
 probabilities are bounded to `[0.001, 0.999]`, so the index lies within
-+/-3.09. A calendar month needs at least three complete accumulations to
-be fitted (four for `"gev"`), and a record in which no month has that
-many is an error.
++/-3.09. Both distributions can have a limit, and the fit can put it
+inside the data: a warning counts the months beyond it, which get
++/-3.09 because of the fit and not because they are that rare. A
+calendar month needs at least three complete accumulations to be fitted
+(four for `"gev"`), and a record in which no month has that many is an
+error. That is far too few for a sound index: see
+[`ck_spi()`](https://charlescoverdale.github.io/climatekit/reference/ck_spi.md)
+for the record length advised.
 
 ## References
 

@@ -78,7 +78,8 @@ arguments, returning a data frame with <code>period</code> and <code>value</code
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional named arguments forwarded to <code>fun</code> (for
-example <code>period = "annual"</code>, <code>ref_start</code>, <code>ref_end</code>).</p></dd>
+example <code>period = "annual"</code>, <code>ref_start</code>, <code>ref_end</code>). A <code>lat</code> given
+here is used for every cell.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -88,7 +89,14 @@ cell (layer names are the period labels).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>All cells must share the same <code>dates</code>. Cells that are entirely <code>NA</code>
+    <p>Many indices depend on latitude, which sets the season or the day length.
+Where <code>fun</code> has a <code>lat</code> argument and you give none, each cell gets the
+latitude of its centre. That needs a raster in longitude and latitude; on
+any other grid give <code>lat</code> yourself. A grid that crosses the equator can
+then have two sets of layers, because the seasons of the two hemispheres
+start on different dates: a heatwave summer is labelled 1 May in the north
+and 1 November in the south, and each layer is <code>NA</code> in the other half.</p>
+<p>All cells must share the same <code>dates</code>. Cells that are entirely <code>NA</code>
 are returned as <code>NA</code>. Run-time scales linearly with the number of
 cells; for very large grids consider sub-setting first.</p>
 <p>Results are placed by period. Where missing data leaves a cell without

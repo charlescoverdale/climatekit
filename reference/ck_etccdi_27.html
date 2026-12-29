@@ -69,6 +69,10 @@ columns <code>code</code>, <code>name</code>, <code>variable</code>, <code>unit<
     <p>Use this table to audit coverage, locate the <code>ck_*</code> function for a
 given ETCCDI code, or filter to indices that climatekit currently
 implements: <code>subset(ck_etccdi_27(), !is.na(ck_function))</code>.</p>
+<p>ETCCDI requires a bootstrap for the four percentile indices (TX10p,
+TN10p, TX90p and TN90p) inside the reference period. It is off by default
+here because it is slow, so set <code>bootstrap = TRUE</code> in those four functions
+to follow the definition in full.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

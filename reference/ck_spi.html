@@ -111,12 +111,23 @@ positive accumulations, and zeros enter as a point mass equal to their
 share of the sample (Edwards and McKee 1997). This
 is the estimator of the original SPI programs; the <code>SPEI</code> package's
 <code>spi()</code> fits the gamma by L-moments instead, so values from the two
-packages differ slightly. <code>"pearsonIII"</code> is fitted by the method of
-moments, also to the positive accumulations, with zeros entering in the
-same way. Probabilities are bounded to <code>[0.001, 0.999]</code> before the
-normal transform, so the index lies within +/-3.09.</p>
+packages differ slightly. <code>"pearsonIII"</code>, which Guttman (1999) recommends,
+is fitted by L-moments as in the lmom package (Hosking 2026), also to the
+positive accumulations, with zeros entering in the same way.
+Probabilities are bounded to <code>[0.001, 0.999]</code> before the normal
+transform, so the index lies within +/-3.09.</p>
+<p>The gamma is the safer choice. The Pearson III has a lower or an upper
+limit, and the fit often puts it inside the data. A month beyond the limit
+gets the lowest or highest value the index can take, -3.09 where no year
+is dry, however ordinary the month is. In simulated 40-year records of
+gamma rainfall this happens to between 0.3 per cent of months (shape 10)
+and 2.5 per cent (shape 1), where 0.1 per cent belong at -3.09. A warning
+says how many months are affected.</p>
 <p>A calendar month needs at least three complete accumulations to be
-fitted. A record in which no month has three is an error.</p>
+fitted, and a record in which no month has three is an error. That is
+the least the arithmetic needs, not enough for a sound index: the World
+Meteorological Organization (2012) asks for at least 20 to 30 years of
+monthly values, and ideally 50 to 60 or more.</p>
     </div>
     <div class="section level2">
     <h2 id="dry-climates">Dry climates<a class="anchor" aria-label="anchor" href="#dry-climates"></a></h2>
@@ -144,6 +155,15 @@ Stahl, K. (2015). Candidate distributions for climatological drought
 indices (SPI and SPEI). <em>International Journal of Climatology</em>, 35(13),
 4027-4040. <a href="https://doi.org/10.1002/joc.4267" class="external-link">doi:10.1002/joc.4267</a>
 .</p>
+<p>Guttman, N. B. (1999). Accepting the Standardized Precipitation Index: a
+calculation algorithm. <em>Journal of the American Water Resources
+Association</em>, 35(2), 311-322. <a href="https://doi.org/10.1111/j.1752-1688.1999.tb03592.x" class="external-link">doi:10.1111/j.1752-1688.1999.tb03592.x</a>
+.</p>
+<p>Hosking, J. R. M. (2026). lmom: L-Moments. R package version 3.3.
+<a href="https://CRAN.R-project.org/package=lmom" class="external-link">https://CRAN.R-project.org/package=lmom</a>.</p>
+<p>World Meteorological Organization (2012). <em>Standardized Precipitation
+Index User Guide</em> (M. Svoboda, M. Hayes and D. Wood). WMO-No. 1090,
+Geneva.</p>
     </div>
 
     <div class="section level2">

@@ -1,9 +1,10 @@
 # Heatwave Duration (HWD)
 
-ET-SCI heatwave family index. Length in days of the longest heatwave
-event in each year (see
+Length in days of the longest heatwave in each summer, the ET-SCI index
+Tx90-HWD. Returns `NA`, not 0, for summers with no heatwaves, as the
+definition says. See
 [`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md)
-for the heatwave definition).
+for the heatwave definition.
 
 ## Usage
 
@@ -14,7 +15,7 @@ ck_hwd(
   ref_start = 1961L,
   ref_end = 1990L,
   min_spell = 3L,
-  season = c("calendar", "july_june", "summer"),
+  season = c("summer", "calendar", "july_june"),
   lat = NULL
 )
 ```
@@ -42,13 +43,13 @@ ck_hwd(
 
 - season:
 
-  Character. The period each value covers. `"calendar"` (default) is the
-  calendar year. `"july_june"` is the year starting 1 July, which keeps
-  a Southern Hemisphere summer in one period. `"summer"` is the extended
-  summer of Perkins and Alexander (2013) and climpact, May to September
-  in the north and November to March in the south: only days in it can
-  be part of a heatwave, as in climpact. Seasons are labelled by their
-  first day, so the 2019-20 southern summer is `period` 2019-11-01.
+  Character. The part of the year searched. `"summer"` (default) is the
+  ET-SCI extended summer: May to September in the north, November to
+  March in the south. `"calendar"` and `"july_june"` search the whole
+  year, from 1 January or from 1 July. They count unusually warm spells
+  at any time of year, including mild spells in winter, and are not
+  ET-SCI indices. Seasons are labelled by their first day, so the
+  2019-20 southern summer is `period` 2019-11-01.
 
 - lat:
 
@@ -59,14 +60,25 @@ ck_hwd(
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
 
+## Which days count
+
+With `season = "summer"`, a heatwave counts if any of its days falls in
+the season. The days before the season are left out, and so are those
+more than 14 days after its end, as in climpact. With `"calendar"` and
+`"july_june"`, a heatwave belongs to the year in which it starts and
+keeps its full length. A gap in `dates` breaks a heatwave. A season with
+more than 15 missing days is `NA` (see
+[`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.md)).
+
 ## Comparison with climpact
 
-`season = "summer"` follows climpact's definition of HWN, HWF and HWD,
-as does `mode = "absolute"` for HWM and HWA. Values can still differ,
-because climpact takes its percentiles over a 15-day window (5 days
-here), counts the last day or two of a heatwave that began before the
-season, and cuts a heatwave that outlasts the season 14 days after its
-end.
+The definitions are those of the climpact user guide, Appendix D.1. The
+five heatwave indices equal those of climpact's own code in every summer
+at New York (1950 to 2024), Melbourne (1900 to 2014) and Adelaide (1955
+to 2025), with one exception. climpact drops 29 February, so a heatwave
+of 27 to 29 February 1972 at Adelaide has only two days there and does
+not count. climpact also leaves a summer missing when days are missing
+elsewhere in its calendar year.
 
 ## References
 
@@ -74,19 +86,22 @@ Perkins, S. E., & Alexander, L. V. (2013). On the measurement of heat
 waves. *Journal of Climate*, 26(13), 4500-4517.
 [doi:10.1175/JCLI-D-12-00383.1](https://doi.org/10.1175/JCLI-D-12-00383.1)
 
+Climpact user guide, Appendix D: heatwave calculations.
+<https://github.com/ARCCSS-extremes/climpact/blob/master/www/user_guide/Climpact_user_guide.md>
+
 ## Examples
 
 ``` r
 set.seed(1)
 dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
-tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-        rnorm(length(dates))
-tail(ck_hwd(tmax, dates))
+tmax <- 15 - 10 * cos(2 * pi * (as.integer(format(dates, "%j")) - 15) / 365) +
+        as.numeric(arima.sim(list(ar = 0.7), length(dates), sd = 2))
+tail(ck_hwd(tmax, dates, lat = 51))
 #>        period value index unit
-#> 26 1986-01-01     0   hwd days
-#> 27 1987-01-01     3   hwd days
-#> 28 1988-01-01     0   hwd days
-#> 29 1989-01-01     0   hwd days
-#> 30 1990-01-01     0   hwd days
-#> 31 1991-01-01     3   hwd days
+#> 26 1986-05-01     4   hwd days
+#> 27 1987-05-01     5   hwd days
+#> 28 1988-05-01     3   hwd days
+#> 29 1989-05-01     4   hwd days
+#> 30 1990-05-01     3   hwd days
+#> 31 1991-05-01    NA   hwd days
 ```

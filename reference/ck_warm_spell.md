@@ -4,7 +4,8 @@ Count the number of days in warm spells, where a warm spell is defined
 as at least six consecutive days with Tmax above the `threshold`
 quantile of the full input series. This is a quick approximation driven
 by a single series-wide quantile, and does not require a reference
-period.
+period. A spell can cross a month or year end, and each day counts in
+the period it falls in.
 
 ## Usage
 

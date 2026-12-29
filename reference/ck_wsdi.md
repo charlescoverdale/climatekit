@@ -4,12 +4,20 @@ ETCCDI canonical index WSDI. Annual count of days in spans of at least
 six consecutive days where daily Tmax exceeds the 90th percentile of the
 calendar-day distribution from a reference period (default 1961 to
 1990). The threshold is computed using a 5-day window centred on each
-calendar day, pooled across the reference period.
+calendar day, pooled across the reference period. Annual aggregation
+only.
 
 ## Usage
 
 ``` r
-ck_wsdi(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
+ck_wsdi(
+  tmax,
+  dates,
+  ref_start = 1961L,
+  ref_end = 1990L,
+  min_spell = 6L,
+  span_years = TRUE
+)
 ```
 
 ## Arguments
@@ -33,15 +41,29 @@ ck_wsdi(tmax, dates, ref_start = 1961L, ref_end = 1990L, min_spell = 6L)
   Integer. Minimum spell length in days (default 6, the ETCCDI
   standard).
 
+- span_years:
+
+  Logical. If `TRUE` (default), a spell that crosses 31 December counts
+  in full in the year in which it ends. If `FALSE`, spells are cut at 31
+  December.
+
 ## Value
 
 A data frame with columns `period`, `value`, `index`, and `unit`.
 
-## Details
+## Spells across the year end
 
-Days inside qualifying spells are counted into the year they fall in; a
-spell that crosses a year boundary contributes to both years
-proportionally. Annual aggregation only.
+A spell belongs to the year in which it ends. That is the rule of the
+RClimDex manual (Zhang and Yang 2004, Appendix C): a cold spell from 31
+December 2000 to 6 January 2001 is counted towards 2001, so it adds
+seven days to 2001 and none to 2000. A spell still running on the last
+day of the record counts as ending there. A year wholly inside a longer
+spell is `NA`, because no spell ends in it.
+
+climdex.pcic does not have this rule. By default it cuts spells at 31
+December, which `span_years = FALSE` reproduces: each side then needs
+six days of its own. With `spells.can.span.years = TRUE` it keeps the
+spell and gives each year the days that fall in it.
 
 ## Missing data
 
@@ -69,8 +91,14 @@ fitted.
 
 ## References
 
-ETCCDI. Climate change indices: definitions of the 27 core indices.
-<https://etccdi.pacificclimate.org/list_27_indices.shtml>
+Zhang, X. et al. (2011). Indices for monitoring changes in extremes
+based on daily temperature and precipitation data. *WIREs Climate
+Change*, 2(6), 851-870.
+[doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147)
+
+Zhang, X., & Yang, F. (2004). *RClimDex (1.0) User Manual*. Climate
+Research Branch, Environment Canada, Downsview, Ontario.
+<https://etccdi.pacificclimate.org/RClimDex/RClimDexUserManual.doc>
 
 ## Examples
 

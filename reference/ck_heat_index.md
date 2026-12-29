@@ -4,7 +4,9 @@ Compute the heat index (apparent temperature) using the Rothfusz
 regression equation used by the US National Weather Service, with its
 adjustments for very dry and very humid air. As in the NWS procedure, a
 simpler formula is used, without adjustment, when it gives less than 80
-degrees F (26.7 degrees C).
+degrees F (26.7 degrees C). Below 40 degrees F (4.4 degrees C) the heat
+index is the air temperature, the rule in the version of the algorithm
+published with the NCAR Command Language.
 
 ## Usage
 
@@ -41,6 +43,9 @@ Attachment SR 90-23.
 
 National Weather Service. The heat index equation.
 <https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml>
+
+NCAR Command Language. heat_index_nws.
+<https://www.ncl.ucar.edu/Document/Functions/Contributed/heat_index_nws.shtml>
 
 ## Examples
 

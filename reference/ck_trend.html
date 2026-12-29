@@ -102,7 +102,15 @@ appears twice within a group is an error.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Serial correlation inflates Mann-Kendall significance: on AR(1) noise
+    <p>Give it one value a year. Monthly values carry the cycle of the seasons,
+which hides a trend: in simulated 40-year records with a trend that the
+yearly means always showed, the monthly values showed it 3 times in 100.
+An index with overlapping months, such as a 12-month SPI, fails the other
+way: on 50 years of random rain without a trend, more than half the tests
+were "significant". So more than one value a year gives a warning. Use
+<code>period = "annual"</code>, or take one calendar month at a time, such as every
+December of a 12-month SPI.</p>
+<p>Serial correlation inflates Mann-Kendall significance: on AR(1) noise
 with lag-1 autocorrelation 0.5 and 60 years, the uncorrected test finds
 a "significant" trend about a quarter of the time at the 5 per cent
 level. Three standard corrections are available, and they trade false
@@ -128,7 +136,8 @@ series. In between the two.</p></dd>
 
 
 </dl><p>Sen's slope is always computed on the original series. The correction
-changes <code>z</code> and <code>p_value</code>; <code>"hamed_rao"</code> also widens the slope interval.</p>
+changes <code>z</code> and <code>p_value</code>; <code>"hamed_rao"</code> also changes the slope interval,
+which can become wider or narrower.</p>
 <p>Missing values are dropped, and the corrections treat the years either
 side of a gap as neighbours. That matters little: with a quarter of 60
 years missing at random, pairing true neighbours only moved the

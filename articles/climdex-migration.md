@@ -149,9 +149,10 @@ ck_tx90p(tmax, dates, bootstrap = TRUE)
 ```
 
 **Calendar-day window.** Both packages use a 5-day window centred on
-each day of year for percentile estimation, pooled across the reference
-period. Both work on a 365-day calendar: 29 February uses the threshold
-of 28 February and is left out of the reference sample.
+each day of year for the ETCCDI percentile indices, pooled across the
+reference period. The heatwave family uses a 15-day window, as
+`climpact` does. Both work on a 365-day calendar: 29 February uses the
+threshold of 28 February and is left out of the reference sample.
 
 **Five-day precipitation.**
 [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.md)
@@ -169,13 +170,14 @@ default. `span_years = FALSE` matches `spells.can.span.years = FALSE`.
 [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md)
 and
 [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md)
-also let a spell run across 31 December and count its days in the year
-they fall in, which is `spells.can.span.years = TRUE`; for those two,
-the `climdex.pcic` default is `FALSE`.
+do the same, the rule of the RClimDex manual. `climdex.pcic` does not
+offer it for those two: by default it cuts spells at 31 December, which
+`span_years = FALSE` matches, and with `spells.can.span.years = TRUE` it
+counts the days of a spell in the year they fall in.
 
 **Spell-counting conventions.** Both packages use 6 days minimum for
-WSDI / CSDI. The heatwave family uses 3 days minimum (`min_spell = 3L`),
-as `climpact` does.
+WSDI / CSDI. The heatwave family uses 3 days minimum (`min_spell = 3L`)
+and looks only at the summer, as `climpact` does, so it needs `lat`.
 
 ## Sanity-check workflow
 
@@ -204,8 +206,10 @@ month by month. Where results differ, check these first:
 
 1.  **Options.** `bootstrap = TRUE` for TX10p, TN10p, TX90p and TN90p;
     `center.mean.on.last.day = TRUE` in `climdex.rx5day()`;
-    `spells.can.span.years = TRUE` in `climdex.wsdi()` and
-    `climdex.csdi()`.
+    `span_years = FALSE` in
+    [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md)
+    and
+    [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md).
 2.  **Missing days.** Both packages make a month `NA` when more than 3
     days are missing, and a year `NA` when more than 15 are or when any
     of its months fails (from `climatekit` 0.3.0; earlier versions

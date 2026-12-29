@@ -1,6 +1,9 @@
 # Humidex
 
-Compute the Canadian humidex from temperature and dewpoint.
+Compute the Canadian humidex from temperature and dewpoint. A value is
+given at any temperature, but Environment and Climate Change Canada
+shows the humidex only when the air is at 20 degrees C or more and the
+humidex is at least 1 degree above it.
 
 ## Usage
 
@@ -27,6 +30,9 @@ A data frame with columns `value`, `index`, and `unit`.
 Masterton, J., & Richardson, F. A. (1979). Humidex: A method of
 quantifying human discomfort due to excessive heat and humidity.
 Environment Canada.
+
+Environment and Climate Change Canada. Glossary: humidex.
+<https://climate.weather.gc.ca/glossary_e.html>
 
 ## Examples
 

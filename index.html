@@ -114,7 +114,7 @@
 <span><span class="co"># Or install the development version from GitHub</span></span>
 <span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"charlescoverdale/climatekit"</span><span class="op">)</span></span></code></pre></div>
-<p>This page describes the development version. Some results differ from version 0.2.4 on CRAN: see the <a href="https://charlescoverdale.github.io/climatekit/news/">change log</a>.</p>
+<p>This page describes the development version. The heatwave counts and some other results differ from version 0.2.4 on CRAN: see the <a href="https://charlescoverdale.github.io/climatekit/news/">change log</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
@@ -185,7 +185,7 @@
 <span><span class="co">#&gt; 50 1999-01-01 53.94100 °C^2</span></span>
 <span><span class="co">#&gt; 61 2010-01-01 46.28542 °C^2</span></span>
 <span><span class="co">#&gt; 52 2001-01-01 44.94244 °C^2</span></span></code></pre></div>
-<p>The most intense in this record was in 1999. <code><a href="reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="reference/ck_hwd.html">ck_hwd()</a></code> and their relatives count heatwaves and measure how long they last, and <code>season = "july_june"</code> keeps a southern summer in one piece.</p>
+<p>The most intense in this record was in 1999. <code><a href="reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="reference/ck_hwd.html">ck_hwd()</a></code> and their relatives count the heatwaves of each summer and measure how long they last. They need <code>lat</code>, to know when summer is.</p>
 </div>
 <div class="section level3">
 <h3 id="id_4-how-deep-was-the-worst-drought">4. How deep was the worst drought?<a class="anchor" aria-label="anchor" href="#id_4-how-deep-was-the-worst-drought"></a>
@@ -299,19 +299,19 @@
 <td>
 <code><a href="reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="reference/ck_hwf.html">ck_hwf()</a></code>, <code><a href="reference/ck_hwd.html">ck_hwd()</a></code>
 </td>
-<td>Number of heatwaves, days in them, and length of the longest</td>
+<td>Number of heatwaves each summer, days in them, and length of the longest</td>
 </tr>
 <tr>
 <td>
 <code><a href="reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="reference/ck_hwa.html">ck_hwa()</a></code>
 </td>
-<td>Average and peak intensity of heatwaves</td>
+<td>Average and peak temperature of heatwaves</td>
 </tr>
 <tr>
 <td>
 <code><a href="reference/ck_cwn.html">ck_cwn()</a></code>, <code><a href="reference/ck_cwf.html">ck_cwf()</a></code>, <code><a href="reference/ck_cwd.html">ck_cwd()</a></code>, <code><a href="reference/ck_cwm.html">ck_cwm()</a></code>, <code><a href="reference/ck_cwa.html">ck_cwa()</a></code>
 </td>
-<td>The same five for cold waves</td>
+<td>The same five for cold waves in winter</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_ehf.html">ck_ehf()</a></code></td>
@@ -431,8 +431,8 @@
 </h3>
 <table class="table">
 <colgroup>
-<col width="30%">
-<col width="70%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th>Function</th>
@@ -441,7 +441,7 @@
 <tbody>
 <tr>
 <td><code><a href="reference/ck_trend.html">ck_trend()</a></code></td>
-<td>Mann-Kendall test and Sen’s slope for any index</td>
+<td>Mann-Kendall test and Sen’s slope for any index with one value a year</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_completeness.html">ck_completeness()</a></code></td>
@@ -507,7 +507,8 @@
 <li>
 <strong>The reference period matters</strong> for anything measured against a percentile. The default is 1961 to 1990</li>
 <li>
-<strong>South of the equator</strong>, give <code>lat</code> to the frost, growing-season and wine functions, and <code>season = "july_june"</code> to the heatwave ones</li>
+<strong>South of the equator</strong>, give a negative <code>lat</code> to the heatwave, frost, growing-season and wine functions, and <code>season = "july_june"</code> to <code><a href="reference/ck_ehf.html">ck_ehf()</a></code>
+</li>
 <li>
 <strong><code><a href="reference/ck_fire_danger.html">ck_fire_danger()</a></code> is a rough guide only.</strong> Use <a href="https://CRAN.R-project.org/package=cffdrs" class="external-link">cffdrs</a> for the Canadian Fire Weather Index</li>
 <li>
