@@ -238,7 +238,8 @@ from the heat of the day.
 ## 2. New York's frosts are disappearing
 
 Central Park has one of the longest weather records in the United States,
-and not a day has been missed since 1870. Count the frost days, when the
+with a reading for every day since 1870 (NOAA's own checks question a few
+dozen of them, too few to change what follows). Count the frost days, when the
 minimum falls below 0°C, and a winter now looks nothing like one in
 the 1870s.
 
@@ -412,7 +413,10 @@ with two baselines: the hottest 5% of days in a reference climate
 (1961 to 1990), and the month just gone, because heat that arrives
 suddenly does more harm than heat people have had weeks to adjust to.
 Any day with a positive EHF is in a heatwave; summing those values over
-a year gives one measure of how much heatwave a place endured.
+a year gives one measure of how much heatwave a place endured. An Australian
+summer runs over New Year, so `season = "july_june"` counts from July to June
+and keeps each one in one piece. A calendar year would join the end of one summer
+to the start of the next.
 
 Adelaide Airport has a nearly complete record from 1955 that spans the reference
 period.
@@ -421,12 +425,13 @@ period.
 adl <- station_days("ASN00023034", "1955-01-01")
 
 ehf <- ck_ehf(adl$tmax, adl$tmin, adl$date, ref_start = 1961, ref_end = 1990,
-              stat = "sum_positive")
+              stat = "sum_positive", season = "july_june")
 ehf$year <- year_of(ehf$period)
+ehf$summer <- sprintf("%d-%02d", ehf$year, (ehf$year + 1) %% 100)
 ehf <- ehf[!is.na(ehf$value), ]
 
-worst <- head(ehf[order(-ehf$value), c("year", "value")], 10)
-worst
+worst <- head(ehf[order(-ehf$value), c("summer", "year", "value")], 10)
+worst[c("summer", "value")]
 ```
 
 ```{r adl-text, echo = FALSE}
@@ -435,32 +440,34 @@ jan09 <- adl[adl$date >= as.Date("2009-01-20") & adl$date <= as.Date("2009-02-05
 run40 <- max(rle(jan09$tmax > 40)$lengths[rle(jan09$tmax > 40)$values])
 peak09 <- jan09[which.max(jan09$tmax), ]
 hottest <- adl[which.max(adl$tmax), ]
-dec19 <- sum(adl$tmax[format(adl$date, "%Y-%m") == "2019-12"] > 42)
-stopifnot(format(hottest$date, "%Y") == "2019", worst$year[1] == 2009,
-          worst$year[2] == 2019)
+hot_year <- year_of(hottest$date) - (format(hottest$date, "%m") < "07")
+hot_rank <- rank(-ehf$value)[ehf$year == hot_year]
+stopifnot(worst$summer[1:2] == c("2008-09", "1988-89"),
+          format(hottest$date, "%Y") == "2019", hot_rank == 18,
+          max(worst$value) < 520)
 share_years <- mean(ehf$year >= 2000)
 adl_title <- sprintf(
-  "%s of Adelaide's ten worst heatwave years have come since 2000",
+  "%s of Adelaide's ten worst heatwave summers have come since 2000",
   Words(since))
 adl_alt <- sprintf(paste(
-  "Bar chart of the yearly sum of positive Excess Heat Factor at Adelaide",
-  "Airport, %d to %d. The ten highest years are highlighted; %s of them are",
-  "from 2000 onwards, led by %d (%d) and %d (%d)."),
-  min(ehf$year), max(ehf$year), words(since), worst$year[1], round(worst$value[1]),
-  worst$year[2], round(worst$value[2]))
+  "Bar chart of the sum of positive Excess Heat Factor at Adelaide Airport",
+  "in each year from July to June, %s to %s. The ten highest are highlighted;",
+  "%s of them are from 2000-01 onwards. The highest are %s (%d) and %s (%d)."),
+  ehf$summer[1], ehf$summer[nrow(ehf)], words(since), worst$summer[1],
+  round(worst$value[1]), worst$summer[2], round(worst$value[2]))
 ```
 
 ```{r adl-chart, echo = FALSE, fig.alt = adl_alt}
 ehf$top <- ehf$year %in% worst$year
 lab <- worst[1:2, ]
 lab$text <- c(
-  sprintf("%d: %s days\nabove 40\u00b0C in January", lab$year[1],
+  sprintf("%s: %s days running\nabove 40\u00b0C in January", lab$summer[1],
           words(run40)),
-  sprintf("%d: hottest day\non record, then\nBlack Summer", lab$year[2]))
+  lab$summer[2])
 lab$hj <- c(1, 0.5)
-lab$vj <- c(1, 0)
-lab$dx <- c(-0.8, 0)
-lab$dy <- c(0, 18)
+lab$vj <- c(0, 0)
+lab$dx <- c(0.5, 0)
+lab$dy <- c(12, 12)
 
 ggplot(ehf, aes(year, value)) +
   annotate("rect", xmin = 1999.5, xmax = max(ehf$year) + 0.5, ymin = -Inf,
@@ -469,34 +476,35 @@ ggplot(ehf, aes(year, value)) +
   geom_text(data = lab, aes(label = text, hjust = hj, vjust = vj,
                             x = year + dx, y = value + dy),
             family = "Lato", colour = ink, size = 3.3, lineheight = 1.05) +
-  annotate("text", x = 2000.2, y = 890, hjust = 0, vjust = 1,
+  annotate("text", x = max(ehf$year) + 0.2, y = 625, hjust = 1, vjust = 1,
            family = "Lato", colour = muted, size = 3.4, label = "Since 2000") +
   scale_fill_manual(values = c(`TRUE` = warm, `FALSE` = "#c9cfd6"),
                     guide = "none") +
-  scale_y_continuous(expand = c(0, 0), limits = c(0, 900),
-                     breaks = seq(0, 800, 200)) +
+  scale_y_continuous(expand = c(0, 0), limits = c(0, 640),
+                     breaks = seq(0, 600, 200)) +
   scale_x_continuous(breaks = seq(1960, 2020, 10)) +
   labs(x = NULL, y = "Sum of positive EHF (°C²)",
        title = adl_title,
        subtitle = wrap(paste0(
-         "Yearly heatwave load at Adelaide Airport: the Excess Heat Factor ",
-         "summed over every heatwave day, against a 1961 to 1990 baseline. ",
-         "Red bars are the ten worst years.")),
+         "Heatwave load at Adelaide Airport from July to June: the Excess Heat ",
+         "Factor summed over every day above zero, against a 1961 to 1990 ",
+         "baseline. Red bars are the ten worst summers.")),
        caption = source_line("ASN00023034", "ck_ehf()")) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
 ```
 
-The years from 2000 make up `r round(100 * share_years)`% of the record
-but `r words(since)` of its ten worst heatwave years. The two worst stand well
-clear of the rest. In late January `r lab$year[1]` the airport passed 40°C
-on `r words(run40)` days running, peaking at `r sprintf("%.1f", peak09$tmax)`°C;
-a week later came the Black Saturday fires in Victoria. In
-`r lab$year[2]` the airport reached
-`r sprintf("%.1f", hottest$tmax)`°C on `r trimws(format(hottest$date, "%e %B"))`,
-its hottest day since records began there in 1955, and December brought
-`r words(dec19)` days above 42°C during the Black Summer fires. `stat = "n_positive"` counts heatwave days instead, and
-`stat = "max"` returns each year's single most intense day.
+The summers from 2000-01 make up `r round(100 * share_years)`% of the record
+but `r words(since)` of its ten worst for heatwaves. The worst was `r worst$summer[1]`. In late
+January 2009 the airport passed 40°C on `r words(run40)` days running, peaking at
+`r sprintf("%.1f", peak09$tmax)`°C; a week later came the Black Saturday
+fires in Victoria. `r worst$summer[2]`, `r worst$year[1] - worst$year[2]` summers earlier, was almost as bad.
+
+The hottest single day is a different question. That was
+`r trimws(format(hottest$date, "%e %B %Y"))`, at `r sprintf("%.1f", hottest$tmax)`°C, in a summer
+that ranks only `r hot_rank`th for its heatwaves. `stat = "max"` returns the most
+intense day of each year instead of the sum, and `stat = "n_positive"` the number of
+days above zero.
 
 ## 5. Melbourne's Millennium Drought
 
@@ -538,13 +546,27 @@ stopifnot(year_of(max(sp$period[is.na(sp$value)])) < 1870)
 ```
 
 ```{r mel-text, echo = FALSE}
-mel_title <- "Melbourne's Millennium Drought had no equal in 150 years"
+# One missing afternoon, 27 December 1867, blanks twelve values in the only
+# run that could rival the longest. Fill it with a cool, a warm and a hot day.
+filled <- vapply(c(14, 25, 42), function(v) {
+  tmax <- mel$tmax
+  tmax[mel$date == as.Date("1867-12-27")] <- v
+  s <- ck_spei(mel$prcp, ck_pet(mel$tmin, tmax, -37.81, mel$date)$value,
+               mel$date, scale = 12)
+  r <- rle(s$value[s$period >= as.Date("1865-01-01") &
+                     s$period <= as.Date("1870-12-01")] < 0)
+  c(max(r$lengths[r$values]), format(s$period[which.min(s$value)]) == "2007-05-01")
+}, numeric(2))
+stopifnot(is.na(mel$tmax[mel$date == as.Date("1867-12-27")]),
+          filled[1, ] == 64, filled[2, ] == 1, longest$months == 60,
+          format(lowest$period) == "2007-05-01")
+mel_title <- "The Millennium Drought was Melbourne's deepest since the 1850s"
 mel_alt <- sprintf(paste(
   "Bar chart of the 12-month SPEI drought index at Melbourne, monthly from",
   "1856 to 2011, red below zero and blue above, with the Federation, World",
   "War II and Millennium droughts shaded. The Millennium Drought stands out:",
-  "the index stayed below zero for %d months from %s to %s, the longest run",
-  "in the record, and reached its lowest value, %.2f, in %s."),
+  "the index stayed below zero for %d months from %s to %s, the longest",
+  "unbroken run in the record, and reached its lowest value, %.2f, in %s."),
   longest$months, format(longest$start, "%B %Y"), format(longest$end, "%B %Y"),
   lowest$value, format(lowest$period, "%B %Y"))
 ```
@@ -596,12 +618,17 @@ The Millennium Drought ran from about 1997 until the rains of 2010, and
 its last five years were the worst. From `r format(longest$start, "%B %Y")`
 to `r format(longest$end, "%B %Y")` the twelve-month SPEI never once rose
 above zero: `r longest$months`
-months in a row, the longest dry run in more than 150 years of record. The
+months in a row, the longest unbroken run in more than 150 years of record. The
 next longest, `r second$months` months, ran from
 `r format(second$start, "%B %Y")` to `r format(second$end, "%B %Y")`,
 earlier in the same drought. The lowest value of all,
 `r minus(sprintf("%.2f", lowest$value))`, came in
 `r format(lowest$period, "%B %Y")`.
+
+One earlier run may have been longer. Every value from February 1865 to May
+1870 is below zero too, but twelve of those months have no value, all because
+nobody wrote down the maximum temperature on 27 December 1867. Put any plausible number in
+its place and the run is `r filled[1, 1]` months. The low of 2007 is still the lowest.
 
 `ck_spei()` uses a month only when every one of its days has a reading,
 because a month with a missing week of rain would look like a dry month.

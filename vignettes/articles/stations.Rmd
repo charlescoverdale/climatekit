@@ -16,7 +16,7 @@ fierce the worst heatwave was. climatekit computes the standard set, the
 plain vectors of daily temperature and rainfall. It makes no API calls of
 its own, so the data here comes from NOAA's GHCN-Daily archive through
 [readnoaa](https://charlescoverdale.github.io/readnoaa/). The records
-here were downloaded on 28 December 2026 from GHCN-Daily version 3.35 and run to the end
+here were downloaded on 29 December 2026 from GHCN-Daily version 3.35 and run to the end
 of 2025.
 
 This article tells five stories with five long station records. Each
@@ -95,7 +95,8 @@ from the heat of the day.
 ## 2. New York's frosts are disappearing
 
 Central Park has one of the longest weather records in the United States,
-and not a day has been missed since 1870. Count the frost days, when the
+with a reading for every day since 1870 (NOAA's own checks question a few
+dozen of them, too few to change what follows). Count the frost days, when the
 minimum falls below 0°C, and a winter now looks nothing like one in
 the 1870s.
 
@@ -188,7 +189,10 @@ with two baselines: the hottest 5% of days in a reference climate
 (1961 to 1990), and the month just gone, because heat that arrives
 suddenly does more harm than heat people have had weeks to adjust to.
 Any day with a positive EHF is in a heatwave; summing those values over
-a year gives one measure of how much heatwave a place endured.
+a year gives one measure of how much heatwave a place endured. An Australian
+summer runs over New Year, so `season = "july_june"` counts from July to June
+and keeps each one in one piece. A calendar year would join the end of one summer
+to the start of the next.
 
 Adelaide Airport has a nearly complete record from 1955 that spans the reference
 period.
@@ -198,40 +202,42 @@ period.
 adl <- station_days("ASN00023034", "1955-01-01")
 
 ehf <- ck_ehf(adl$tmax, adl$tmin, adl$date, ref_start = 1961, ref_end = 1990,
-              stat = "sum_positive")
+              stat = "sum_positive", season = "july_june")
 ehf$year <- year_of(ehf$period)
+ehf$summer <- sprintf("%d-%02d", ehf$year, (ehf$year + 1) %% 100)
 ehf <- ehf[!is.na(ehf$value), ]
 
-worst <- head(ehf[order(-ehf$value), c("year", "value")], 10)
-worst
-#>    year    value
-#> 55 2009 719.3848
-#> 65 2019 602.7671
-#> 46 2000 446.9102
-#> 61 2015 445.5208
-#> 28 1982 439.9609
-#> 19 1973 424.7141
-#> 35 1989 400.7626
-#> 54 2008 397.5077
-#> 52 2006 394.8123
-#> 60 2014 393.3829
+worst <- head(ehf[order(-ehf$value), c("summer", "year", "value")], 10)
+worst[c("summer", "value")]
+#>     summer    value
+#> 55 2008-09 512.9472
+#> 35 1988-89 497.7909
+#> 60 2013-14 469.4035
+#> 46 1999-00 435.0499
+#> 28 1981-82 426.2251
+#> 54 2007-08 420.4880
+#> 66 2019-20 411.5507
+#> 27 1980-81 411.1924
+#> 47 2000-01 399.8881
+#> 43 1996-97 385.8058
 ```
 
 
 
 
-<img src="figures/stations-adl-chart-1.png" alt="Bar chart of the yearly sum of positive Excess Heat Factor at Adelaide Airport, 1956 to 2025. The ten highest years are highlighted; seven of them are from 2000 onwards, led by 2009 (719) and 2019 (603)." width="100%" />
+<img src="figures/stations-adl-chart-1.png" alt="Bar chart of the sum of positive Excess Heat Factor at Adelaide Airport in each year from July to June, 1955-56 to 2024-25. The ten highest are highlighted; five of them are from 2000-01 onwards. The highest are 2008-09 (513) and 1988-89 (498)." width="100%" />
 
-The years from 2000 make up 37% of the record
-but seven of its ten worst heatwave years. The two worst stand well
-clear of the rest. In late January 2009 the airport passed 40°C
-on four days running, peaking at 44.0°C;
-a week later came the Black Saturday fires in Victoria. In
-2019 the airport reached
-45.8°C on 24 January,
-its hottest day since records began there in 1955, and December brought
-three days above 42°C during the Black Summer fires. `stat = "n_positive"` counts heatwave days instead, and
-`stat = "max"` returns each year's single most intense day.
+The summers from 2000-01 make up 36% of the record
+but five of its ten worst for heatwaves. The worst was 2008-09. In late
+January 2009 the airport passed 40°C on four days running, peaking at
+44.0°C; a week later came the Black Saturday
+fires in Victoria. 1988-89, 20 summers earlier, was almost as bad.
+
+The hottest single day is a different question. That was
+24 January 2019, at 45.8°C, in a summer
+that ranks only 18th for its heatwaves. `stat = "max"` returns the most
+intense day of each year instead of the sum, and `stat = "n_positive"` the number of
+days above zero.
 
 ## 5. Melbourne's Millennium Drought
 
@@ -262,18 +268,23 @@ spei[which.min(spei$value), c("period", "value")]
 
 
 
-<img src="figures/stations-mel-chart-1.png" alt="Bar chart of the 12-month SPEI drought index at Melbourne, monthly from 1856 to 2011, red below zero and blue above, with the Federation, World War II and Millennium droughts shaded. The Millennium Drought stands out: the index stayed below zero for 60 months from October 2005 to September 2010, the longest run in the record, and reached its lowest value, -2.53, in May 2007." width="100%" />
+<img src="figures/stations-mel-chart-1.png" alt="Bar chart of the 12-month SPEI drought index at Melbourne, monthly from 1856 to 2011, red below zero and blue above, with the Federation, World War II and Millennium droughts shaded. The Millennium Drought stands out: the index stayed below zero for 60 months from October 2005 to September 2010, the longest unbroken run in the record, and reached its lowest value, -2.53, in May 2007." width="100%" />
 
 The Millennium Drought ran from about 1997 until the rains of 2010, and
 its last five years were the worst. From October 2005
 to September 2010 the twelve-month SPEI never once rose
 above zero: 60
-months in a row, the longest dry run in more than 150 years of record. The
+months in a row, the longest unbroken run in more than 150 years of record. The
 next longest, 44 months, ran from
 February 1997 to September 2000,
 earlier in the same drought. The lowest value of all,
 −2.53, came in
 May 2007.
+
+One earlier run may have been longer. Every value from February 1865 to May
+1870 is below zero too, but twelve of those months have no value, all because
+nobody wrote down the maximum temperature on 27 December 1867. Put any plausible number in
+its place and the run is 64 months. The low of 2007 is still the lowest.
 
 `ck_spei()` uses a month only when every one of its days has a reading,
 because a month with a missing week of rain would look like a dry month.
