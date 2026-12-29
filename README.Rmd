@@ -7,6 +7,9 @@ output: github_document
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "man/figures/README-", fig.width = 8,
                       fig.height = 4.2, dpi = 150, out.width = "100%")
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 library(climatekit)
 # NOAA's daily file for Central Park, cut to rain and temperature (paper/make_figures.R)
 weather <- read.csv("paper/data/ny_central_park.csv")
@@ -16,20 +19,22 @@ year_of <- function(x) as.integer(format(x, "%Y"))
 
 # climatekit
 
-[![CRAN status](https://www.r-pkg.org/badges/version/climatekit)](https://CRAN.R-project.org/package=climatekit) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/climatekit)](https://CRAN.R-project.org/package=climatekit) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/climatekit)](https://CRAN.R-project.org/package=climatekit) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/climatekit)](https://CRAN.R-project.org/package=climatekit) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/climatekit)](https://CRAN.R-project.org/package=climatekit) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/climatekit)](https://CRAN.R-project.org/package=climatekit) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**climatekit** turns daily weather records into climate indices: frost days, heatwaves, droughts, growing seasons and `r nrow(ck_available()) - 4L` more.
+**This package is experimental.** Most of the indices follow published definitions. A few don't, and their help pages say so.
 
-## Seventy-five years of weather is a lot of rows
+Calculate climate indices from daily weather records in R: frost days, heatwaves, dry spells, drought, growing seasons and more than 50 others.
 
-A weather station writes down the same few numbers every day: the highest temperature, the lowest, and the rain. Seventy-five years of that is more than 27,000 rows, and nobody can read a trend in them.
+## What is a climate index?
 
-A climate index boils those rows down to one number a year that means something. How many nights froze? How long was the longest dry spell? How hot was the worst heatwave? Two expert teams working under the World Meteorological Organization have written down exact definitions, so that an answer from Kenya can be set beside one from Kent:
+A climate index turns daily weather records into one number for each year, month or season, such as the number of frosts or the length of the longest dry spell. Two groups of experts working with the World Meteorological Organization have published standard definitions, so that results from different places can be compared:
 
-- **ETCCDI**, the Expert Team on Climate Change Detection and Indices, has the best known set: `r nrow(ck_etccdi_27())` indices of extreme heat, cold and rain
-- **ET-SCI**, the Expert Team on Sector-specific Climate Indices, added others for health, farming and water, such as heatwaves
+- ETCCDI (the Expert Team on Climate Change Detection and Indices) defined 27 indices of extreme heat, cold and rain
+- ET-SCI (the Expert Team on Sector-specific Climate Indices) added others for health, farming and water, such as heatwaves
 
-The definitions look simple until you compute them. What happens to a dry spell that runs over New Year? Is a missing day a day without frost? Which part of the year is summer in Adelaide? Two scripts that answer these differently give different climates. `climatekit` follows the published definitions, says what it does in each case, and works on ordinary columns of a data frame.
+`climatekit` follows these definitions where there is one. Each help page says which definition is used, and what happens with missing days, spells that run over the end of a year, and summers in the southern hemisphere.
+
+You supply the daily data as ordinary vectors. The package doesn't download anything.
 
 ## How is this different from what already exists?
 
@@ -84,18 +89,30 @@ frost <- ck_frost_days(weather$tmin, weather$date)
 tail(frost, 3)
 ```
 
-```{r frost, fig.alt = "Bar chart of the number of nights below freezing in Central Park each year from 1950 to 2024, with the average of the first and last thirty years. The average falls from about 71 to about 59 nights."}
+```{r}
 year <- as.integer(format(frost$period, "%Y"))
 early <- mean(frost$value[year <= 1979])
 late <- mean(frost$value[year >= 1995])
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(year, frost$value, type = "h", lwd = 5, lend = 1, col = "#a9bfd8", ylim = c(0, 110), yaxs = "i",
-     xlab = "", ylab = "Nights below 0\u00b0C")
-segments(c(1950, 1995), c(early, late), c(1979, 2024), lwd = 3, col = "#1f4e79")
-text(c(1964.5, 2009.5), 102, sprintf("Average: %.0f", c(early, late)), col = "#1f4e79", font = 2)
-title("Frosty nights in Central Park, New York", adj = 0, font.main = 1)
 ```
+
+```{r frost, echo = FALSE, fig.cap = "", fig.alt = "Bar chart of the number of nights below freezing in Central Park each year from 1950 to 2024, with the average of the first and last thirty years. The average falls from about 71 to about 59 nights."}
+local({
+  bars <- data.frame(year = year, nights = frost$value, part = ifelse(year <= 1979, "early", ifelse(year >= 1995, "late", "between")))
+  ggplot(bars, aes(year, nights)) +
+    geom_col(width = 0.72, fill = "#c3d5e6") +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    annotate("segment", x = c(1949.6, 1994.6), xend = c(1979.4, 2024.4), y = c(early, late), yend = c(early, late), colour = blue, linewidth = 1.4) +
+    tag(c(1964.5, 2009.5), 102, sprintf(c("1950 to 1979: %.0f nights", "1995 to 2024: %.0f nights"), c(early, late)), blue, hjust = 0.5) +
+    scale_y_continuous(breaks = seq(0, 100, 25), limits = c(0, 108), expand = c(0, 0)) +
+    scale_x_continuous(breaks = seq(1950, 2020, 10), expand = expansion(0.01)) +
+    words(sprintf("New York has %.0f fewer frosty nights a year than it used to", early - late),
+          "Nights below 0\u00b0C in Central Park each year, and the average of the first and last 30 years",
+          "NOAA, station USW00094728, and calculations with climatekit") +
+    theme_readme()
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/climatekit/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 stopifnot(length(unique(year)) == 75, !anyNA(frost$value), max(frost$value) < 98)
@@ -147,14 +164,26 @@ The most intense in this record was in `r worst`. `ck_hwn()`, `ck_hwd()` and the
 
 The Standardised Precipitation Index (SPI) compares the rain of the last twelve months with what is normal for that time of year. Zero is normal, -1 is dry and -2 is extremely dry:
 
-```{r drought, fig.alt = "Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the 1960s."}
+```{r}
 spi <- ck_spi(weather$prcp, weather$date, scale = 12)
+```
 
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(spi$period, spi$value, type = "h", col = ifelse(spi$value < 0, "#c0392b", "#1f4e79"),
-     ylim = c(-3.2, 3.2), yaxs = "i", xlab = "", ylab = "SPI, 12 months")
-abline(h = 0)
-title("Wet and dry years in Central Park, New York", adj = 0, font.main = 1)
+```{r drought, echo = FALSE, fig.cap = "", fig.alt = "Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the 1960s."}
+local({
+  d <- data.frame(date = spi$period, spi = spi$value)
+  ggplot(d, aes(date, spi, fill = spi > 0)) +
+    geom_col(width = 31) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    tag(as.Date("1969-06-01"), -2.6, "Drought of the 1960s", red) +
+    tag(as.Date(c("1951-01-01", "1951-01-01")), c(2.75, -2.95), c("Wetter than usual", "Drier than usual"), c(blue, red), bold = FALSE) +
+    scale_fill_manual(values = c(`FALSE` = red, `TRUE` = blue)) +
+    scale_y_continuous(breaks = -3:3, limits = c(-3.2, 3.2), expand = c(0, 0), labels = minus) +
+    scale_x_date(breaks = as.Date(paste0(seq(1950, 2020, 10), "-01-01")), date_labels = "%Y", expand = expansion(0.01)) +
+    words("New York's longest drought since 1950 was in the 1960s",
+          "Rain in Central Park over 12 months against what is usual (Standardised Precipitation Index)",
+          "NOAA, station USW00094728, and calculations with climatekit") +
+    theme_readme()
+})
 ```
 
 ```{r}

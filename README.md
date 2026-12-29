@@ -10,36 +10,36 @@ downloads](https://cranlogs.r-pkg.org/badges/climatekit)](https://CRAN.R-project
 [![Total
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/climatekit)](https://CRAN.R-project.org/package=climatekit)
 [![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**climatekit** turns daily weather records into climate indices: frost
-days, heatwaves, droughts, growing seasons and 50 more.
+**This package is experimental.** Most of the indices follow published
+definitions. A few don’t, and their help pages say so.
 
-## Seventy-five years of weather is a lot of rows
+Calculate climate indices from daily weather records in R: frost days,
+heatwaves, dry spells, drought, growing seasons and more than 50 others.
 
-A weather station writes down the same few numbers every day: the
-highest temperature, the lowest, and the rain. Seventy-five years of
-that is more than 27,000 rows, and nobody can read a trend in them.
+## What is a climate index?
 
-A climate index boils those rows down to one number a year that means
-something. How many nights froze? How long was the longest dry spell?
-How hot was the worst heatwave? Two expert teams working under the World
-Meteorological Organization have written down exact definitions, so that
-an answer from Kenya can be set beside one from Kent:
+A climate index turns daily weather records into one number for each
+year, month or season, such as the number of frosts or the length of the
+longest dry spell. Two groups of experts working with the World
+Meteorological Organization have published standard definitions, so that
+results from different places can be compared:
 
-- **ETCCDI**, the Expert Team on Climate Change Detection and Indices,
-  has the best known set: 27 indices of extreme heat, cold and rain
-- **ET-SCI**, the Expert Team on Sector-specific Climate Indices, added
+- ETCCDI (the Expert Team on Climate Change Detection and Indices)
+  defined 27 indices of extreme heat, cold and rain
+- ET-SCI (the Expert Team on Sector-specific Climate Indices) added
   others for health, farming and water, such as heatwaves
 
-The definitions look simple until you compute them. What happens to a
-dry spell that runs over New Year? Is a missing day a day without frost?
-Which part of the year is summer in Adelaide? Two scripts that answer
-these differently give different climates. `climatekit` follows the
-published definitions, says what it does in each case, and works on
-ordinary columns of a data frame.
+`climatekit` follows these definitions where there is one. Each help
+page says which definition is used, and what happens with missing days,
+spells that run over the end of a year, and summers in the southern
+hemisphere.
+
+You supply the daily data as ordinary vectors. The package doesn’t
+download anything.
 
 ## How is this different from what already exists?
 
@@ -117,16 +117,12 @@ tail(frost, 3)
 year <- as.integer(format(frost$period, "%Y"))
 early <- mean(frost$value[year <= 1979])
 late <- mean(frost$value[year >= 1995])
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(year, frost$value, type = "h", lwd = 5, lend = 1, col = "#a9bfd8", ylim = c(0, 110), yaxs = "i",
-     xlab = "", ylab = "Nights below 0\u00b0C")
-segments(c(1950, 1995), c(early, late), c(1979, 2024), lwd = 3, col = "#1f4e79")
-text(c(1964.5, 2009.5), 102, sprintf("Average: %.0f", c(early, late)), col = "#1f4e79", font = 2)
-title("Frosty nights in Central Park, New York", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-frost-1.png" alt="Bar chart of the number of nights below freezing in Central Park each year from 1950 to 2024, with the average of the first and last thirty years. The average falls from about 71 to about 59 nights." width="100%" />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/climatekit/blob/main/README.Rmd).</sub>
 
 New York averaged 71 nights below freezing a year in the first 30 years,
 and 59 in the last 30. Part of that may be the city itself, which stores
@@ -192,12 +188,6 @@ twelve months with what is normal for that time of year. Zero is normal,
 
 ``` r
 spi <- ck_spi(weather$prcp, weather$date, scale = 12)
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(spi$period, spi$value, type = "h", col = ifelse(spi$value < 0, "#c0392b", "#1f4e79"),
-     ylim = c(-3.2, 3.2), yaxs = "i", xlab = "", ylab = "SPI, 12 months")
-abline(h = 0)
-title("Wet and dry years in Central Park, New York", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-drought-1.png" alt="Chart of the twelve-month Standardised Precipitation Index for Central Park from 1950 to 2024, red below zero and blue above. The deepest and longest red stretch is in the 1960s." width="100%" />
