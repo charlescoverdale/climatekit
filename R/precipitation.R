@@ -62,11 +62,7 @@ ck_dry_days <- function(precip, dates, threshold = 1, period = "annual",
 #' Maximum number of consecutive days with precipitation at or above a
 #' threshold. This is the ETCCDI **CWD** index.
 #'
-#' Note: the same letters CWD also denote the **cold-wave duration**
-#' index, which is unrelated and is implemented in [ck_cwd()]. In
-#' [ck_compute()] the name `"cwd"` resolves to cold-wave duration, not to
-#' this function; use `"wet_days"` or the unambiguous alias
-#' `"consecutive_wet_days"` for consecutive wet days.
+#' In [ck_compute()] the name is `"wet_days"` or `"consecutive_wet_days"`.
 #'
 #' @param precip Numeric vector of daily precipitation (mm).
 #' @param dates Date vector of the same length as `precip`.

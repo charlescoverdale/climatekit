@@ -28,11 +28,7 @@ Maximum number of consecutive days with precipitation at or above a
 threshold. This is the ETCCDI \strong{CWD} index.
 }
 \details{
-Note: the same letters CWD also denote the \strong{cold-wave duration}
-index, which is unrelated and is implemented in \code{\link[=ck_cwd]{ck_cwd()}}. In
-\code{\link[=ck_compute]{ck_compute()}} the name \code{"cwd"} resolves to cold-wave duration, not to
-this function; use \code{"wet_days"} or the unambiguous alias
-\code{"consecutive_wet_days"} for consecutive wet days.
+In \code{\link[=ck_compute]{ck_compute()}} the name is \code{"wet_days"} or \code{"consecutive_wet_days"}.
 }
 \section{Spells across the year end}{
 
@@ -53,8 +49,8 @@ aggregates daily data over a period follows the ETCCDI completeness rule
 (Zhang and Yang 2004; \code{max.missing.days} in climdex.pcic): a month with
 more than 3 missing days is \code{NA}, and so is a year with more than 15
 missing days or with any month that fails. Seasonal indices need every
-month of their season to pass the monthly rule; the heatwave and
-cold-wave families and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
+month of their season to pass the monthly rule; the heatwave
+family and \code{\link[=ck_ehf]{ck_ehf()}} need no more than 15 missing days in
 the year or season. A day is missing when its value is \code{NA} or its date
 is absent from \code{dates}, so the partial first and last years of a record
 are \code{NA} too. Rows may be in any order; a date that is \code{NA} or repeated

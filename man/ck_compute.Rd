@@ -17,11 +17,10 @@ argument that takes one value, such as \code{lat}, must be constant.}
 \item{index}{Character. Name of the index to compute (e.g.
 \code{"frost_days"}). Use \code{\link[=ck_available]{ck_available()}} to see valid names.
 
-Two acronyms each stand for two indices, and \code{climatekit} follows the
-meaning its own \verb{ck_*} function carries: \code{"cwd"} is cold-wave duration
-(\code{\link[=ck_cwd]{ck_cwd()}}), not ETCCDI consecutive wet days, and \code{"cdd"} is ETCCDI
-consecutive dry days (\code{\link[=ck_dry_days]{ck_dry_days()}}), not cooling degree days. The unambiguous aliases \code{"consecutive_wet_days"},
-\code{"consecutive_dry_days"} and \code{"cold_wave_duration"} are also accepted.}
+\code{"cdd"} is ETCCDI consecutive dry days (\code{\link[=ck_dry_days]{ck_dry_days()}}), not cooling
+degree days. \code{"consecutive_dry_days"} and \code{"consecutive_wet_days"} are
+also accepted. \code{"cwd"} is not, because it meant cold-wave duration in
+earlier versions.}
 
 \item{...}{Additional arguments passed to the underlying function (e.g.
 \code{period}, \code{threshold}, \code{base}). These take precedence over elements of

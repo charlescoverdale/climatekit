@@ -7,9 +7,8 @@ Authors@R:
 Description: Compute the standard suite of climate indices from daily
     weather observations. Provides the canonical 'ETCCDI' 27 (Expert
     Team on Climate Change Detection and Indices), the 'ET-SCI'
-    heatwave family and its mirror image for cold waves, the Excess
-    Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought,
-    and human-comfort families. Drought indices ('SPI', 'SPEI') accept a
+    heatwave family, the Excess Heat Factor of Nairn and Fawcett (2013),
+    and agroclimatic, drought, and human-comfort families. Drought indices ('SPI', 'SPEI') accept a
     choice of distribution (gamma or Pearson III for SPI; log-logistic
     or generalised extreme value for SPEI). Reference
     evapotranspiration is available via Hargreaves and the FAO-56

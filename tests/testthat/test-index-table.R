@@ -25,8 +25,7 @@ test_that("every catalogued index is discoverable and computable", {
 })
 
 test_that("the v0.2.0 additions reach the discovery layer", {
-  added <- c("hwn", "hwf", "hwd", "hwm", "hwa",
-             "cwn", "cwf", "cwd", "cwm", "cwa", "ehf", "pet_pm")
+  added <- c("hwn", "hwf", "hwd", "hwm", "hwa", "ehf", "pet_pm")
   expect_true(all(added %in% ck_available()$index))
   expect_identical(ck_metadata("ehf")$unit, "°C^2")
   expect_identical(ck_metadata("hwn")$category, "temperature")
@@ -58,16 +57,14 @@ test_that("ck_compute args name real arguments of the target function", {
 })
 
 test_that("acronym-collision aliases resolve to the right index", {
-  # cwd is cold-wave duration; wet days need the explicit alias
-  expect_identical(climatekit:::.ck_resolve_index("cwd"), "cwd")
+  # cwd was cold-wave duration up to 0.2.4, so it is not wet days now
+  expect_error(ck_metadata("cwd"), "Unknown index")
   expect_identical(climatekit:::.ck_resolve_index("consecutive_wet_days"), "wet_days")
   expect_identical(climatekit:::.ck_resolve_index("consecutive_dry_days"), "dry_days")
   expect_identical(climatekit:::.ck_resolve_index("cdd"), "dry_days")
-  expect_identical(climatekit:::.ck_resolve_index("cold_wave_duration"), "cwd")
   expect_identical(climatekit:::.ck_resolve_index("frost_days"), "frost_days")
 
   expect_identical(ck_metadata("cdd")$index, "dry_days")
-  expect_identical(ck_metadata("cold_wave_duration")$index, "cwd")
 })
 
 test_that("ck_compute honours the aliases", {
@@ -81,7 +78,7 @@ test_that("ck_compute honours the aliases", {
 })
 
 test_that("every percentile in the package uses the type 8 estimator", {
-  # ETCCDI convention; ck_warm_spell used the default type 7 before v0.2.1
+  # ETCCDI convention
   r_files <- list.files("../../R", pattern = "[.]R$", full.names = TRUE)
   if (!length(r_files)) skip("package sources not available in this check layout")
   src <- unlist(lapply(r_files, readLines))
@@ -99,12 +96,8 @@ test_that("clear_cache is deprecated but still returns invisibly", {
 })
 
 test_that("only the heatwaves carry the ET-SCI label", {
-  # ET-SCI defines cold waves by the Excess Cold Factor, not by the 10th
-  # percentile of daily minimum temperature
-  waves <- function(x) paste0("ck_", x, c("n", "f", "d", "m", "a"))
   expect_setequal(ck_browse(standard = "ET-SCI")$ck_function,
-                  c(waves("hw"), "ck_ehf"))
-  expect_setequal(ck_browse(standard = "ET-SCI-approx")$ck_function, waves("cw"))
+                  c("ck_hwn", "ck_hwf", "ck_hwd", "ck_hwm", "ck_hwa", "ck_ehf"))
 })
 
 test_that("every index names a reference", {

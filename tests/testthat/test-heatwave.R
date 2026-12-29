@@ -1,4 +1,4 @@
-# ET-SCI heatwave / cold-wave family tests.
+# ET-SCI heatwave tests.
 # Reference period 1961-1961 (one year) keeps thresholds out of the
 # analysis years so injected events show up cleanly.
 
@@ -8,14 +8,6 @@ make_tmax_two_years <- function(seed = 31) {
   tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
           rnorm(length(dates))
   list(dates = dates, tmax = tmax)
-}
-
-make_tmin_two_years <- function(seed = 32) {
-  set.seed(seed)
-  dates <- seq(as.Date("1961-01-01"), as.Date("1962-12-31"), by = "day")
-  tmin <- 5 + 8 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
-          rnorm(length(dates))
-  list(dates = dates, tmin = tmin)
 }
 
 # A flat series with chosen days changed, so every event is known
@@ -94,53 +86,16 @@ test_that("HWM and HWA return NA for years with no heatwaves", {
   expect_equal(row_of(ck_hwd(f$x, f$dates, lat = 51), "1970-05-01"), NA_real_)
 })
 
-# Cold-wave family -----------------------------------------------------------
-
-test_that("cold-wave family functions return sane structure", {
-  d <- make_tmin_two_years()
-  for (fn in c("ck_cwn", "ck_cwf", "ck_cwd", "ck_cwm", "ck_cwa")) {
-    result <- do.call(fn, list(d$tmin, d$dates,
-                               ref_start = 1961L, ref_end = 1961L, lat = 51))
-    expect_s3_class(result, "data.frame")
-  }
-})
-
-test_that("ck_cwn detects injected cold spell", {
-  d <- make_tmin_two_years(seed = 51)
-  cold <- which(d$dates >= as.Date("1962-02-01") & d$dates <= as.Date("1962-02-07"))
-  d$tmin[cold] <- d$tmin[cold] - 25
-  result <- ck_cwn(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L, lat = 51)
-  # February 1962 is in the winter that starts in November 1961
-  expect_gte(result$value[result$period == as.Date("1961-11-01")], 1L)
-})
-
-test_that("cold-wave excess is positive (threshold - tmin)", {
-  d <- make_tmin_two_years(seed = 52)
-  cold <- which(d$dates >= as.Date("1962-02-01") & d$dates <= as.Date("1962-02-07"))
-  d$tmin[cold] <- d$tmin[cold] - 25
-  cwm <- ck_cwm(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L, lat = 51,
-                mode = "excess")
-  cwa <- ck_cwa(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L, lat = 51,
-                mode = "excess")
-  yr <- format(cwm$period, "%Y") == "1961"
-  expect_true(cwm$value[yr] > 0)
-  expect_true(cwa$value[yr] >= cwm$value[yr])
-})
-
 # Argument validation --------------------------------------------------------
 
-test_that("heatwave / cold-wave functions reject mismatched lengths", {
+test_that("heatwave functions reject mismatched lengths", {
   expect_error(ck_hwn(c(1, 2), as.Date("1961-01-01")), "same length")
-  expect_error(ck_cwa(c(1, 2), as.Date("1961-01-01")), "same length")
 })
 
-test_that("heatwave / cold-wave functions error on missing reference data", {
+test_that("heatwave functions error on missing reference data", {
   dates <- seq(as.Date("2000-01-01"), as.Date("2000-12-31"), by = "day")
   tmax <- rnorm(length(dates), 15, 5)
-  tmin <- rnorm(length(dates), 5, 5)
   expect_error(ck_hwn(tmax, dates, ref_start = 1961L, ref_end = 1990L, lat = 51),
-               "reference period")
-  expect_error(ck_cwn(tmin, dates, ref_start = 1961L, ref_end = 1990L, lat = 51),
                "reference period")
 })
 
@@ -162,24 +117,6 @@ test_that("ck_hwm / ck_hwa absolute mode returns raw Tmax", {
   # Absolute Tmax must be larger than the excess (absolute = excess + threshold).
   expect_gt(hwm_abs$value[yr], hwm_ex$value[yr])
   expect_gt(hwa_abs$value[yr], hwa_ex$value[yr])
-})
-
-test_that("ck_cwm / ck_cwa absolute mode returns raw Tmin", {
-  d <- make_tmin_two_years(seed = 62)
-  cold <- which(d$dates >= as.Date("1962-02-01") & d$dates <= as.Date("1962-02-07"))
-  d$tmin[cold] <- d$tmin[cold] - 25
-  cwm_ex  <- ck_cwm(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L,
-                    lat = 51, mode = "excess")
-  cwm_abs <- ck_cwm(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L,
-                    lat = 51, mode = "absolute")
-  cwa_ex  <- ck_cwa(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L,
-                    lat = 51, mode = "excess")
-  cwa_abs <- ck_cwa(d$tmin, d$dates, ref_start = 1961L, ref_end = 1961L,
-                    lat = 51, mode = "absolute")
-  yr <- format(cwm_ex$period, "%Y") == "1961" # the winter of 1961-62
-  # excess is positive; absolute Tmin during deep cold should be negative or much lower
-  expect_lt(cwm_abs$value[yr], cwm_ex$value[yr])
-  expect_lt(cwa_abs$value[yr], cwa_ex$value[yr])
 })
 
 test_that("invalid mode is rejected", {
@@ -260,10 +197,9 @@ test_that("southern extended summer runs November to March", {
   expect_equal(sum(n$value, na.rm = TRUE), 11)
 })
 
-test_that("summer and winter seasons need a latitude", {
+test_that("summer seasons need a latitude", {
   d <- flat_series()
-  for (f in list(ck_hwn, ck_hwf, ck_hwd, ck_hwm, ck_hwa,
-                 ck_cwn, ck_cwf, ck_cwd, ck_cwm, ck_cwa)) {
+  for (f in list(ck_hwn, ck_hwf, ck_hwd, ck_hwm, ck_hwa)) {
     expect_error(f(d$x, d$dates), "calendar") # says how to do without
   }
   expect_error(ck_hwn(d$x, d$dates, season = "winter"), "should be one of")
@@ -289,17 +225,6 @@ test_that("a season with more than 15 missing days is NA", {
                            "1985-01-01")))
 })
 
-test_that("northern winter cold waves are not split at New Year", {
-  d <- inject(flat_series(5), "2000-12-30", "2001-01-04", -10)
-  cal <- ck_cwn(d$x, d$dates, season = "calendar")
-  expect_equal(row_of(cal, "2000-01-01"), 1)
-  expect_equal(row_of(cal, "2001-01-01"), 0)
-  w <- ck_cwd(d$x, d$dates, lat = 51)
-  expect_true(all(format(w$period, "%m-%d") == "11-01"))
-  expect_equal(row_of(w, "2000-11-01"), 6)
-  expect_equal(row_of(ck_cwa(d$x, d$dates, lat = 51), "2000-11-01"), -10)
-})
-
 test_that("spell indices are NA, not 0, when the reference period has no data", {
   x <- fake_climate()
   before <- x$dates < as.Date("1965-01-01")
@@ -307,11 +232,8 @@ test_that("spell indices are NA, not 0, when the reference period has no data", 
   x$tmin[before] <- NA
   at <- function(f) function(...) f(..., lat = 51)
   hot <- list(ck_wsdi, at(ck_hwn), at(ck_hwf), at(ck_hwd))
-  cold <- list(ck_csdi, at(ck_cwn), at(ck_cwf), at(ck_cwd))
   for (f in hot) {
     expect_true(all(is.na(f(x$tmax, x$dates, 1961L, 1964L)$value))) # was 0
   }
-  for (f in cold) {
-    expect_true(all(is.na(f(x$tmin, x$dates, 1961L, 1964L)$value)))
-  }
+  expect_true(all(is.na(ck_csdi(x$tmin, x$dates, 1961L, 1964L)$value)))
 })

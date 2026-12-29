@@ -166,9 +166,6 @@ test_that("percentile days and spell durations follow ETCCDI", {
          define(whole_spells(hot), sum, ok = !is.na(hot)))
   agrees(ck_csdi(on(tmin), dates, 1961, last_ref),
          define(whole_spells(cold), sum, ok = !is.na(cold)))
-  whole <- stats::quantile(tmax, 0.9, type = 8, na.rm = TRUE)
-  agrees(ck_warm_spell(on(tmax), dates),
-         define(in_runs(tmax > whole, 6), sum, ok = !is.na(tmax)))
 })
 
 test_that("the bootstrap leaves each base year out in turn", {
@@ -191,12 +188,12 @@ test_that("the bootstrap leaves each base year out in turn", {
   expect_equal(r$value[r$period == as.Date("1964-01-01")], 100 * mean(tried))
 })
 
-test_that("heatwaves and cold waves follow the climpact user guide", {
+test_that("heatwaves follow the climpact user guide", {
   # Appendix D.1: thresholds from a 15-day window; events of three days or
   # more; the extended summer of the hemisphere; days before the season are
   # left out, and so are days more than 14 after it ends
-  waves <- function(x, thr, sign, first, last, whole_year) {
-    beyond <- sign * (x - thr)
+  waves <- function(x, thr, first, last, whole_year) {
+    beyond <- x - thr
     hit <- in_runs(beyond > 0, 3)
     start <- which(hit & !c(FALSE, hit[-length(hit)]))
     end <- which(hit & !c(hit[-1], FALSE))
@@ -216,19 +213,19 @@ test_that("heatwaves and cold waves follow the climpact user guide", {
         if (whole_year) i else i[days[i] >= first[s] & days[i] <= last[s] + 14]
       })
       mean_of <- vapply(ev, function(i) mean(x[i]), numeric(1))
-      worst <- ev[[which.max(sign * mean_of)]]
+      worst <- ev[[which.max(mean_of)]]
       c(length(ev), length(unlist(ev)), max(lengths(ev)),
         mean(beyond[unlist(ev)]), max(beyond[unlist(ev)]), mean(mean_of),
-        sign * max(sign * x[worst]))
+        max(x[worst]))
     })
   }
-  check <- function(x, q, sign, f, from, to, ...) {
+  check <- function(x, q, f, from, to, ...) {
     y <- 1960:1972
     first <- as.Date(paste0(y, from))
     last <- as.Date(paste0(y + (to < from), to))
     keep <- last >= days[1] & first <= days[length(days)]
     whole_year <- identical(list(...), list(season = "calendar"))
-    want <- do.call(rbind, waves(x, calendar_threshold(x, q, 15), sign,
+    want <- do.call(rbind, waves(x, calendar_threshold(x, q, 15),
                                  first[keep], last[keep], whole_year))
     get <- function(g, ...) g(on(x), dates, 1961, last_ref, ...)
     expect_equal(get(f[[1]], ...)$period, first[keep])
@@ -241,13 +238,9 @@ test_that("heatwaves and cold waves follow the climpact user guide", {
     expect_gt(sum(want[, 1], na.rm = TRUE), 5)
   }
   hot <- list(ck_hwn, ck_hwf, ck_hwd, ck_hwm, ck_hwa)
-  cold <- list(ck_cwn, ck_cwf, ck_cwd, ck_cwm, ck_cwa)
-  check(tmax, 0.9, 1, hot, "-05-01", "-09-30", lat = 51)
-  check(tmax, 0.9, 1, hot, "-11-01", "-03-31", lat = -35)
-  check(tmin, 0.1, -1, cold, "-11-01", "-03-31", lat = 51)
-  check(tmin, 0.1, -1, cold, "-05-01", "-09-30", lat = -35)
-  check(tmax, 0.9, 1, hot, "-01-01", "-12-31", season = "calendar")
-  check(tmin, 0.1, -1, cold, "-01-01", "-12-31", season = "calendar")
+  check(tmax, 0.9, hot, "-05-01", "-09-30", lat = 51)
+  check(tmax, 0.9, hot, "-11-01", "-03-31", lat = -35)
+  check(tmax, 0.9, hot, "-01-01", "-12-31", season = "calendar")
 })
 
 test_that("the Excess Heat Factor follows Nairn and Fawcett", {

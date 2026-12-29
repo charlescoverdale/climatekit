@@ -1,5 +1,24 @@
 # climatekit (development version)
 
+## Seven functions removed
+
+These had no published source. The cold waves and the warm spell were variations on
+published indices, and the fire score was the package's own.
+
+| Removed | Use instead |
+|---|---|
+| `ck_fire_danger()` | The Canadian Fire Weather Index, from the cffdrs package |
+| `ck_warm_spell()` | `ck_wsdi()`, the ETCCDI index of long warm spells |
+| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | `ck_csdi()`, the ETCCDI index of long cold spells. For the ET-SCI cold waves, which rest on the Excess Cold Factor, use Climpact |
+
+If you used them: 0.2.4 described the cold waves as ET-SCI indices, and they were not.
+They were the heatwave definition turned round, and by default they counted cool spells
+at any time of year, summer included. `ck_warm_spell()` compared every day with one
+threshold for the whole record, so it mostly counted long runs of summer days.
+
+`ck_compute(data, "cwd")` is now an error. It gave cold-wave duration, and in the ETCCDI
+list the same letters mean consecutive wet days: ask for `"wet_days"`.
+
 ## Bug fixes
 
 These come from checking every exported function against independent
@@ -14,8 +33,7 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 
 * Days absent from `dates` now break spells and five-day windows in every
   index. `ck_dry_days()`, `ck_wet_days()`, `ck_max_5day_precip()`,
-  `ck_wsdi()`, `ck_csdi()` and `ck_warm_spell()` joined the days either
-  side of a gap. **Results change** for records with missing rows: two
+  `ck_wsdi()` and `ck_csdi()` joined the days either side of a gap. **Results change** for records with missing rows: two
   ten-day dry spells with three absent days between them gave 20 dry days
   and now give 10. A year or month wholly absent from the middle of a
   record now appears as an `NA` row.
@@ -39,14 +57,13 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   in climdex.pcic, as well as when it has more than 15 in all. **Results
   change**: a year with 15 days of July missing gave a TXx, and is now
   `NA`. This applies to every annual index, `ck_growing_season()` and
-  `complete` in `ck_completeness()`. The heatwave and cold-wave families
-  and `ck_ehf()` keep the 15-day rule alone.
+  `complete` in `ck_completeness()`. The heatwave indices and `ck_ehf()`
+  keep the 15-day rule alone.
 
 ### Percentile thresholds
 
 * `ck_tx10p()`, `ck_tn10p()`, `ck_tx90p()`, `ck_tn90p()`, `ck_wsdi()`,
-  `ck_csdi()` and the heatwave and cold-wave families match each day to its
-  threshold by calendar date, with 29 February using 28 February's, as in
+  `ck_csdi()` and the heatwave indices match each day to its threshold by calendar date, with 29 February using 28 February's, as in
   climdex.pcic. They used day of year, which is one day out after February
   in a leap year, both when building the thresholds and when applying them.
   **Results change** slightly, up or down: in a 120-month test, 14 monthly
@@ -165,18 +182,12 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   `season = "calendar"` still counts warm spells all year, and
   `mode = "excess"` gives degrees above the threshold.
 
-* The cold waves, `ck_cwn()` to `ck_cwa()`, change in the same way: by
-  default they look at the winter, need `lat`, use a 15-day window and give
-  temperatures. **Results change**: New York has 1.4 cold waves a winter,
-  not 2.9 a year.
-
 * HWM is the mean of the heatwaves' mean temperatures, and HWA the peak of
   the heatwave with the highest mean, as in climpact. With `mode =
   "absolute"`, 0.2.4 pooled all heatwave days: in one test HWM went from
-  34.83 to 35.89 and HWA from 40 to 38. `ck_cwm()` and `ck_cwa()` mirror
-  them.
+  34.83 to 35.89 and HWA from 40 to 38.
 
-* `ck_wsdi()`, `ck_csdi()` and the heatwave and cold-wave counts are `NA`
+* `ck_wsdi()`, `ck_csdi()` and the heatwave counts are `NA`
   when the reference period holds no data for the calendar day, as on a
   grid cell whose record starts later. They were 0.
 
@@ -266,8 +277,7 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   single numbers. `min_spell` must be a whole number of days: 2.5 was cut
   to 2. `ck_wsdi()` and the heatwave indices accepted 0.
 
-* `ck_wind_chill()`, `ck_heat_index()`, `ck_humidex()` and
-  `ck_fire_danger()` return an empty table for empty input. They stopped
+* `ck_wind_chill()`, `ck_heat_index()` and `ck_humidex()` return an empty table for empty input. They stopped
   with an internal error.
 
 ### Documentation
@@ -279,12 +289,6 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   (`climdex.r95p()` and `climdex.r99p()`; they are `climdex.r95ptot()` and
   `climdex.r99ptot()`), and compared annual values with monthly ones,
   climdex.pcic's default for TXx.
-
-* The cold waves (`ck_cwn()` to `ck_cwa()`) are the heatwave definition
-  turned round. They were described as ET-SCI indices, but ET-SCI defines
-  cold waves by the Excess Cold Factor.
-  `ck_catalogue()` lists them under the standard `"ET-SCI-approx"`, so
-  `ck_browse(standard = "ET-SCI")` no longer returns them.
 
 * `?ck_hwn` said that Perkins and Alexander (2013) define a heatwave by
   maximum and minimum temperature together. They define three kinds: by
@@ -321,7 +325,7 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
   missing, so the partial first and last years of a record are `NA`. The
   viticulture indices (`ck_huglin()`, `ck_winkler()`, `ck_branas()`) need
   every month of their season to pass the monthly rule, and the heatwave
-  and cold-wave families and `ck_ehf()` need no more than 15 missing days
+  indices and `ck_ehf()` need no more than 15 missing days
   in the year or season. The rule does not affect complete records. Set
   `options(climatekit.missing = "ignore")` to switch it off.
 
@@ -331,11 +335,10 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 * `ck_max_5day_precip()` skips five-day windows that contain a missing day.
   It summed them with the missing day as 0 mm.
 
-* With `season = "calendar"`, heatwaves and cold waves (`ck_hwn()` to
-  `ck_hwa()`, `ck_cwn()` to `ck_cwa()`) belong to the year in which they
+* With `season = "calendar"`, heatwaves (`ck_hwn()` to `ck_hwa()`) belong to the year in which they
   start and keep their full length. A spell running across 31 December was counted in both
   years and cut in two, so HWN was too high and HWD too short, worst for
-  Southern Hemisphere summers and Northern Hemisphere winters. A gap in
+  Southern Hemisphere summers. A gap in
   `dates` now breaks a spell instead of joining the days either side of
   it, and duplicated dates are an error.
 
@@ -359,9 +362,8 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 * `ck_completeness()` reports the missing days in each year or month and
   whether the period passes the completeness rule.
 
-* The heatwave and cold-wave families take `season`. `"summer"` (heatwaves)
-  and `"winter"` (cold waves) are the defaults and need `lat` to pick the
-  hemisphere. `"calendar"` and `"july_june"` cover the whole year, from 1
+* The heatwave indices take `season`. `"summer"` is the default and needs `lat`
+  to pick the hemisphere. `"calendar"` and `"july_june"` cover the whole year, from 1
   January or 1 July. Seasons are labelled by their first day.
 
 * `ck_ehf()` takes `season = "july_june"`, the Australian heatwave season,

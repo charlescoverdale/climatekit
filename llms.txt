@@ -1,6 +1,6 @@
 # climatekit
 
-> Compute the standard suite of climate indices from daily weather observations. Provides the canonical 'ETCCDI' 27 (Expert Team on Climate Change Detection and Indices), the 'ET-SCI' heatwave family and its mirror image for cold waves, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices ('SPI', 'SPEI') accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a 'Date' vector; outputs are tidy data frames. Optional gridded support via 'terra' applies any index of one variable over a 'SpatRaster' and reads 'netCDF' input. No external API calls; pairs with data packages such as 'readnoaa'. References: Alexander et al. (2006) <doi:10.1029/2005JD006290>; Zhang et al. (2011) <doi:10.1002/wcc.147>; Zhang et al. (2005) <doi:10.1175/JCLI3366.1>. Install with `install.packages("climatekit")`.
+> Compute the standard suite of climate indices from daily weather observations. Provides the canonical 'ETCCDI' 27 (Expert Team on Climate Change Detection and Indices), the 'ET-SCI' heatwave family, the Excess Heat Factor of Nairn and Fawcett (2013), and agroclimatic, drought, and human-comfort families. Drought indices ('SPI', 'SPEI') accept a choice of distribution (gamma or Pearson III for SPI; log-logistic or generalised extreme value for SPEI). Reference evapotranspiration is available via Hargreaves and the FAO-56 Penman-Monteith method (Allen et al. 1998). Percentile-based indices support the in-base bootstrap of Zhang et al. (2005). Daily inputs are numeric vectors plus a 'Date' vector; outputs are tidy data frames. Optional gridded support via 'terra' applies any index of one variable over a 'SpatRaster' and reads 'netCDF' input. No external API calls; pairs with data packages such as 'readnoaa'. References: Alexander et al. (2006) <doi:10.1029/2005JD006290>; Zhang et al. (2011) <doi:10.1002/wcc.147>; Zhang et al. (2005) <doi:10.1175/JCLI3366.1>. Install with `install.packages("climatekit")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/climatekit/main/llms-full.txt
 
@@ -18,16 +18,10 @@ Version: 0.2.4.9000. License: MIT.
 - [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.html): Convert Temperature Units
 - [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.html): Cooling Degree Days
 - [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.html): Cold Spell Duration Index (CSDI)
-- [`ck_cwa()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwa.html): Cold-Wave Amplitude (CWA)
-- [`ck_cwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwd.html): Cold-Wave Duration (CWD)
-- [`ck_cwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwf.html): Cold-Wave Frequency (CWF)
-- [`ck_cwm()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwm.html): Cold-Wave Magnitude (CWM)
-- [`ck_cwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_cwn.html): Cold-Wave Number (CWN)
 - [`ck_diurnal_range()`](https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.html): Diurnal Temperature Range
 - [`ck_dry_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_dry_days.html): Maximum Consecutive Dry Days
 - [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.html): Excess Heat Factor (EHF, Nairn & Fawcett 2013)
 - [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.html): Canonical ETCCDI 27 Indices
-- [`ck_fire_danger()`](https://charlescoverdale.github.io/climatekit/reference/ck_fire_danger.html): Fire Danger Index (Simplified)
 - [`ck_first_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_first_frost.html): First Frost Date
 - [`ck_from_netcdf()`](https://charlescoverdale.github.io/climatekit/reference/ck_from_netcdf.html): Read a netCDF File as a SpatRaster
 - [`ck_frost_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_frost_days.html): Frost Days
@@ -68,7 +62,6 @@ Version: 0.2.4.9000. License: MIT.
 - [`ck_txn()`](https://charlescoverdale.github.io/climatekit/reference/ck_txn.html): Annual or Monthly Minimum of Daily Maximum Temperature (TXn)
 - [`ck_txx()`](https://charlescoverdale.github.io/climatekit/reference/ck_txx.html): Annual or Monthly Maximum of Daily Maximum Temperature (TXx)
 - [`ck_very_heavy_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_very_heavy_precip.html): Very Heavy Precipitation Days
-- [`ck_warm_spell()`](https://charlescoverdale.github.io/climatekit/reference/ck_warm_spell.html): Warm Spell Days (Series-Quantile Approximation)
 - [`ck_wet_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_wet_days.html): Maximum Consecutive Wet Days
 - [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.html): Wind Chill Temperature
 - [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.html): Winkler Index

@@ -34,17 +34,11 @@ reference:
       - ck_tn90p
       - ck_wsdi
       - ck_csdi
-      - ck_warm_spell
       - ck_hwn
       - ck_hwf
       - ck_hwd
       - ck_hwm
       - ck_hwa
-      - ck_cwn
-      - ck_cwf
-      - ck_cwd
-      - ck_cwm
-      - ck_cwa
       - ck_ehf
       - ck_diurnal_range
       - ck_first_frost
@@ -81,13 +75,12 @@ reference:
       - ck_branas
       - ck_pet
 
-  - title: "Comfort and Hazard"
-    desc: "Heat, fire, and wind indices"
+  - title: "Comfort"
+    desc: "Heat and wind indices"
     contents:
       - ck_heat_index
       - ck_humidex
       - ck_wind_chill
-      - ck_fire_danger
 
   - title: "Trends and data quality"
     desc: "Test index series for trend; check record completeness"

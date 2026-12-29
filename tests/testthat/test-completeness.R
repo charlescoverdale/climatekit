@@ -76,7 +76,6 @@ test_that("spell indices see missing days even though spells drop them", {
   tmax[format(dates, "%Y") == "1992"][1:20] <- NA
   expect_true(is.na(utils::tail(ck_wsdi(tmax, dates)$value, 1)))
   expect_true(is.na(utils::tail(ck_csdi(tmax, dates)$value, 1)))
-  expect_true(is.na(utils::tail(ck_warm_spell(tmax, dates)$value, 1)))
   expect_true(is.na(utils::tail(ck_tx90p(tmax, dates)$value, 1)))
   expect_false(anyNA(ck_wsdi(tmax, dates)$value[-32]))
 })
@@ -178,7 +177,6 @@ test_that("days absent from dates break spells and five-day windows", {
   }
   expect_equal(ref(ck_wsdi), 0) # was 8
   expect_equal(ref(ck_csdi, -1), 0)
-  expect_equal(value(ck_warm_spell, hot), 0)
 })
 
 test_that("a year fails when one of its months fails", {

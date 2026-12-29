@@ -13,11 +13,10 @@
 #' @param index Character. Name of the index to compute (e.g.
 #'   `"frost_days"`). Use [ck_available()] to see valid names.
 #'
-#'   Two acronyms each stand for two indices, and `climatekit` follows the
-#'   meaning its own `ck_*` function carries: `"cwd"` is cold-wave duration
-#'   ([ck_cwd()]), not ETCCDI consecutive wet days, and `"cdd"` is ETCCDI
-#'   consecutive dry days ([ck_dry_days()]), not cooling degree days. The unambiguous aliases `"consecutive_wet_days"`,
-#'   `"consecutive_dry_days"` and `"cold_wave_duration"` are also accepted.
+#'   `"cdd"` is ETCCDI consecutive dry days ([ck_dry_days()]), not cooling
+#'   degree days. `"consecutive_dry_days"` and `"consecutive_wet_days"` are
+#'   also accepted. `"cwd"` is not, because it meant cold-wave duration in
+#'   earlier versions.
 #' @param ... Additional arguments passed to the underlying function (e.g.
 #'   `period`, `threshold`, `base`). These take precedence over elements of
 #'   `data` with the same name.

@@ -6,12 +6,11 @@ abstract: >
   observations behind a single R interface. It implements all
   twenty-seven ETCCDI core indices, including the percentile-based
   indices with an optional Zhang et al. in-base bootstrap, together
-  with the ET-SCI heatwave indices and their cold-wave counterparts, the
-  Excess Heat Factor, the Standardised Precipitation Index and Standardised
+  with the ET-SCI heatwave indices, the Excess Heat Factor, the Standardised Precipitation Index and Standardised
   Precipitation-Evapotranspiration Index, potential
   evapotranspiration by the Hargreaves and FAO-56 Penman-Monteith
   methods, viticultural indices, and thermal-comfort measures. In
-  total, 54 index functions share one input convention and return tidy
+  total, 47 index functions share one input convention and return tidy
   data frames; those that summarise a period share the same four
   columns, so their outputs compose directly. One completeness rule
   decides when a month or year has too many missing days to be given a
@@ -200,13 +199,13 @@ months for TX10p and one for TN10p. In those months a day equals the
 threshold exactly, and \pkg{climdex.pcic} counts it as below because
 its threshold carries a rounding error.
 
-Forty-six of the 54 index functions return a data frame with columns
+Forty of the 47 index functions return a data frame with columns
 `period`, `value`, `index`, and `unit`. `period` is a `Date` at the
 start of the reporting window, so their output stacks with `rbind()`
-and plotting code is shared across index families. The other eight
+and plotting code is shared across index families. The other seven
 differ by one column: the two frost-date functions add the date itself,
 the two evapotranspiration functions return a value for each day, and
-the four comfort functions work on single readings and need no dates.
+the three comfort functions work on single readings and need no dates.
 Percentile-based indices take a reference period (`ref_start`,
 `ref_end`, default 1961 to 1990) and an optional `bootstrap = TRUE`
 that applies the @zhang2005avoiding correction to in-base years.
@@ -283,8 +282,7 @@ knitr::include_graphics("figures/fig6_central_park.pdf")
 # Heatwaves
 
 `ck_hwn()`, `ck_hwf()`, `ck_hwd()`, `ck_hwm()`, and `ck_hwa()` return
-the five heatwave aspects of @perkins2013measurement, and `ck_cwn()`
-to `ck_cwa()` the cold-wave counterparts. A heatwave here is defined on
+the five heatwave aspects of @perkins2013measurement. A heatwave here is defined on
 daily maximum temperature (above the calendar-day 90th percentile of
 the reference period, from a 15-day window) and counted in the extended
 summer of its hemisphere, so the functions need a latitude. On the records of
@@ -295,10 +293,9 @@ counts warm spells at any time of year, which is not an ET-SCI index:
 at Central Park it gives 3.5 a year, where there are 1.5 heatwaves a
 summer. @perkins2013measurement also define heatwaves by
 daily minimum temperature and by the Excess Heat Factor; the five
-aspects of those two are not implemented. A cold wave is the heatwave
-definition turned round: daily minimum temperature below its 10th
-percentile, in the extended winter. The ET-SCI cold-wave indices are different, and rest on an
-Excess Cold Factor [@nairn2013defining]. `ck_ehf()` returns an annual summary of the daily
+aspects of those two are not implemented, and nor are the ET-SCI
+cold-wave indices, which rest on an Excess Cold Factor
+[@nairn2013defining]. `ck_ehf()` returns an annual summary of the daily
 Excess Heat Factor: its maximum, the number of days with positive
 EHF, or the sum of positive values.
 
@@ -369,10 +366,8 @@ classed as temperate-warm. It rises by about 15 units per decade, a
 trend that is not significant at the 5 per cent level ($p = 0.07$).
 
 `ck_heat_index()`, `ck_humidex()`, and `ck_wind_chill()` return
-apparent temperatures. `ck_fire_danger()` is a simple fire-danger
-proxy built from temperature, humidity, wind, and recent
-precipitation. It is not the Canadian Forest Fire Weather Index;
-users who need that system should use \CRANpkg{cffdrs}.
+apparent temperatures. Fire weather is out of scope: \CRANpkg{cffdrs}
+implements the Canadian Forest Fire Weather Index.
 
 # Replication
 
@@ -410,8 +405,6 @@ package's GitHub repository under `paper/`.
    Years with too many missing days have no value, but gaps are not
    infilled, and inhomogeneities from station moves or instrument
    changes are not detected.
-5. `ck_fire_danger()` is a proxy, not an implementation of an
-   operational fire-danger system.
 
 # Appendix of index definitions
 
@@ -463,7 +456,14 @@ analysis, and a bridge from station work to gridded data through
 
 # Corrections {-}
 
-**29 December 2026, second version.** A further review of the package found
+**29 December 2026, third version.** Seven functions have been removed from the
+package, and from this paper, because they did not follow a published
+definition: the fire-danger proxy `ck_fire_danger()`, the five cold-wave
+functions `ck_cwn()` to `ck_cwa()`, and `ck_warm_spell()`, an approximation to the
+ETCCDI warm spell duration index that `ck_wsdi()` computes. No figure or result
+changes.
+
+**29 December 2026, second version.** That version replaced the first of the same date. A further review of the package found
 that some functions did not follow the definitions that this paper gives for
 them. No figure changes, and nor does any number that the earlier versions gave.
 The heatwave functions were

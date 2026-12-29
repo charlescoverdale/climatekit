@@ -14,11 +14,11 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**This package is experimental.** Most of the indices follow published
-definitions. A few don’t, and their help pages say so.
+**This package is experimental.** The indices follow published
+definitions, apart from the two frost dates, which have none.
 
 Calculate climate indices from daily weather records in R: frost days,
-heatwaves, dry spells, drought, growing seasons and more than 50 others.
+heatwaves, dry spells, drought, growing seasons and more than 40 others.
 
 ## What is a climate index?
 
@@ -61,14 +61,13 @@ job:
 | [SPEI](https://CRAN.R-project.org/package=SPEI) | Drought indices, with more ways of fitting them, by the authors of the SPEI |
 | [xclim](https://github.com/Ouranosinc/xclim) | More than 180 indicators and large gridded data sets, in Python |
 
-`climatekit` is for the case in between: an analyst with a table of
-daily weather who wants standard indices from CRAN, a trend test and a
-check for missing days, without learning a new class of object. The 27
-ETCCDI indices have been compared with climdex.pcic on the record below:
-once the same options are set they agree, except in a few months with a
-day exactly on a percentile threshold. `vignette("climdex-migration")`
-lists where the defaults differ, and how each package treats a missing
-day.
+We built `climatekit` for people who have a table of daily weather and
+want the standard indices, a trend test and a check for missing days,
+each in one line. The 27 ETCCDI indices have been compared with
+climdex.pcic on the record below: once the same options are set they
+agree, except in a few months with a day exactly on a percentile
+threshold. `vignette("climdex-migration")` lists where the defaults
+differ, and how each package treats a missing day.
 
 ## Installation
 
@@ -220,7 +219,7 @@ subset(all, period == "2024-01-01")
 #> 450 2024-01-01    93 max_1day_precip   mm
 ```
 
-`ck_available()` lists all 54 names, and `ck_browse("health")` picks out
+`ck_available()` lists all 47 names, and `ck_browse("health")` picks out
 those for one use.
 
 ## Functions
@@ -233,17 +232,16 @@ those for one use.
 | `ck_summer_days()`, `ck_tropical_nights()` | Days above 25°C, and nights that stay above 20°C |
 | `ck_txx()`, `ck_tnx()`, `ck_txn()`, `ck_tnn()` | Hottest day, warmest night, coldest day, coldest night |
 | `ck_tx90p()`, `ck_tn90p()`, `ck_tx10p()`, `ck_tn10p()` | Share of days and nights that are unusually warm or cold for the date |
-| `ck_wsdi()`, `ck_csdi()`, `ck_warm_spell()` | Days in long warm or cold spells |
+| `ck_wsdi()`, `ck_csdi()` | Days in long warm or cold spells |
 | `ck_diurnal_range()` | Average gap between day and night |
 | `ck_growing_season()` | Length of the growing season |
 
-### Heatwaves and cold waves
+### Heatwaves
 
 | Function | Description |
 |----|----|
 | `ck_hwn()`, `ck_hwf()`, `ck_hwd()` | Number of heatwaves each summer, days in them, and length of the longest |
 | `ck_hwm()`, `ck_hwa()` | Average and peak temperature of heatwaves |
-| `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | The same five for cold waves in winter |
 | `ck_ehf()` | Excess Heat Factor |
 
 ### Rain and drought
@@ -267,7 +265,6 @@ those for one use.
 | `ck_huglin()`, `ck_winkler()`, `ck_branas()` | Wine-growing indices |
 | `ck_heating_degree_days()`, `ck_cooling_degree_days()` | Demand for heating and for cooling |
 | `ck_heat_index()`, `ck_humidex()`, `ck_wind_chill()` | What the temperature feels like |
-| `ck_fire_danger()` | A simple fire weather score |
 
 ### Trends and missing days
 
@@ -301,13 +298,8 @@ those for one use.
 - **South of the equator**, give a negative `lat` to the heatwave,
   frost, growing-season and wine functions, and `season = "july_june"`
   to `ck_ehf()`
-- **`ck_fire_danger()` is a rough guide only.** Use
-  [cffdrs](https://CRAN.R-project.org/package=cffdrs) for the Canadian
-  Fire Weather Index
 - **`clear_cache()` does nothing** and will be removed: the package
   saves no files
-- **Two things share the letters CWD**: consecutive wet days
-  (`ck_wet_days()`) and how long a cold wave lasts (`ck_cwd()`)
 
 ## Academic references
 

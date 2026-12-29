@@ -50,16 +50,13 @@ Every ETCCDI index in `climdex.pcic` maps to a `climatekit` function. Some funct
 | R99p        | `climdex.r99ptot()`               | `ck_r99p()`             |
 | PRCPTOT     | `climdex.prcptot()`               | `ck_total_precip()`     |
 
-Two rows above are acronym traps. `ck_cwd()` is **not** the CWD in that
-table: it is cold-wave duration, and ETCCDI consecutive
-wet days is `ck_wet_days()`. Likewise `ck_cooling_degree_days()` is not
-ETCCDI CDD; consecutive dry days is `ck_dry_days()`. `ck_compute()`
-resolves `"cwd"` to cold-wave duration and `"cdd"` to consecutive dry
-days, following the meaning each `ck_*` function already carried, and
-also accepts `"consecutive_wet_days"`, `"consecutive_dry_days"` and
-`"cold_wave_duration"` when you would rather be explicit.
+Watch the letters CDD: `ck_cooling_degree_days()` is not ETCCDI CDD, which is
+consecutive dry days (`ck_dry_days()`). In `ck_compute()`, `"cdd"` is
+consecutive dry days, and consecutive wet days is `"wet_days"` or
+`"consecutive_wet_days"`. `"cwd"` is not accepted, because it meant cold-wave
+duration in earlier versions.
 
-Beyond ETCCDI 27, `climatekit` also exposes the ET-SCI heatwave family (`ck_hwn()`, `ck_hwf()`, `ck_hwd()`, `ck_hwm()`, `ck_hwa()`) and its mirror image for cold waves (`ck_cwn()` etc.), agroclimatic indices (Huglin, Winkler, Branas), drought indices (SPI, SPEI), and comfort indices (heat index, humidex, wind chill).
+Beyond ETCCDI 27, `climatekit` also has the ET-SCI heatwave family (`ck_hwn()`, `ck_hwf()`, `ck_hwd()`, `ck_hwm()`, `ck_hwa()`), agroclimatic indices (Huglin, Winkler, Branas), drought indices (SPI, SPEI), and comfort indices (heat index, humidex, wind chill).
 
 `ck_etccdi_27()` returns a table that maps every ETCCDI code to its `climatekit` function.
 

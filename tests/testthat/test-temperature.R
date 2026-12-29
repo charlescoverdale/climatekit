@@ -136,23 +136,6 @@ test_that("ck_diurnal_range rejects mismatched lengths", {
   expect_error(ck_diurnal_range(1:5, 1:3, dates), "same length")
 })
 
-test_that("ck_warm_spell detects spells >= 6 days", {
-  local_ignore_missing()
-  dates <- as.Date("2024-01-01") + 0:19
-  # 90th percentile will be high; create a clear 7-day spell above it
-  tmax <- c(rep(10, 13), rep(50, 7))
-  result <- ck_warm_spell(tmax, dates, threshold = 0.5)
-  expect_true(result$value >= 7)
-})
-
-test_that("ck_warm_spell returns 0 with no long spells", {
-  local_ignore_missing()
-  dates <- as.Date("2024-01-01") + 0:9
-  tmax <- c(30, 10, 30, 10, 30, 10, 30, 10, 30, 10)
-  result <- ck_warm_spell(tmax, dates)
-  expect_equal(result$value, 0)
-})
-
 test_that("all temperature functions handle NA values", {
   dates <- as.Date("2024-01-01") + 0:4
   tmin <- c(-2, NA, -1, 5, -3)

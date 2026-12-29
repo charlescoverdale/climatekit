@@ -224,9 +224,7 @@ ck_etccdi_27 <- function() {
 #'   `"water"`, `"energy"`. `NULL` (default) returns all rows.
 #' @param standard Character (length 1) or `NULL`. Filter to indices
 #'   under this standard: `"ETCCDI"`, `"ET-SCI"`, `"agroclimatic"`,
-#'   `"comfort"`, `"drought"` or `"energy"`. `"ETCCDI-approx"`
-#'   ([ck_warm_spell()]) and `"ET-SCI-approx"` (the cold waves) mark
-#'   indices close to a standard but not in it. `NULL` (default) returns
+#'   `"comfort"`, `"drought"` or `"energy"`. `NULL` (default) returns
 #'   all rows.
 #' @param search Character (length 1) or `NULL`. Free-text search; rows
 #'   are kept where the term appears (case-insensitive) in the function

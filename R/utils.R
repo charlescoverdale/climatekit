@@ -469,9 +469,8 @@ count_by_period <- function(condition, dates, period,
 #' `"calendar"`: calendar year. `"july_june"`: the year starting 1 July.
 #' `"summer"`: the extended summer of Perkins and Alexander (2013) and
 #' climpact, May-September in the north and November-March in the south.
-#' `"winter"`: the mirror, November-March in the north and May-September in
-#' the south. Seasons are labelled by the year in which they start; days
-#' outside a summer or winter season are NA. `lat` picks the hemisphere.
+#' Seasons are labelled by the year in which they start; days outside a
+#' summer are NA. `lat` picks the hemisphere.
 #' @noRd
 .season_years <- function(dates, season, lat = NULL) {
   yr <- as.integer(format(dates, "%Y"))
@@ -481,8 +480,7 @@ count_by_period <- function(condition, dates, period,
   switch(season,
     calendar  = yr,
     july_june = yr - as.integer(mo < 7L),
-    summer    = if (lat >= 0) may_sep else nov_mar,
-    winter    = if (lat >= 0) nov_mar else may_sep
+    summer    = if (lat >= 0) may_sep else nov_mar
   )
 }
 
@@ -495,15 +493,14 @@ count_by_period <- function(condition, dates, period,
   switch(season,
     calendar  = list(start = d(labels, "01-01"), end = d(labels, "12-31")),
     july_june = list(start = d(labels, "07-01"), end = d(labels + 1L, "06-30")),
-    summer    = if (lat >= 0) may_sep else nov_mar,
-    winter    = if (lat >= 0) nov_mar else may_sep
+    summer    = if (lat >= 0) may_sep else nov_mar
   )
 }
 
-#' Check that a summer or winter season has a latitude to work from
+#' Check that a summer has a latitude to work from
 #' @noRd
 .validate_season_lat <- function(season, lat) {
-  if (season %in% c("summer", "winter") &&
+  if (season == "summer" &&
       (is.null(lat) || !is.numeric(lat) || length(lat) != 1L || is.na(lat))) {
     cli::cli_abort(c(
       "{.arg lat} is needed when {.code season = \"{season}\"}.",

@@ -102,11 +102,8 @@ test_that("bases, thresholds, reference years and spells are checked", {
     expect_error(f(x, d, threshold = NA), "single number")
   }
   expect_error(ck_total_precip(x, d, wet_day_threshold = NA), "single")
-  expect_error(ck_warm_spell(x, d, threshold = 90), "between 0 and 1")
   for (bad in list(0, 2.5, NA, c(3, 6))) {
     expect_error(ck_hwn(x, d, 1961, 1962, min_spell = bad, lat = 51),
-                 "whole number")
-    expect_error(ck_cwa(x, d, 1961, 1962, min_spell = bad, lat = 51),
                  "whole number")
     expect_error(ck_wsdi(x, d, 1961, 1962, min_spell = bad), "whole number")
     expect_error(ck_csdi(x, d, 1961, 1962, min_spell = bad), "whole number")
@@ -140,7 +137,7 @@ test_that("a date that is NA or repeated is an error in every index", {
   twice$dates[61] <- twice$dates[60]
   tab <- as.data.frame(climatekit:::.ck_index_table())
   dated <- tab$index[grepl("dates", tab$args)]
-  expect_gt(length(dated), 45)
+  expect_gt(length(dated), 40)
   for (i in dated) {
     # The record is short of the reference period, which is not the point here
     expect_error(suppressWarnings(ck_compute(absent, i)),

@@ -50,33 +50,6 @@ test_that("ck_humidex rejects mismatched lengths", {
   expect_error(ck_humidex(c(1, 2), c(10)), "same length")
 })
 
-test_that("ck_fire_danger computes positive values", {
-  result <- ck_fire_danger(
-    tavg = c(30, 25),
-    humidity = c(20, 40),
-    wind_speed = c(25, 10),
-    precip = c(0, 0)
-  )
-  expect_s3_class(result, "data.frame")
-  expect_true(all(result$value > 0))
-  expect_equal(result$index[1], "fire_danger")
-})
-
-test_that("ck_fire_danger dampened by rain", {
-  dry <- ck_fire_danger(tavg = 30, humidity = 20, wind_speed = 25, precip = 0)
-  wet <- ck_fire_danger(tavg = 30, humidity = 20, wind_speed = 25, precip = 10)
-  expect_true(dry$value > wet$value)
-})
-
-test_that("ck_fire_danger rejects mismatched lengths", {
-  expect_error(
-    ck_fire_danger(c(1, 2), c(50), c(10, 20), c(0, 0)),
-    "same length"
-  )
-})
-
-# --- Reference value tests ---
-
 test_that("wind chill reference: T=-10C, V=20 km/h", {
   # WC = 13.12 + 0.6215*(-10) - 11.37*(20^0.16) + 0.3965*(-10)*(20^0.16)
   expected <- 13.12 + 0.6215 * (-10) - 11.37 * (20^0.16) + 0.3965 * (-10) * (20^0.16)
@@ -91,17 +64,6 @@ test_that("humidex reference: T=30C, Td=20C", {
   expected <- 30 + 5 / 9 * (e - 10)
   result <- ck_humidex(tavg = 30, dewpoint = 20)
   expect_equal(result$value, expected, tolerance = 0.1)
-})
-
-test_that("ck_compute dispatches fire_danger", {
-  d <- list(
-    tavg = c(30, 25),
-    humidity = c(20, 40),
-    wind_speed = c(25, 10),
-    precip = c(0, 0)
-  )
-  result <- ck_compute(d, "fire_danger")
-  expect_equal(result$index[1], "fire_danger")
 })
 
 test_that("wind chill is NA on a day with a missing input", {
@@ -139,8 +101,7 @@ test_that("the heat index adjustments apply only to the full regression", {
 test_that("comfort indices of nothing are empty tables", {
   none <- numeric(0)
   for (x in list(ck_wind_chill(none, none), ck_heat_index(none, none),
-                 ck_humidex(none, none),
-                 ck_fire_danger(none, none, none, none))) {
+                 ck_humidex(none, none))) {
     expect_identical(dim(x), c(0L, 3L))
   }
 })
@@ -152,7 +113,6 @@ test_that("humidity, wind, radiation and dewpoint are checked", {
   expect_silent(ck_heat_index(c(35, 30, NA), c(60, NA, 100)))
   expect_silent(ck_heat_index(numeric(), numeric()))
   expect_error(ck_wind_chill(-5, -10), "negative or infinite")
-  expect_error(ck_fire_danger(35, 30, Inf, 0), "negative or infinite")
   expect_warning(ck_humidex(15, 30), "swapped")
   expect_silent(ck_humidex(c(15, NA), c(15.4, 10)))
   day <- as.Date("2015-07-06")

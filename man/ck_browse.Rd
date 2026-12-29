@@ -13,9 +13,7 @@ with this sector. Common values: \code{"agriculture"}, \code{"health"},
 
 \item{standard}{Character (length 1) or \code{NULL}. Filter to indices
 under this standard: \code{"ETCCDI"}, \code{"ET-SCI"}, \code{"agroclimatic"},
-\code{"comfort"}, \code{"drought"} or \code{"energy"}. \code{"ETCCDI-approx"}
-(\code{\link[=ck_warm_spell]{ck_warm_spell()}}) and \code{"ET-SCI-approx"} (the cold waves) mark
-indices close to a standard but not in it. \code{NULL} (default) returns
+\code{"comfort"}, \code{"drought"} or \code{"energy"}. \code{NULL} (default) returns
 all rows.}
 
 \item{search}{Character (length 1) or \code{NULL}. Free-text search; rows
