@@ -78,6 +78,7 @@ Version: 0.2.4.9000. License: MIT.
 ## Guides
 
 - [Migrating from climdex.pcic](https://charlescoverdale.github.io/climatekit/articles/climdex-migration.html)
+- [A warming world in five weather stations](https://charlescoverdale.github.io/climatekit/articles/stations.html)
 
 ## Documentation
 
