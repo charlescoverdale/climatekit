@@ -160,9 +160,10 @@ Penman-Monteith equation [@allen1998crop].
 is a run of at least three consecutive days above a calendar-day
 percentile threshold, summarised by its number (HWN), frequency in
 days (HWF), duration of the longest event (HWD), mean magnitude
-(HWM), and peak amplitude (HWA). HWM and HWA are temperatures in that
-framework; \CRANpkg{climatekit} returns degrees above the threshold by
-default and the published version with `mode = "absolute"`. The Excess Heat Factor
+(HWM), and peak amplitude (HWA). The ET-SCI version, set out in the
+\emph{Climpact} user guide [@climpact2026guide], counts heatwaves in the extended
+summer only: May to September in the north and November to March in the south.
+The Excess Heat Factor
 [@nairn2013defining] multiplies a significance term (the three-day
 mean temperature above its reference-period 95th percentile) by an
 acclimatisation term (the same three-day mean above the preceding
@@ -226,9 +227,12 @@ since a partial total cannot be fitted. `ck_completeness()` reports
 which periods pass, and an option turns the rule off. Rows may be in
 any order, and a repeated or missing date is an error.
 
-**Trends.** `ck_trend()` takes the monthly or annual output of an index function and
+**Trends.** `ck_trend()` takes the annual output of an index function, or one
+calendar month of a monthly one, and
 returns the Mann-Kendall test [@mann1945nonparametric] with the slope
 of @sen1968estimates and its confidence interval, one row per index.
+It warns when a series has more than one value a year, because the cycle of
+the seasons hides a trend and overlapping windows make false ones.
 Serial correlation makes the plain test reject too often, so three
 standard corrections are available.
 
@@ -251,7 +255,10 @@ Four threshold counters cover the ETCCDI absolute thresholds:
 `ck_tnn()` return the period extremes, and `ck_tx90p()`,
 `ck_tn90p()`, `ck_tx10p()`, and `ck_tn10p()` the percentile
 exceedance rates. `ck_wsdi()` and `ck_csdi()` count days in warm and
-cold spells of at least six days. Degree-day accumulators
+cold spells of at least six days. A spell that crosses 31 December counts
+in the year in which it ends, the rule of the \emph{RClimDex} manual
+[@zhang2004rclimdex]; `span_years = FALSE` cuts it there, the default in
+\pkg{climdex.pcic}. Degree-day accumulators
 (`ck_growing_degree_days()`, `ck_heating_degree_days()`,
 `ck_cooling_degree_days()`) take a user-supplied base temperature.
 
@@ -279,11 +286,18 @@ knitr::include_graphics("figures/fig6_central_park.pdf")
 the five heatwave aspects of @perkins2013measurement, and `ck_cwn()`
 to `ck_cwa()` the cold-wave counterparts. A heatwave here is defined on
 daily maximum temperature (above the calendar-day 90th percentile of
-the reference period). @perkins2013measurement also define heatwaves by
+the reference period, from a 15-day window) and counted in the extended
+summer of its hemisphere, so the functions need a latitude. On the records of
+New York, Melbourne, and Adelaide all five aspects equal those of
+\emph{Climpact}'s own code in every summer that both can judge but one, in
+which \emph{Climpact} drops 29 February. The option `season = "calendar"`
+counts warm spells at any time of year, which is not an ET-SCI index:
+at Central Park it gives 3.5 a year, where there are 1.5 heatwaves a
+summer. @perkins2013measurement also define heatwaves by
 daily minimum temperature and by the Excess Heat Factor; the five
 aspects of those two are not implemented. A cold wave is the heatwave
 definition turned round: daily minimum temperature below its 10th
-percentile. The ET-SCI cold-wave indices are different, and rest on an
+percentile, in the extended winter. The ET-SCI cold-wave indices are different, and rest on an
 Excess Cold Factor [@nairn2013defining]. `ck_ehf()` returns an annual summary of the daily
 Excess Heat Factor: its maximum, the number of days with positive
 EHF, or the sum of positive values.
@@ -322,11 +336,12 @@ knitr::include_graphics("figures/fig2_precip.pdf")
 
 `ck_spi()` fits a gamma distribution by Thom's closed-form
 approximation to maximum likelihood (the default) or a Pearson III by
-the method of moments. Both are fitted to the months with rain, and
+L-moments. Both are fitted to the months with rain, and
 dry months enter as a point mass. `ck_spei()` fits
 a three-parameter log-logistic (the default) or a generalised
 extreme value distribution by L-moments. Both fit each calendar
-month separately and lie within $\pm 3.09$. `ck_pet()` returns Hargreaves
+month separately and lie within $\pm 3.09$, and warn when a month lies
+beyond the limit of the fitted distribution. `ck_pet()` returns Hargreaves
 potential evapotranspiration from temperature extremes and latitude,
 and `ck_pet_pm()` the FAO-56 Penman-Monteith estimate, which uses
 humidity, wind, and radiation where supplied and falls back to the
@@ -448,8 +463,22 @@ analysis, and a bridge from station work to gridded data through
 
 # Corrections {-}
 
-**29 December 2026.** This version replaces the one dated 26 December. No
-result changes. Some statements were wrong or could not be traced to a
+**29 December 2026, second version.** A further review of the package found
+that some functions did not follow the definitions that this paper gives for
+them. No figure changes, and nor does any number that the earlier versions gave.
+The heatwave functions were
+described as the ET-SCI indices, but by default they counted warm spells all
+year, winter included, and gave HWM and HWA in degrees above the threshold.
+They now follow the ET-SCI definition. The warm and cold spell
+durations split a spell at 31 December; the \emph{RClimDex} manual counts it in the
+year in which it ends. The FAO-56 estimate of radiation from temperature could
+exceed that of a clear sky, which FAO-56 rules out. The Pearson III was fitted by the
+method of moments and is now fitted by L-moments. And the paper said that
+`ck_trend()` takes monthly output, for which its test is not suited.
+The package's NEWS file lists each change with an example.
+
+**29 December 2026.** That version replaced the one dated 26 December. No
+result changed. Some statements were wrong or could not be traced to a
 source. The paper said that the cold-wave functions follow the ET-SCI, whose
 cold-wave indices rest on the Excess Cold Factor. It described a
 heatwave variant that needs both maximum and minimum temperature to

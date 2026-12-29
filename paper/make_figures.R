@@ -16,9 +16,7 @@ showtext_auto()
 showtext_opts(dpi = 300)
 
 fig_dir <- "paper/figures"
-tab_dir <- "paper/tables"
 if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
-if (!dir.exists(tab_dir)) dir.create(tab_dir, recursive = TRUE)
 
 ok_blue   <- "#0072B2"
 ok_orange <- "#E69F00"
@@ -52,8 +50,6 @@ theme_wp <- function(base_size = 10) {
       plot.margin = margin(6, 10, 6, 6)
     )
 }
-
-tex_esc <- function(x) gsub("_", "\\\\_", as.character(x))
 
 # -----------------------------------------------------------------------------
 # Synthetic 10-year daily weather panel for a temperate site (London-like).
@@ -350,34 +346,5 @@ trend <- function(x) {
 }
 cat(sprintf("fig6: frost trend = %.1f days/decade; summer = %.1f; GDD = %.0f\n",
             trend(cp_frost), trend(cp_summer), trend(cp_gdd)))
-
-# -----------------------------------------------------------------------------
-# Table: index family count and representative function names.
-# -----------------------------------------------------------------------------
-fam_rows <- list(
-  c("Temperature", "10", "ck_frost_days, ck_summer_days, ck_growing_degree_days, ck_heating_degree_days, ck_cooling_degree_days, ck_tropical_nights, ck_ice_days, ck_diurnal_range, ck_growing_season, ck_warm_spell"),
-  c("Precipitation", "8", "ck_total_precip, ck_dry_days, ck_wet_days, ck_heavy_precip, ck_very_heavy_precip, ck_max_1day_precip, ck_max_5day_precip, ck_precip_intensity"),
-  c("Drought", "3", "ck_spi, ck_spei, ck_pet"),
-  c("Agroclimatic", "5", "ck_huglin, ck_winkler, ck_branas, ck_first_frost, ck_last_frost"),
-  c("Comfort", "4", "ck_wind_chill, ck_heat_index, ck_humidex, ck_fire_danger")
-)
-
-tab_lines <- c(
-  "\\begin{tabular}{lrl}",
-  "\\toprule",
-  "Index family & Count & Representative functions \\\\",
-  "\\midrule"
-)
-for (r in fam_rows) {
-  # Truncate the representative-function string so the column doesn't overrun.
-  reps <- r[[3]]
-  if (nchar(reps) > 48) reps <- paste0(substr(reps, 1, 43), "\\ldots")
-  tab_lines <- c(tab_lines,
-    sprintf("%s & %s & \\texttt{%s} \\\\",
-            r[[1]], r[[2]], tex_esc(reps)))
-}
-tab_lines <- c(tab_lines, "\\midrule", "Total & 30 & \\\\",
-               "\\bottomrule", "\\end{tabular}")
-writeLines(tab_lines, file.path(tab_dir, "families.tex"))
 
 cat("\n--- done ---\n")

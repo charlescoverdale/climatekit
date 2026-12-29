@@ -14,6 +14,7 @@
 \backcite {hargreaves1985reference}{{2}{2.2}{section.2.2}}
 \backcite {allen1998crop}{{2}{2.2}{section.2.2}}
 \backcite {perkins2013measurement}{{2}{2.2}{section.2.2}}
+\backcite {climpact2026guide}{{2}{2.2}{section.2.2}}
 \backcite {nairn2013defining}{{2}{2.2}{section.2.2}}
 \backcite {huglin1978nouveau}{{2}{2.2}{section.2.2}}
 \backcite {amerine1944composition}{{2}{2.2}{section.2.2}}
@@ -24,6 +25,7 @@
 \backcite {zhang2004rclimdex}{{3}{2.3}{section.2.3}}
 \backcite {mann1945nonparametric}{{3}{2.3}{section.2.3}}
 \backcite {sen1968estimates}{{3}{2.3}{section.2.3}}
+\backcite {zhang2004rclimdex}{{3}{2.4}{section.2.4}}
 \backcite {alexander2006global}{{3}{2.4}{section.2.4}}
 \backcite {donat2013hadex}{{3}{2.4}{section.2.4}}
 \backcite {donat2013hadex}{{3}{2.4}{section.2.4}}
@@ -33,5 +35,5 @@
 \backcite {donat2013hadex}{{5}{2.6}{section.2.6}}
 \backcite {perkins2013measurement}{{8}{3}{Item.3}}
 \backcite {perkins2013measurement}{{8}{2.11}{section.2.11}}
-\backcite {zhang2011indices}{{8}{2.11}{section.2.11}}
+\backcite {zhang2011indices}{{9}{2.11}{section.2.11}}
 \backcite {stagge2015candidate}{{9}{2.11}{section.2.11}}

@@ -167,6 +167,7 @@ margin-left: 2em;
   <meta name="citation_reference" content="citation_title=Accepting the standardized precipitation index: A calculation algorithm;citation_volume=35;citation_doi=10.1111/j.1752-1688.1999.tb03592.x;citation_author=Nathaniel B. Guttman" />
   <meta name="citation_reference" content="citation_title=Nonparametric tests against trend;citation_volume=13;citation_doi=10.2307/1907187;citation_author=Henry B. Mann" />
   <meta name="citation_reference" content="citation_title=Estimates of the regression coefficient based on Kendall’s tau;citation_volume=63;citation_doi=10.1080/01621459.1968.10480934;citation_author=Pranab Kumar Sen" />
+  <meta name="citation_reference" content="citation_title=Climpact user guide, appendix D: Heatwave calculations;citation_author=Climpact user guide, appendix D: Heatwave calculations" />
   <!--radix_placeholder_rmarkdown_metadata-->
 
   <script type="text/json" id="radix-rmarkdown-metadata">
@@ -2708,9 +2709,10 @@ Penman-Monteith equation <span class="citation" data-cites="allen1998crop">(<a h
 is a run of at least three consecutive days above a calendar-day
 percentile threshold, summarised by its number (HWN), frequency in
 days (HWF), duration of the longest event (HWD), mean magnitude
-(HWM), and peak amplitude (HWA). HWM and HWA are temperatures in that
-framework; <a href="https://cran.r-project.org/package=climatekit">climatekit</a> returns degrees above the threshold by
-default and the published version with <code>mode = &quot;absolute&quot;</code>. The Excess Heat Factor
+(HWM), and peak amplitude (HWA). The ET-SCI version, set out in the
+user guide <span class="citation" data-cites="climpact2026guide">(<a href="#ref-climpact2026guide" role="doc-biblioref">Climpact 2026</a>)</span>, counts heatwaves in the extended
+summer only: May to September in the north and November to March in the south.
+The Excess Heat Factor
 <span class="citation" data-cites="nairn2013defining">(<a href="#ref-nairn2013defining" role="doc-biblioref">Nairn and Fawcett 2013</a>)</span> multiplies a significance term (the three-day
 mean temperature above its reference-period 95th percentile) by an
 acclimatisation term (the same three-day mean above the preceding
@@ -2768,9 +2770,12 @@ the fifteen-day limit alone. The SPI and SPEI need complete months,
 since a partial total cannot be fitted. <code>ck_completeness()</code> reports
 which periods pass, and an option turns the rule off. Rows may be in
 any order, and a repeated or missing date is an error.</p>
-<p><strong>Trends.</strong> <code>ck_trend()</code> takes the monthly or annual output of an index function and
+<p><strong>Trends.</strong> <code>ck_trend()</code> takes the annual output of an index function, or one
+calendar month of a monthly one, and
 returns the Mann-Kendall test <span class="citation" data-cites="mann1945nonparametric">(<a href="#ref-mann1945nonparametric" role="doc-biblioref">Mann 1945</a>)</span> with the slope
 of <span class="citation" data-cites="sen1968estimates">Sen (<a href="#ref-sen1968estimates" role="doc-biblioref">1968</a>)</span> and its confidence interval, one row per index.
+It warns when a series has more than one value a year, because the cycle of
+the seasons hides a trend and overlapping windows make false ones.
 Serial correlation makes the plain test reject too often, so three
 standard corrections are available.</p>
 <p>Four helpers make the catalogue navigable. <code>ck_catalogue()</code> returns
@@ -2790,7 +2795,10 @@ one layer per reporting period.</p>
 <code>ck_tnn()</code> return the period extremes, and <code>ck_tx90p()</code>,
 <code>ck_tn90p()</code>, <code>ck_tx10p()</code>, and <code>ck_tn10p()</code> the percentile
 exceedance rates. <code>ck_wsdi()</code> and <code>ck_csdi()</code> count days in warm and
-cold spells of at least six days. Degree-day accumulators
+cold spells of at least six days. A spell that crosses 31 December counts
+in the year in which it ends, the rule of the manual
+<span class="citation" data-cites="zhang2004rclimdex">(<a href="#ref-zhang2004rclimdex" role="doc-biblioref">Zhang and Yang 2004</a>)</span>; <code>span_years = FALSE</code> cuts it there, the default in
+<a href="#">climdex.pcic</a>. Degree-day accumulators
 (<code>ck_growing_degree_days()</code>, <code>ck_heating_degree_days()</code>,
 <code>ck_cooling_degree_days()</code>) take a user-supplied base temperature.</p>
 <p>Figure <a href="#fig:central-park">1</a> applies three of these to the New York
@@ -2819,11 +2827,18 @@ Figure 1: Three temperature indices for New York Central Park (GHCND station USW
 the five heatwave aspects of <span class="citation" data-cites="perkins2013measurement">Perkins and Alexander (<a href="#ref-perkins2013measurement" role="doc-biblioref">2013</a>)</span>, and <code>ck_cwn()</code>
 to <code>ck_cwa()</code> the cold-wave counterparts. A heatwave here is defined on
 daily maximum temperature (above the calendar-day 90th percentile of
-the reference period). <span class="citation" data-cites="perkins2013measurement">Perkins and Alexander (<a href="#ref-perkins2013measurement" role="doc-biblioref">2013</a>)</span> also define heatwaves by
+the reference period, from a 15-day window) and counted in the extended
+summer of its hemisphere, so the functions need a latitude. On the records of
+New York, Melbourne, and Adelaide all five aspects equal those of
+’s own code in every summer that both can judge but one, in
+which drops 29 February. The option <code>season = &quot;calendar&quot;</code>
+counts warm spells at any time of year, which is not an ET-SCI index:
+at Central Park it gives 3.5 a year, where there are 1.5 heatwaves a
+summer. <span class="citation" data-cites="perkins2013measurement">Perkins and Alexander (<a href="#ref-perkins2013measurement" role="doc-biblioref">2013</a>)</span> also define heatwaves by
 daily minimum temperature and by the Excess Heat Factor; the five
 aspects of those two are not implemented. A cold wave is the heatwave
 definition turned round: daily minimum temperature below its 10th
-percentile. The ET-SCI cold-wave indices are different, and rest on an
+percentile, in the extended winter. The ET-SCI cold-wave indices are different, and rest on an
 Excess Cold Factor <span class="citation" data-cites="nairn2013defining">(<a href="#ref-nairn2013defining" role="doc-biblioref">Nairn and Fawcett 2013</a>)</span>. <code>ck_ehf()</code> returns an annual summary of the daily
 Excess Heat Factor: its maximum, the number of days with positive
 EHF, or the sum of positive values.</p>
@@ -2865,11 +2880,12 @@ Figure 3: Annual precipitation indices for New York Central Park (GHCND station 
 </div>
 <p><code>ck_spi()</code> fits a gamma distribution by Thom’s closed-form
 approximation to maximum likelihood (the default) or a Pearson III by
-the method of moments. Both are fitted to the months with rain, and
+L-moments. Both are fitted to the months with rain, and
 dry months enter as a point mass. <code>ck_spei()</code> fits
 a three-parameter log-logistic (the default) or a generalised
 extreme value distribution by L-moments. Both fit each calendar
-month separately and lie within <span class="math inline">\(\pm 3.09\)</span>. <code>ck_pet()</code> returns Hargreaves
+month separately and lie within <span class="math inline">\(\pm 3.09\)</span>, and warn when a month lies
+beyond the limit of the fitted distribution. <code>ck_pet()</code> returns Hargreaves
 potential evapotranspiration from temperature extremes and latitude,
 and <code>ck_pet_pm()</code> the FAO-56 Penman-Monteith estimate, which uses
 humidity, wind, and radiation where supplied and falls back to the
@@ -2973,8 +2989,21 @@ maintained route to the standard extremes indices for station
 analysis, and a bridge from station work to gridded data through
 <a href="https://cran.r-project.org/package=terra">terra</a>.</p>
 <h2 class="unnumbered" id="corrections">Corrections</h2>
-<p><strong>29 December 2026.</strong> This version replaces the one dated 26 December. No
-result changes. Some statements were wrong or could not be traced to a
+<p><strong>29 December 2026, second version.</strong> A further review of the package found
+that some functions did not follow the definitions that this paper gives for
+them. No figure changes, and nor does any number that the earlier versions gave.
+The heatwave functions were
+described as the ET-SCI indices, but by default they counted warm spells all
+year, winter included, and gave HWM and HWA in degrees above the threshold.
+They now follow the ET-SCI definition. The warm and cold spell
+durations split a spell at 31 December; the manual counts it in the
+year in which it ends. The FAO-56 estimate of radiation from temperature could
+exceed that of a clear sky, which FAO-56 rules out. The Pearson III was fitted by the
+method of moments and is now fitted by L-moments. And the paper said that
+<code>ck_trend()</code> takes monthly output, for which its test is not suited.
+The package’s NEWS file lists each change with an example.</p>
+<p><strong>29 December 2026.</strong> That version replaced the one dated 26 December. No
+result changed. Some statements were wrong or could not be traced to a
 source. The paper said that the cold-wave functions follow the ET-SCI, whose
 cold-wave indices rest on the Excess Cold Factor. It described a
 heatwave variant that needs both maximum and minimum temperature to
@@ -3034,6 +3063,9 @@ R. G. Allen, L. S. Pereira, D. Raes and M. Smith. Crop evapotranspiration: Guide
 </div>
 <div id="ref-amerine1944composition" class="csl-entry" role="listitem">
 M. A. Amerine and A. J. Winkler. Composition and quality of musts and wines of <span>California</span> grapes. <em>Hilgardia</em>, 15(6): 493–675, 1944. DOI <a href="https://doi.org/10.3733/hilg.v15n06p493">10.3733/hilg.v15n06p493</a>.
+</div>
+<div id="ref-climpact2026guide" class="csl-entry" role="listitem">
+Climpact. Climpact user guide, appendix <span>D</span>: Heatwave calculations. 2026. URL <a href="https://github.com/ARCCSS-extremes/climpact/blob/master/www/user_guide/Climpact_user_guide.md">https://github.com/ARCCSS-extremes/climpact/blob/master/www/user_guide/Climpact_user_guide.md</a>. Version of 18 September 2026.
 </div>
 <div id="ref-donat2013hadex" class="csl-entry" role="listitem">
 M. G. Donat, L. V. Alexander, H. Yang, I. Durre, R. Vose, R. J. H. Dunn, K. M. Willett, E. Aguilar, M. Brunet, J. Caesar, et al. Updated analyses of temperature and precipitation extreme indices since the beginning of the twentieth century: The <span>HadEX2</span> dataset. <em>Journal of Geophysical Research: Atmospheres</em>, 118(5): 2098–2118, 2013. DOI <a href="https://doi.org/10.1002/jgrd.50150">10.1002/jgrd.50150</a>.

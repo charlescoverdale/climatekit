@@ -1,4 +1,4 @@
-\begin{thebibliography}{22}
+\begin{thebibliography}{23}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -21,6 +21,12 @@ M.~A. Amerine and A.~J. Winkler.
 \newblock Composition and quality of musts and wines of {California} grapes.
 \newblock \emph{Hilgardia}, 15\penalty0 (6):\penalty0 493--675, 1944.
 \newblock \doi{10.3733/hilg.v15n06p493}.
+
+\bibitem[{Climpact}(2026)]{climpact2026guide}
+{Climpact}.
+\newblock Climpact user guide, appendix {D}: Heatwave calculations, 2026.
+\newblock URL \url{https://github.com/ARCCSS-extremes/climpact/blob/master/www/user_guide/Climpact_user_guide.md}.
+\newblock Version of 18 September 2026.
 
 \bibitem[Donat et~al.(2013)Donat, Alexander, Yang, Durre, Vose, Dunn, Willett, Aguilar, Brunet, Caesar, Hewitson, Jack, Klein~Tank, Kruger, Marengo, Peterson, Renom, Oria~Rojas, Rusticucci, Salinger, Elrayah, Sekele, Srivastava, Trewin, Villarroel, Vincent, Zhai, Zhang, and Kitching]{donat2013hadex}
 M.~G. Donat, L.~V. Alexander, H.~Yang, I.~Durre, R.~Vose, R.~J.~H. Dunn, K.~M. Willett, E.~Aguilar, M.~Brunet, J.~Caesar, B.~Hewitson, C.~Jack, A.~M.~G. Klein~Tank, A.~C. Kruger, J.~Marengo, T.~C. Peterson, M.~Renom, C.~Oria~Rojas, M.~Rusticucci, J.~Salinger, A.~S. Elrayah, S.~S. Sekele, A.~K. Srivastava, B.~Trewin, C.~Villarroel, L.~A. Vincent, P.~Zhai, X.~Zhang, and S.~Kitching.
