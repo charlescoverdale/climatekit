@@ -24,8 +24,8 @@ list the same letters mean consecutive wet days: ask for `"wet_days"`.
 * `ck_pet_pm()` no longer lets the sky warm the ground on very dark days. FAO-56 gives
   the ratio that stands for cloud a range of about 0.33 to 1, and only the upper limit
   was applied. **Results change** for dark days: a polar night at 70 degrees north, from
-  -5 to 0 degrees C, had 0.52 mm of evaporation and now has 0.24. In 75 years at Central
-  Park the yearly total moves by 0.1 mm.
+  -5 to 0 degrees C, had 0.52 mm of evaporation and now has 0.22. In 75 years at Central
+  Park the yearly total falls by 0.3 mm on average.
 
 * `?ck_ehf` says that the daily mean uses the minimum of the same date, as climpact does,
   where Nairn and Fawcett use the night after.
