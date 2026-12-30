@@ -11,7 +11,7 @@ abstract: >
   duration), precipitation (PRCPTOT, RX1day, RX5day, SDII, R10mm,
   R20mm, Rnnmm, CDD, CWD, R95p, R99p), drought (SPI, SPEI, PET),
   agroclimatic (Huglin, Winkler, Branas, frost dates), and comfort
-  (wind chill, heat index, humidex, fire danger). Pure R, no API
+  (wind chill, heat index, humidex). Pure R, no API
   calls, tidy data-frame outputs.
 authors:
   - family-names: Coverdale

@@ -452,6 +452,7 @@ ck_tn90p <- function(tmin, dates, ref_start = 1961L, ref_end = 1990L,
 #' tavg_sh <- 12 + 10 * cos(2 * pi * (doy - 15) / 365)
 #' ck_growing_season(tavg_sh, dates_sh, lat = -35)
 ck_growing_season <- function(tavg, dates, lat = 50) {
+  if (missing(lat)) say_north()
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
   validate_lat(lat)

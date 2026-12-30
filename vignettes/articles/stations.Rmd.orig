@@ -499,6 +499,9 @@ but `r words(since)` of its ten worst for heatwaves. The worst was `r worst$summ
 January 2009 the airport passed 40°C on `r words(run40)` days running, peaking at
 `r sprintf("%.1f", peak09$tmax)`°C; a week later came the Black Saturday
 fires in Victoria. `r worst$summer[2]`, `r worst$year[1] - worst$year[2]` summers earlier, was almost as bad.
+`ck_ehf()` averages the maximum and minimum of the same date. Nairn and Fawcett
+use the minimum of the night after, and with that 1988-89 comes third, behind 2013-14:
+`?ck_ehf` says how to do it their way.
 
 The hottest single day is a different question. That was
 `r trimws(format(hottest$date, "%e %B %Y"))`, at `r sprintf("%.1f", hottest$tmax)`°C, in a summer

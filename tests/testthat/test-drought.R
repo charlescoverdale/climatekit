@@ -417,3 +417,29 @@ test_that("Pearson III tails are near nominal in 40-year records", {
   expect_gt(mean(z <= -2), 0.018)
   expect_lt(mean(z >= 2), 0.023)
 })
+
+test_that("the sky does not warm the ground on dark days", {
+  # Polar night at 70 N, worked by hand from FAO-56 Eq. 6 with Rs = 0 and the ratio
+  # for dense cloud, 0.33: Rnl = sigma * mean(T^4) * (0.34 - 0.14 * sqrt(ea)) * 0.0955
+  tmin <- -5; tmax <- 0; tmean <- -2.5
+  e0 <- function(t) 0.6108 * exp(17.27 * t / (t + 237.3))
+  rnl <- 4.903e-9 * (273.16^4 + 268.16^4) / 2 * (0.34 - 0.14 * sqrt(e0(tmin))) * (1.35 * 0.33 - 0.35)
+  expect_gt(rnl, 0)
+  delta <- 4098 * e0(tmean) / (tmean + 237.3)^2
+  gamma <- 0.000665 * 101.3
+  wanted <- (0.408 * delta * -rnl + gamma * 900 / (tmean + 273) * 2 * ((e0(tmin) + e0(tmax)) / 2 - e0(tmin))) /
+    (delta + gamma * (1 + 0.34 * 2))
+  got <- ck_pet_pm(tmin, tmax, lat = 70, dates = as.Date("2024-01-15"))
+  expect_equal(got$value, wanted, tolerance = 1e-3)
+  # A dark winter day in London with measured radiation. Without the limit: 0.47
+  dark <- ck_pet_pm(7, 9, lat = 51.5, dates = as.Date("2024-01-15"), rs = 0.4)
+  expect_lt(dark$value, 0.2)
+})
+
+test_that("functions that need the hemisphere say which one they take", {
+  rlang::reset_message_verbosity("climatekit_north")
+  dates <- seq(as.Date("2020-01-01"), as.Date("2020-12-31"), by = "day")
+  tavg <- 10 - 10 * cos(2 * pi * seq_along(dates) / 366)
+  expect_message(ck_winkler(tavg, dates), "northern hemisphere")
+  expect_no_message(ck_winkler(tavg, dates, lat = -34))
+})

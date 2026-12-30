@@ -50,6 +50,12 @@ and Fawcett (2013) label the same three days by the first of them, so
 their dates are two days earlier. Their reference period is 1971 to
 2000; the default here is 1961 to 1990.
 
+The mean temperature of a day is that of its maximum and its minimum, as in
+climpact. Nairn and Fawcett average the maximum with the minimum of the night after
+it, which Australian records date to the next day. For that, pass
+\code{tmin = c(tmin[-1], NA)} with one row for every day. At Adelaide Airport the yearly
+sum is then 6 percent lower on average.
+
 Three annual summaries are exposed via the \code{stat} argument:
 \itemize{
 \item \code{"max"} (default): peak EHF in the year. Strongest

@@ -468,8 +468,11 @@ ck_pet_pm <- function(tmin, tmax, lat, dates,
     rs_calc <- rs
   }
 
-  # Cap rs/rso at 1 to keep the longwave correction term sensible
-  ratio <- pmin(rs_calc / pmax(rso, 1e-6), 1)
+  # The ratio stands for cloud in Eq. 39. FAO-56 limits it to 1 there, and gives its
+  # range as about 0.33 (dense cloud) to 1 (chapter 3, "Relative shortwave
+  # radiation"). Below 0.26 the term would be negative: the sky would warm the ground,
+  # most of all in the polar night, when both parts of the ratio are zero
+  ratio <- pmin(pmax(rs_calc / pmax(rso, 1e-6), 0.33), 1)
 
   # Net shortwave radiation (MJ/m^2/day, FAO-56 Eq. 38)
   rns <- (1 - albedo) * rs_calc

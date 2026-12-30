@@ -82,7 +82,7 @@ archiving left. 45 seconds.
 
 ## What climatekit offers
 
-1. **Coverage**: 47 index functions. All 27 ETCCDI core indices (with the Zhang et al.\ in-base bootstrap), ET-SCI heatwaves, the Excess Heat Factor, SPI and SPEI, potential evapotranspiration, agroclimatic and comfort indices
+1. **Coverage**: 47 index functions. All 27 ETCCDI core indices (with the Zhang et al.\ in-base bootstrap as an option), ET-SCI heatwaves, the Excess Heat Factor, SPI and SPEI, potential evapotranspiration, agroclimatic and comfort indices
 2. **Interface**: monthly, seasonal and annual indices share one four-column tidy schema, so outputs compose with `rbind()`; `ck_apply_grid()` runs an index of one variable over a gridded raster
 3. **Provenance**: pure R, no API calls; over 300 tests, one set of which works each index out again from its definition
 

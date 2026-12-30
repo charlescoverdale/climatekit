@@ -113,6 +113,7 @@ ck_huglin <- function(tmin, tmax, dates, lat) {
 #' tavg <- rnorm(length(dates), mean = 18, sd = 4)
 #' ck_winkler(tavg, dates)
 ck_winkler <- function(tavg, dates, lat = 50) {
+  if (missing(lat)) say_north()
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(tavg))
   validate_lat(lat)
@@ -175,6 +176,7 @@ ck_winkler <- function(tavg, dates, lat = 50) {
 #' precip <- rgamma(length(dates), shape = 0.5, rate = 0.2)
 #' ck_branas(precip, tavg, dates)
 ck_branas <- function(precip, tavg, dates, lat = 50) {
+  if (missing(lat)) say_north()
   validate_precip(precip, "precip")
   validate_temperature(tavg, "tavg")
   validate_dates(dates, length(precip))
@@ -251,6 +253,7 @@ ck_branas <- function(precip, tavg, dates, lat = 50) {
 #' tmin <- 4 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_first_frost(tmin, dates)
 ck_first_frost <- function(tmin, dates, lat = 50) {
+  if (missing(lat)) say_north()
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   validate_lat(lat)
@@ -314,6 +317,7 @@ ck_first_frost <- function(tmin, dates, lat = 50) {
 #' tmin <- 4 + 8 * season + rnorm(length(dates), sd = 3)
 #' ck_last_frost(tmin, dates)
 ck_last_frost <- function(tmin, dates, lat = 50) {
+  if (missing(lat)) say_north()
   validate_temperature(tmin, "tmin")
   validate_dates(dates, length(tmin))
   validate_lat(lat)

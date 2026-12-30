@@ -150,6 +150,15 @@ validate_tmin_tmax <- function(tmin, tmax) {
   invisible(TRUE)
 }
 
+#' Say which hemisphere is taken when `lat` is left out
+#' @noRd
+say_north <- function() {
+  cli::cli_inform(
+    c("i" = "Taking the seasons of the northern hemisphere. Set {.arg lat} for a place in the south."),
+    .frequency = "once", .frequency_id = "climatekit_north"
+  )
+}
+
 #' Validate dates vector
 #' @noRd
 validate_dates <- function(dates, n) {

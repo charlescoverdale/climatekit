@@ -1,4 +1,5 @@
-# Excess Heat Factor (EHF) following Nairn & Fawcett (2013).
+# Excess Heat Factor (EHF) of Nairn & Fawcett (2013), with the minimum of the
+# same date, as in climpact. Theirs is the minimum that follows the maximum.
 #
 # EHF combines a "significance" component (excess of recent 3-day mean
 # daily temperature over the long-run 95th percentile from a reference
@@ -94,6 +95,12 @@
 #' and Fawcett (2013) label the same three days by the first of them, so
 #' their dates are two days earlier. Their reference period is 1971 to
 #' 2000; the default here is 1961 to 1990.
+#'
+#' The mean temperature of a day is that of its maximum and its minimum, as in
+#' climpact. Nairn and Fawcett average the maximum with the minimum of the night after
+#' it, which Australian records date to the next day. For that, pass
+#' `tmin = c(tmin[-1], NA)` with one row for every day. At Adelaide Airport the yearly
+#' sum is then 6 percent lower on average.
 #'
 #' Three annual summaries are exposed via the `stat` argument:
 #' \itemize{
