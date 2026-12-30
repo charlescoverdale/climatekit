@@ -54,6 +54,12 @@
 <p><code>ck_compute(data, "cwd")</code> is now an error. It gave cold-wave duration, and in the ETCCDI list the same letters mean consecutive wet days: ask for <code>"wet_days"</code>.</p>
 </div>
 <div class="section level3">
+<h3 id="corrections-from-the-last-check-development-version">Corrections from the last check<a class="anchor" aria-label="anchor" href="#corrections-from-the-last-check-development-version"></a></h3>
+<ul><li><p><code><a href="../reference/ck_pet_pm.html">ck_pet_pm()</a></code> no longer lets the sky warm the ground on very dark days. FAO-56 gives the ratio that stands for cloud a range of about 0.33 to 1, and only the upper limit was applied. <strong>Results change</strong> for dark days: a polar night at 70 degrees north, from -5 to 0 degrees C, had 0.52 mm of evaporation and now has 0.22. In 75 years at Central Park the yearly total falls by 0.3 mm on average.</p></li>
+<li><p><code><a href="../reference/ck_ehf.html">?ck_ehf</a></code> says that the daily mean uses the minimum of the same date, as climpact does, where Nairn and Fawcett use the night after.</p></li>
+<li><p><code><a href="../reference/ck_winkler.html">ck_winkler()</a></code>, <code><a href="../reference/ck_branas.html">ck_branas()</a></code>, <code><a href="../reference/ck_first_frost.html">ck_first_frost()</a></code>, <code><a href="../reference/ck_last_frost.html">ck_last_frost()</a></code> and <code><a href="../reference/ck_growing_season.html">ck_growing_season()</a></code> say once per session that they take the northern hemisphere if <code>lat</code> is left out.</p></li>
+</ul></div>
+<div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <p>These come from checking every exported function against independent calculations. Each fault was also in 0.2.4 unless the entry says otherwise.</p>
 <div class="section level4">

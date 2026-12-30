@@ -221,6 +221,12 @@ worst for heatwaves. The worst was 2008-09. In late January 2009 the
 airport passed 40°C on four days running, peaking at 44.0°C; a week
 later came the Black Saturday fires in Victoria. 1988-89, 20 summers
 earlier, was almost as bad.
+[`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+averages the maximum and minimum of the same date. Nairn and Fawcett use
+the minimum of the night after, and with that 1988-89 comes third,
+behind 2013-14:
+[`?ck_ehf`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+says how to do it their way.
 
 The hottest single day is a different question. That was 24 January
 2019, at 45.8°C, in a summer that ranks only 18th for its heatwaves.

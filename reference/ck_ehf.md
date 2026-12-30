@@ -64,6 +64,14 @@ and Fawcett (2013) label the same three days by the first of them, so
 their dates are two days earlier. Their reference period is 1971 to
 2000; the default here is 1961 to 1990.
 
+The mean temperature of a day is that of its maximum and its minimum, as
+in climpact. Nairn and Fawcett average the maximum with the minimum of
+the night after it, which Australian records date to the next day. For
+that, pass `tmin = pmin(c(tmin[-1], NA), tmax)` with one row for every
+day. The [`pmin()`](https://rdrr.io/r/base/Extremes.html) is for the
+rare night that is warmer than the day before it. At Adelaide Airport
+the yearly sum is then 6 percent lower on average.
+
 Three annual summaries are exposed via the `stat` argument:
 
 - `"max"` (default): peak EHF in the year. Strongest single-day

@@ -74,6 +74,9 @@ set.seed(42)
 tavg <- rnorm(length(dates), mean = 12, sd = 3)
 precip <- rgamma(length(dates), shape = 0.5, rate = 0.2)
 ck_branas(precip, tavg, dates)
+#> ℹ Taking the seasons of the northern hemisphere. Set `lat` for a place in the
+#>   south.
+#> This message is displayed once per session.
 #>       period    value  index  unit
 #> 1 2024-01-01 4246.801 branas mm·°C
 ```

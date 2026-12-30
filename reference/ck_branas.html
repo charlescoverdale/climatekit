@@ -124,6 +124,9 @@ cannot be fitted.</p>
 <span class="r-in"><span><span class="va">tavg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fl">12</span>, sd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">precip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span>, shape <span class="op">=</span> <span class="fl">0.5</span>, rate <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ck_branas</span><span class="op">(</span><span class="va">precip</span>, <span class="va">tavg</span>, <span class="va">dates</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Taking the seasons of the northern hemisphere. Set `lat` for a place in the</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   south.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">This message is displayed once per session.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       period    value  index  unit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 2024-01-01 4246.801 branas mm·°C</span>
 </code></pre></div>

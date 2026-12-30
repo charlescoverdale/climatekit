@@ -112,6 +112,12 @@ heatwave season, so a southern summer is not split at 31 December;
 and Fawcett (2013) label the same three days by the first of them, so
 their dates are two days earlier. Their reference period is 1971 to
 2000; the default here is 1961 to 1990.</p>
+<p>The mean temperature of a day is that of its maximum and its minimum, as in
+climpact. Nairn and Fawcett average the maximum with the minimum of the night after
+it, which Australian records date to the next day. For that, pass
+<code>tmin = pmin(c(tmin[-1], NA), tmax)</code> with one row for every day. The <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin()</a></code> is for
+the rare night that is warmer than the day before it. At Adelaide Airport the yearly
+sum is then 6 percent lower on average.</p>
 <p>Three annual summaries are exposed via the <code>stat</code> argument:</p><ul><li><p><code>"max"</code> (default): peak EHF in the year. Strongest
 single-day intensity.</p></li>
 <li><p><code>"n_positive"</code>: count of days with <code>EHF &gt; 0</code>. This is

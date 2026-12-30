@@ -24,6 +24,29 @@ record, so it mostly counted long runs of summer days.
 and in the ETCCDI list the same letters mean consecutive wet days: ask
 for `"wet_days"`.
 
+### Corrections from the last check
+
+- [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.md)
+  no longer lets the sky warm the ground on very dark days. FAO-56 gives
+  the ratio that stands for cloud a range of about 0.33 to 1, and only
+  the upper limit was applied. **Results change** for dark days: a polar
+  night at 70 degrees north, from -5 to 0 degrees C, had 0.52 mm of
+  evaporation and now has 0.22. In 75 years at Central Park the yearly
+  total falls by 0.3 mm on average.
+
+- [`?ck_ehf`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
+  says that the daily mean uses the minimum of the same date, as
+  climpact does, where Nairn and Fawcett use the night after.
+
+- [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.md),
+  [`ck_branas()`](https://charlescoverdale.github.io/climatekit/reference/ck_branas.md),
+  [`ck_first_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_first_frost.md),
+  [`ck_last_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_last_frost.md)
+  and
+  [`ck_growing_season()`](https://charlescoverdale.github.io/climatekit/reference/ck_growing_season.md)
+  say once per session that they take the northern hemisphere if `lat`
+  is left out.
+
 ### Bug fixes
 
 These come from checking every exported function against independent
