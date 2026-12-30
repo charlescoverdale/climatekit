@@ -73,16 +73,17 @@ day.
 
 ``` r
 
-install.packages("climatekit")
-
-# Or install the development version from GitHub
+# The version this page describes
 # install.packages("pak")
 pak::pak("charlescoverdale/climatekit")
+
+# The version on CRAN
+install.packages("climatekit")
 ```
 
-This page describes the development version. The heatwave counts and
-some other results differ from version 0.2.4 on CRAN: see the [change
-log](https://charlescoverdale.github.io/climatekit/news/).
+The examples on this page need the version on GitHub. Its heatwave
+counts and some other results differ from version 0.2.4 on CRAN: see the
+[change log](https://charlescoverdale.github.io/climatekit/news/).
 
 ## Examples
 
