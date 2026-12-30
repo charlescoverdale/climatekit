@@ -113,43 +113,11 @@ ck_branas(precip, tavg, dates)
 
 ---
 
-## `ck_browse()`
-
-**Browse the climatekit Index Catalogue**
-
-Filter the comprehensive climatekit index catalogue (see `ck_catalogue()`) by sector, applicable standard (ETCCDI / ET-SCI / agroclimatic / comfort / drought / energy), or a free-text search across the function name, full name, and ETCCDI code.
-
-**Usage**
-
-```r
-ck_browse(sector = NULL, standard = NULL, search = NULL)
-```
-
-**Arguments**
-
-- `sector`: Character (length 1) or `NULL`. Filter to indices tagged with this sector. Common values: `"agriculture"`, `"health"`, `"water"`, `"energy"`. `NULL` (default) returns all rows.
-- `standard`: Character (length 1) or `NULL`. Filter to indices under this standard: `"ETCCDI"`, `"ET-SCI"`, `"agroclimatic"`, `"comfort"`, `"drought"` or `"energy"`. `NULL` (default) returns all rows.
-- `search`: Character (length 1) or `NULL`. Free-text search; rows are kept where the term appears (case-insensitive) in the function name, the full name, or the ETCCDI code.
-
-**Returns**
-
-The catalogue, filtered to matching rows. Same column structure as `ck_catalogue()`.
-
-**Example**
-
-```r
-ck_browse(standard = "ETCCDI")
-ck_browse(sector = "agriculture")
-ck_browse(search = "heat")
-```
-
----
-
 ## `ck_catalogue()`
 
 **climatekit Index Catalogue**
 
-Returns the complete catalogue of climate indices implemented by `climatekit`, with one row per ck_* function and columns covering the canonical short code (where applicable), the full name, the index family, the relevant sector, the unit, the source standard, and the principal citation key.
+Returns the complete catalogue of climate indices implemented by `climatekit`, with one row per ck_* function and columns covering the canonical short code (where applicable), the full name, the index family, the relevant sector, the unit, the source standard and where the index comes from.
 
 **Usage**
 
@@ -159,7 +127,7 @@ ck_catalogue()
 
 **Returns**
 
-A data frame with columns `ck_function`, `code`, `name`, `category`, `sector`, `unit`, `standard`, and `citation_key`.
+A data frame with columns `ck_function`, `code`, `name`, `category`, `sector`, `unit`, `standard`, `citation_key` and `reference`, a short form of the source. `sector` is `"agriculture"`, `"energy"`, `"health"`, `"water"` or `NA`.
 
 **Example**
 
@@ -168,6 +136,8 @@ tab <- ck_catalogue()
 head(tab)
 # Tally indices by standard:
 table(tab$standard)
+# The indices for one use:
+subset(tab, sector == "health", c(ck_function, name))
 ```
 
 ---
@@ -239,37 +209,6 @@ d <- data.frame(
     rnorm(length(dates), sd = 3)
 )
 ck_compute(d, "frost_days")
-```
-
----
-
-## `ck_convert_temp()`
-
-**Convert Temperature Units**
-
-Convert between Celsius, Fahrenheit, and Kelvin.
-
-**Usage**
-
-```r
-ck_convert_temp(x, from, to)
-```
-
-**Arguments**
-
-- `x`: Numeric vector of temperatures.
-- `from`: Character. Source unit: `"C"`, `"F"`, or `"K"`.
-- `to`: Character. Target unit: `"C"`, `"F"`, or `"K"`.
-
-**Returns**
-
-Numeric vector of converted temperatures.
-
-**Example**
-
-```r
-ck_convert_temp(c(0, 100), from = "C", to = "F")
-ck_convert_temp(32, from = "F", to = "C")
 ```
 
 ---
@@ -1206,34 +1145,6 @@ ck_max_5day_precip(precip, dates)
 
 ---
 
-## `ck_metadata()`
-
-**Get Metadata for a Climate Index**
-
-Returns metadata (unit, category, description, reference) for a named climate index.
-
-**Usage**
-
-```r
-ck_metadata(index)
-```
-
-**Arguments**
-
-- `index`: Character string. The index name (e.g. `"frost_days"`). Use `ck_available()` to see valid names.
-
-**Returns**
-
-A list with elements `index`, `category`, `unit`, `description`, and `reference`.
-
-**Example**
-
-```r
-ck_metadata("frost_days")
-```
-
----
-
 ## `ck_pet()`
 
 **Potential Evapotranspiration (Hargreaves Method)**
@@ -2129,31 +2040,6 @@ dates <- seq(as.Date("1961-01-01"), as.Date("1991-12-31"), by = "day")
 tmax <- 15 + 10 * sin(2 * pi * as.integer(format(dates, "%j")) / 365) +
         rnorm(length(dates))
 tail(ck_wsdi(tmax, dates))
-```
-
----
-
-## `clear_cache()`
-
-**Clear Cache (Deprecated)**
-
-Deprecated in v0.2.1 and scheduled for removal in v0.4.0. `climatekit` performs no I/O and never writes a cache, so this function has never had anything to clear. It remains only so that existing scripts keep running.
-
-**Usage**
-
-```r
-clear_cache()
-```
-
-**Returns**
-
-Invisibly returns `FALSE`. Prior to v0.2.1 this returned `TRUE` when a directory set through `options(climatekit.cache_dir = ...)` contained files, which only ever happened if something outside `climatekit` had written there.
-
-**Example**
-
-```r
-# Deprecated: this warns and does nothing.
-suppressWarnings(clear_cache())
 ```
 
 ---

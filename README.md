@@ -219,8 +219,9 @@ subset(all, period == "2024-01-01")
 #> 450 2024-01-01    93 max_1day_precip   mm
 ```
 
-`ck_available()` lists all 47 names, and `ck_browse("health")` picks out
-those for one use.
+`ck_available()` lists all 47 names, and
+`subset(ck_catalogue(), sector == "health")` picks out those for one
+use.
 
 ## Functions
 
@@ -277,12 +278,11 @@ those for one use.
 
 | Function | Description |
 |----|----|
-| `ck_available()`, `ck_metadata()` | Every index by name, with its unit and meaning |
-| `ck_browse()`, `ck_catalogue()` | The catalogue, whole or for one use or standard |
+| `ck_available()` | Every index by name, with its unit and meaning |
+| `ck_catalogue()` | Every index with its code, use, standard and source |
 | `ck_etccdi_27()` | The 27 ETCCDI codes and the function for each |
 | `ck_compute()` | Compute an index by name |
 | `ck_apply_grid()`, `ck_from_netcdf()` | Run an index of one variable over a grid, and read a netCDF file |
-| `ck_convert_temp()` | Celsius, Fahrenheit and Kelvin |
 
 ### Good to know
 
@@ -298,8 +298,6 @@ those for one use.
 - **South of the equator**, give a negative `lat` to the heatwave,
   frost, growing-season and wine functions, and `season = "july_june"`
   to `ck_ehf()`
-- **`clear_cache()` does nothing** and will be removed: the package
-  saves no files
 
 ## Academic references
 

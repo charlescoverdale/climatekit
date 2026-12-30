@@ -11,11 +11,9 @@ Version: 0.2.4.9000. License: MIT.
 - [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.html): Apply a climatekit Index Function Over a SpatRaster
 - [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.html): List All Available Climate Indices
 - [`ck_branas()`](https://charlescoverdale.github.io/climatekit/reference/ck_branas.html): Branas Hydrothermal Index
-- [`ck_browse()`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.html): Browse the climatekit Index Catalogue
 - [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.html): climatekit Index Catalogue
 - [`ck_completeness()`](https://charlescoverdale.github.io/climatekit/reference/ck_completeness.html): Data completeness by period
 - [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.html): Compute a Climate Index by Name
-- [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.html): Convert Temperature Units
 - [`ck_cooling_degree_days()`](https://charlescoverdale.github.io/climatekit/reference/ck_cooling_degree_days.html): Cooling Degree Days
 - [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.html): Cold Spell Duration Index (CSDI)
 - [`ck_diurnal_range()`](https://charlescoverdale.github.io/climatekit/reference/ck_diurnal_range.html): Diurnal Temperature Range
@@ -41,7 +39,6 @@ Version: 0.2.4.9000. License: MIT.
 - [`ck_last_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_last_frost.html): Last Frost Date
 - [`ck_max_1day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_1day_precip.html): Maximum 1-Day Precipitation
 - [`ck_max_5day_precip()`](https://charlescoverdale.github.io/climatekit/reference/ck_max_5day_precip.html): Maximum 5-Day Precipitation
-- [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.html): Get Metadata for a Climate Index
 - [`ck_pet()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet.html): Potential Evapotranspiration (Hargreaves Method)
 - [`ck_pet_pm()`](https://charlescoverdale.github.io/climatekit/reference/ck_pet_pm.html): Reference Evapotranspiration (FAO-56 Penman-Monteith)
 - [`ck_precip_intensity()`](https://charlescoverdale.github.io/climatekit/reference/ck_precip_intensity.html): Precipitation Intensity (SDII)
@@ -66,7 +63,6 @@ Version: 0.2.4.9000. License: MIT.
 - [`ck_wind_chill()`](https://charlescoverdale.github.io/climatekit/reference/ck_wind_chill.html): Wind Chill Temperature
 - [`ck_winkler()`](https://charlescoverdale.github.io/climatekit/reference/ck_winkler.html): Winkler Index
 - [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.html): Warm Spell Duration Index (WSDI)
-- [`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.html): Clear Cache (Deprecated)
 
 ## Guides
 

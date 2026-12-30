@@ -43,7 +43,6 @@ reference:
       - ck_diurnal_range
       - ck_first_frost
       - ck_last_frost
-      - ck_convert_temp
 
   - title: "Precipitation"
     desc: "Rainfall and drought indices"
@@ -99,15 +98,8 @@ reference:
     contents:
       - ck_compute
       - ck_available
-      - ck_metadata
       - ck_etccdi_27
       - ck_catalogue
-      - ck_browse
-
-  - title: "Deprecated"
-    desc: "Kept so existing scripts keep running; scheduled for removal"
-    contents:
-      - clear_cache
 
   - title: "Package"
     contents:

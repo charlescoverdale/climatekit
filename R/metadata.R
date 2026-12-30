@@ -21,42 +21,6 @@ ck_available <- function() {
   )
 }
 
-#' Get Metadata for a Climate Index
-#'
-#' Returns metadata (unit, category, description, reference) for a named
-#' climate index.
-#'
-#' @param index Character string. The index name (e.g. `"frost_days"`).
-#'   Use [ck_available()] to see valid names.
-#'
-#' @return A list with elements `index`, `category`, `unit`, `description`,
-#'   and `reference`.
-#'
-#' @export
-#' @examples
-#' ck_metadata("frost_days")
-ck_metadata <- function(index) {
-  if (!is.character(index) || length(index) != 1) {
-    cli::cli_abort("{.arg index} must be a single character string.")
-  }
-  index <- .ck_resolve_index(index)
-  d <- .ck_index_df()
-  pos <- match(index, d$index)
-  if (is.na(pos)) {
-    cli::cli_abort(
-      c("Unknown index {.val {index}}.",
-        "i" = "Run {.fn ck_available} to see valid index names.")
-    )
-  }
-  list(
-    index = d$index[pos],
-    category = d$category[pos],
-    unit = d$unit[pos],
-    description = d$description[pos],
-    reference = d$reference[pos]
-  )
-}
-
 #' Canonical ETCCDI 27 Indices
 #'
 #' Returns the 27 canonical Expert Team on Climate Change Detection and
@@ -212,78 +176,18 @@ ck_etccdi_27 <- function() {
   )
 }
 
-#' Browse the climatekit Index Catalogue
-#'
-#' Filter the comprehensive climatekit index catalogue (see
-#' [ck_catalogue()]) by sector, applicable standard (ETCCDI / ET-SCI /
-#' agroclimatic / comfort / drought / energy), or a free-text search
-#' across the function name, full name, and ETCCDI code.
-#'
-#' @param sector Character (length 1) or `NULL`. Filter to indices tagged
-#'   with this sector. Common values: `"agriculture"`, `"health"`,
-#'   `"water"`, `"energy"`. `NULL` (default) returns all rows.
-#' @param standard Character (length 1) or `NULL`. Filter to indices
-#'   under this standard: `"ETCCDI"`, `"ET-SCI"`, `"agroclimatic"`,
-#'   `"comfort"`, `"drought"` or `"energy"`. `NULL` (default) returns
-#'   all rows.
-#' @param search Character (length 1) or `NULL`. Free-text search; rows
-#'   are kept where the term appears (case-insensitive) in the function
-#'   name, the full name, or the ETCCDI code.
-#'
-#' @return The catalogue, filtered to matching rows. Same column structure
-#'   as [ck_catalogue()].
-#'
-#' @export
-#' @examples
-#' ck_browse(standard = "ETCCDI")
-#' ck_browse(sector = "agriculture")
-#' ck_browse(search = "heat")
-ck_browse <- function(sector = NULL, standard = NULL, search = NULL) {
-  cat <- ck_catalogue()
-
-  if (!is.null(sector)) {
-    if (!is.character(sector) || length(sector) != 1L) {
-      cli::cli_abort("{.arg sector} must be a single character string or NULL.")
-    }
-    keep <- !is.na(cat$sector) & cat$sector == sector
-    cat <- cat[keep, , drop = FALSE]
-  }
-
-  if (!is.null(standard)) {
-    if (!is.character(standard) || length(standard) != 1L) {
-      cli::cli_abort("{.arg standard} must be a single character string or NULL.")
-    }
-    cat <- cat[cat$standard == standard, , drop = FALSE]
-  }
-
-  if (!is.null(search)) {
-    if (!is.character(search) || length(search) != 1L) {
-      cli::cli_abort("{.arg search} must be a single character string or NULL.")
-    }
-    pat <- tolower(search)
-    in_fn   <- grepl(pat, tolower(cat$ck_function), fixed = TRUE)
-    in_name <- grepl(pat, tolower(cat$name),        fixed = TRUE)
-    in_code <- grepl(pat, tolower(cat$code),        fixed = TRUE)
-    in_code[is.na(in_code)] <- FALSE
-    cat <- cat[in_fn | in_name | in_code, , drop = FALSE]
-  }
-
-  rownames(cat) <- NULL
-  cat
-}
-
 #' climatekit Index Catalogue
 #'
 #' Returns the complete catalogue of climate indices implemented by
 #' `climatekit`, with one row per `ck_*` function and columns covering
 #' the canonical short code (where applicable), the full name, the
-#' index family, the relevant sector, the unit, the source standard,
-#' and the principal citation key.
-#'
-#' Use [ck_browse()] to filter by sector or standard.
+#' index family, the relevant sector, the unit, the source standard and
+#' where the index comes from.
 #'
 #' @return A data frame with columns `ck_function`, `code`, `name`,
-#'   `category`, `sector`, `unit`, `standard`, and `citation_key`.
+#'   `category`, `sector`, `unit`, `standard`, `citation_key` and
+#'   `reference`, a short form of the source. `sector` is `"agriculture"`,
+#'   `"energy"`, `"health"`, `"water"` or `NA`.
 #'
 #' @export
 #' @examples
@@ -291,6 +195,8 @@ ck_browse <- function(sector = NULL, standard = NULL, search = NULL) {
 #' head(tab)
 #' # Tally indices by standard:
 #' table(tab$standard)
+#' # The indices for one use:
+#' subset(tab, sector == "health", c(ck_function, name))
 ck_catalogue <- function() {
   d <- .ck_index_df()
   data.frame(
@@ -302,6 +208,7 @@ ck_catalogue <- function() {
     unit         = d$unit,
     standard     = d$standard,
     citation_key = d$citation_key,
+    reference    = d$reference,
     stringsAsFactors = FALSE,
     row.names = NULL
   )

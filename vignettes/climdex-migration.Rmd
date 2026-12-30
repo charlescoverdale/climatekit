@@ -137,7 +137,7 @@ On the daily record of Central Park in New York, 1950 to 2024, the 27 indices ag
 ## See also
 
 - `?ck_etccdi_27`: the 27 ETCCDI codes and the function for each.
-- `?ck_catalogue` and `?ck_browse`: every index in the package, whole or filtered.
+- `?ck_catalogue`: every index in the package.
 - Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding inhomogeneity in percentile-based indices of temperature extremes. *Journal of Climate*, 18(11), 1641-1651. [doi:10.1175/JCLI3366.1](https://doi.org/10.1175/JCLI3366.1).
 - Alexander, L. V. et al. (2006). Global observed changes in daily climate extremes of temperature and precipitation. *Journal of Geophysical Research: Atmospheres*, 111(D5). [doi:10.1029/2005JD006290](https://doi.org/10.1029/2005JD006290).
 - Zhang, X. et al. (2011). Indices for monitoring changes in extremes based on daily temperature and precipitation data. *WIREs Climate Change*, 2(6), 851-870. [doi:10.1002/wcc.147](https://doi.org/10.1002/wcc.147).

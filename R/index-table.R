@@ -1,15 +1,14 @@
 # Single source of truth for the climatekit index table.
 #
 # Every public view of "what indices exist" is derived from `.ck_index_table()`:
-# `ck_available()` and `ck_metadata()` (the discovery layer), `ck_catalogue()`
-# and `ck_browse()` (the catalogue layer), and the `ck_compute()` dispatch.
+# `ck_available()`, `ck_catalogue()` and the `ck_compute()` dispatch.
 # Before v0.2.1 these were three hand-maintained lists that had drifted apart,
 # so the v0.2.0 heatwave, EHF and FAO-56 additions were reachable
-# through `ck_compute()` but invisible to `ck_available()` and `ck_metadata()`.
-# Add a new index here and all four views pick it up.
+# through `ck_compute()` but invisible to `ck_available()`.
+# Add a new index here and all three views pick it up.
 #
 # Columns:
-#   index        short name used by ck_compute() and ck_metadata()
+#   index        short name used by ck_compute()
 #   ck_function  exported function that computes it
 #   code         ETCCDI / ET-SCI code, NA where the index has none
 #   name         full human-readable name
@@ -20,7 +19,7 @@
 #   citation_key BibTeX key for the defining reference
 #   args         comma-separated data columns ck_compute() requires
 #   description  one-line description, shown by ck_available()
-#   reference    short citation, shown by ck_metadata()
+#   reference    short citation, shown by ck_catalogue()
 
 #' The climatekit index table
 #'
@@ -102,7 +101,7 @@
   strsplit(m[i, "args"], ",", fixed = TRUE)[[1]]
 }
 
-#' Unambiguous aliases accepted by ck_compute() and ck_metadata()
+#' Unambiguous aliases accepted by ck_compute()
 #'
 #' CWD stands for consecutive wet days (ETCCDI) and for cold-wave duration,
 #' and CDD for consecutive dry days (ETCCDI) and for cooling degree days.

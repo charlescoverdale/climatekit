@@ -1,15 +1,20 @@
 # climatekit (development version)
 
-## Seven functions removed
+## Eleven functions removed
 
-These had no published source. The cold waves and the warm spell were variations on
-published indices, and the fire score was the package's own.
+Seven had no published source. The cold waves and the warm spell were variations on
+published indices, and the fire score was the package's own. The other four repeated
+another function or did one line of arithmetic.
 
 | Removed | Use instead |
 |---|---|
 | `ck_fire_danger()` | The Canadian Fire Weather Index, from the cffdrs package |
 | `ck_warm_spell()` | `ck_wsdi()`, the ETCCDI index of long warm spells |
 | `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | `ck_csdi()`, the ETCCDI index of long cold spells. For the ET-SCI cold waves, which rest on the Excess Cold Factor, use Climpact |
+| `ck_browse()` | `subset(ck_catalogue(), sector == "health")`, or `standard == "ETCCDI"` |
+| `ck_metadata()` | `ck_available()` for the unit and meaning. `ck_catalogue()` now has the `reference` as well |
+| `ck_convert_temp()` | `(x - 32) * 5 / 9` for Fahrenheit, `x - 273.15` for kelvin |
+| `clear_cache()` | Nothing: the package saves no files, and this did nothing |
 
 If you used them: 0.2.4 described the cold waves as ET-SCI indices, and they were not.
 They were the heatwave definition turned round, and by default they counted cool spells
@@ -325,8 +330,8 @@ calculations. Each fault was also in 0.2.4 unless the entry says otherwise.
 
 * The first README example converts text dates with `as.Date()`, and the
   Winkler example includes October. `?ck_humidex` cites Masterton, not
-  "Masterson", and `ck_metadata("total_precip")` says that only days of 1
-  mm or more count.
+  "Masterson", and `ck_available()` says that `total_precip` counts only days
+  of 1 mm or more.
 
 ## Changes to results
 

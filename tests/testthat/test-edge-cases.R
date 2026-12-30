@@ -35,11 +35,6 @@ test_that("ck_frost_days exactly at 0C boundary", {
   expect_equal(result$value, 1)
 })
 
-test_that("temperature convert round-trip", {
-  expect_equal(ck_convert_temp(ck_convert_temp(42, "C", "F"), "F", "C"),
-               42, tolerance = 1e-10)
-})
-
 test_that("ck_dry_days with empty-like input (all wet)", {
   local_ignore_missing()
   dates <- as.Date("2024-01-01") + 0:4

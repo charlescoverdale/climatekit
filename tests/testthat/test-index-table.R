@@ -1,5 +1,5 @@
 # Regression guards for the single index table introduced in v0.2.1.
-# Before that release ck_available()/ck_metadata(), ck_catalogue() and the
+# Before that release ck_available(), ck_catalogue() and the
 # ck_compute() dispatch were three hand-maintained lists that had drifted.
 
 test_that("every catalogued index is discoverable and computable", {
@@ -7,15 +7,6 @@ test_that("every catalogued index is discoverable and computable", {
 
   # ck_available() lists all of them
   expect_setequal(ck_available()$index, cat_idx)
-
-  # ck_metadata() resolves all of them, with the documented shape
-  for (i in cat_idx) {
-    m <- ck_metadata(i)
-    expect_type(m, "list")
-    expect_named(m, c("index", "category", "unit", "description", "reference"))
-    expect_identical(m$index, i)
-    expect_true(nzchar(m$description))
-  }
 
   # ck_compute() dispatches all of them
   for (i in cat_idx) {
@@ -27,8 +18,9 @@ test_that("every catalogued index is discoverable and computable", {
 test_that("the v0.2.0 additions reach the discovery layer", {
   added <- c("hwn", "hwf", "hwd", "hwm", "hwa", "ehf", "pet_pm")
   expect_true(all(added %in% ck_available()$index))
-  expect_identical(ck_metadata("ehf")$unit, "°C^2")
-  expect_identical(ck_metadata("hwn")$category, "temperature")
+  tab <- ck_available()
+  expect_identical(tab$unit[tab$index == "ehf"], "°C^2")
+  expect_identical(tab$category[tab$index == "hwn"], "temperature")
 })
 
 test_that("every index table function is an actual export", {
@@ -58,13 +50,11 @@ test_that("ck_compute args name real arguments of the target function", {
 
 test_that("acronym-collision aliases resolve to the right index", {
   # cwd was cold-wave duration up to 0.2.4, so it is not wet days now
-  expect_error(ck_metadata("cwd"), "Unknown index")
+  expect_error(ck_compute(data.frame(dates = as.Date("2024-01-01"), tmin = 1), "cwd"), "Unknown index")
   expect_identical(climatekit:::.ck_resolve_index("consecutive_wet_days"), "wet_days")
   expect_identical(climatekit:::.ck_resolve_index("consecutive_dry_days"), "dry_days")
   expect_identical(climatekit:::.ck_resolve_index("cdd"), "dry_days")
   expect_identical(climatekit:::.ck_resolve_index("frost_days"), "frost_days")
-
-  expect_identical(ck_metadata("cdd")$index, "dry_days")
 })
 
 test_that("ck_compute honours the aliases", {
@@ -90,17 +80,11 @@ test_that("every percentile in the package uses the type 8 estimator", {
   expect_true(all(grepl("type = 8L", windows, fixed = TRUE)))
 })
 
-test_that("clear_cache is deprecated but still returns invisibly", {
-  expect_warning(res <- clear_cache(), "deprecated")
-  expect_false(res)
-})
-
 test_that("only the heatwaves carry the ET-SCI label", {
-  expect_setequal(ck_browse(standard = "ET-SCI")$ck_function,
+  expect_setequal(subset(ck_catalogue(), standard == "ET-SCI")$ck_function,
                   c("ck_hwn", "ck_hwf", "ck_hwd", "ck_hwm", "ck_hwa", "ck_ehf"))
 })
 
 test_that("every index names a reference", {
-  shown <- vapply(ck_available()$index, function(i) ck_metadata(i)$reference, "")
-  expect_true(all(nzchar(shown)))
+  expect_true(all(nzchar(ck_catalogue()$reference)))
 })

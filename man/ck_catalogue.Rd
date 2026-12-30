@@ -8,21 +8,22 @@ ck_catalogue()
 }
 \value{
 A data frame with columns \code{ck_function}, \code{code}, \code{name},
-\code{category}, \code{sector}, \code{unit}, \code{standard}, and \code{citation_key}.
+\code{category}, \code{sector}, \code{unit}, \code{standard}, \code{citation_key} and
+\code{reference}, a short form of the source. \code{sector} is \code{"agriculture"},
+\code{"energy"}, \code{"health"}, \code{"water"} or \code{NA}.
 }
 \description{
 Returns the complete catalogue of climate indices implemented by
 \code{climatekit}, with one row per \verb{ck_*} function and columns covering
 the canonical short code (where applicable), the full name, the
-index family, the relevant sector, the unit, the source standard,
-and the principal citation key.
-}
-\details{
-Use \code{\link[=ck_browse]{ck_browse()}} to filter by sector or standard.
+index family, the relevant sector, the unit, the source standard and
+where the index comes from.
 }
 \examples{
 tab <- ck_catalogue()
 head(tab)
 # Tally indices by standard:
 table(tab$standard)
+# The indices for one use:
+subset(tab, sector == "health", c(ck_function, name))
 }

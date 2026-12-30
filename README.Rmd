@@ -209,7 +209,7 @@ all <- do.call(rbind, lapply(wanted, function(i) ck_compute(weather, i)))
 subset(all, period == "2024-01-01")
 ```
 
-`ck_available()` lists all `r nrow(ck_available())` names, and `ck_browse("health")` picks out those for one use.
+`ck_available()` lists all `r nrow(ck_available())` names, and `subset(ck_catalogue(), sector == "health")` picks out those for one use.
 
 ## Functions
 
@@ -266,12 +266,11 @@ subset(all, period == "2024-01-01")
 
 | Function | Description |
 |---|---|
-| `ck_available()`, `ck_metadata()` | Every index by name, with its unit and meaning |
-| `ck_browse()`, `ck_catalogue()` | The catalogue, whole or for one use or standard |
+| `ck_available()` | Every index by name, with its unit and meaning |
+| `ck_catalogue()` | Every index with its code, use, standard and source |
 | `ck_etccdi_27()` | The 27 ETCCDI codes and the function for each |
 | `ck_compute()` | Compute an index by name |
 | `ck_apply_grid()`, `ck_from_netcdf()` | Run an index of one variable over a grid, and read a netCDF file |
-| `ck_convert_temp()` | Celsius, Fahrenheit and Kelvin |
 
 ### Good to know
 
@@ -279,7 +278,6 @@ subset(all, period == "2024-01-01")
 - **One station at a time.** Rows can be in any order, but a date that is repeated, or is `NA`, is an error
 - **The reference period matters** for anything measured against a percentile. The default is 1961 to 1990
 - **South of the equator**, give a negative `lat` to the heatwave, frost, growing-season and wine functions, and `season = "july_june"` to `ck_ehf()`
-- **`clear_cache()` does nothing** and will be removed: the package saves no files
 
 ## Academic references
 
