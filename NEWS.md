@@ -4,16 +4,16 @@
 
 Seven had no published source. The cold waves and the warm spell were variations on
 published indices, and the fire score was the package's own. The other four repeated
-another function or did one line of arithmetic.
+another function, did one line of arithmetic, or did nothing.
 
 | Removed | Use instead |
 |---|---|
 | `ck_fire_danger()` | The Canadian Fire Weather Index, from the cffdrs package |
 | `ck_warm_spell()` | `ck_wsdi()`, the ETCCDI index of long warm spells |
 | `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | `ck_csdi()`, the ETCCDI index of long cold spells. For the ET-SCI cold waves, which rest on the Excess Cold Factor, use Climpact |
-| `ck_browse()` | `subset(ck_catalogue(), sector == "health")`, or `standard == "ETCCDI"` |
-| `ck_metadata()` | `ck_available()` for the unit and meaning. `ck_catalogue()` now has the `reference` as well |
-| `ck_convert_temp()` | `(x - 32) * 5 / 9` for Fahrenheit, `x - 273.15` for kelvin |
+| `ck_browse()` | `subset(ck_catalogue(), sector == "health")`, or `standard == "ETCCDI"`. To search: `subset(ck_catalogue(), grepl("heat", paste(ck_function, name), ignore.case = TRUE))` |
+| `ck_metadata()` | `ck_available()` for the unit and meaning. `ck_catalogue()` now has the `reference` as well: `subset(ck_catalogue(), ck_function == "ck_frost_days")` |
+| `ck_convert_temp()` | To Celsius, `(x - 32) * 5 / 9` from Fahrenheit and `x - 273.15` from kelvin. From Celsius, `x * 9 / 5 + 32` and `x + 273.15` |
 | `clear_cache()` | Nothing: the package saves no files, and this did nothing |
 
 If you used them: 0.2.4 described the cold waves as ET-SCI indices, and they were not.

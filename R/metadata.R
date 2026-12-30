@@ -187,7 +187,8 @@ ck_etccdi_27 <- function() {
 #' @return A data frame with columns `ck_function`, `code`, `name`,
 #'   `category`, `sector`, `unit`, `standard`, `citation_key` and
 #'   `reference`, a short form of the source. `sector` is `"agriculture"`,
-#'   `"energy"`, `"health"`, `"water"` or `NA`.
+#'   `"energy"`, `"health"`, `"water"` or `NA`. `standard` is `"ETCCDI"`,
+#'   `"ET-SCI"`, `"agroclimatic"`, `"comfort"`, `"drought"` or `"energy"`.
 #'
 #' @export
 #' @examples

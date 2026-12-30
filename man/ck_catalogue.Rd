@@ -10,7 +10,8 @@ ck_catalogue()
 A data frame with columns \code{ck_function}, \code{code}, \code{name},
 \code{category}, \code{sector}, \code{unit}, \code{standard}, \code{citation_key} and
 \code{reference}, a short form of the source. \code{sector} is \code{"agriculture"},
-\code{"energy"}, \code{"health"}, \code{"water"} or \code{NA}.
+\code{"energy"}, \code{"health"}, \code{"water"} or \code{NA}. \code{standard} is \code{"ETCCDI"},
+\code{"ET-SCI"}, \code{"agroclimatic"}, \code{"comfort"}, \code{"drought"} or \code{"energy"}.
 }
 \description{
 Returns the complete catalogue of climate indices implemented by
