@@ -1,6 +1,6 @@
 ---
 title: "climatekit: Unified Climate Indices for Temperature, Precipitation, and Drought in R"
-date: "2026-12-29"
+date: "2026-12-30"
 abstract: >
   The climatekit package computes climate indices from daily station
   observations behind a single R interface. It implements all
@@ -456,7 +456,12 @@ analysis, and a bridge from station work to gridded data through
 
 # Corrections {-}
 
-**29 December 2026, third version.** Seven functions have been removed from the
+**30 December 2026.** `ck_pet_pm()` now applies the lower limit that FAO-56 gives for
+the ratio that stands for cloud, which changes evaporation on very dark days. The
+text now says that the FAO-56 tables used in the tests are those of radiation above
+the atmosphere. No figure or result changes.
+
+**29 December 2026, third version.** Seven functions were removed from the
 package, and from this paper, because they did not follow a published
 definition: the fire-danger proxy `ck_fire_danger()`, the five cold-wave
 functions `ck_cwn()` to `ck_cwa()`, and `ck_warm_spell()`, an approximation to the

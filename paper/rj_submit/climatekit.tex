@@ -446,7 +446,12 @@ analysis, and a bridge from station work to gridded data through
 \section*{Corrections}\label{corrections}
 \addcontentsline{toc}{section}{Corrections}
 
-\textbf{29 December 2026, third version.} Seven functions have been removed from the
+\textbf{30 December 2026.} \texttt{ck\_pet\_pm()} now applies the lower limit that FAO-56 gives for
+the ratio that stands for cloud, which changes evaporation on very dark days. The
+text now says that the FAO-56 tables used in the tests are those of radiation above
+the atmosphere. No figure or result changes.
+
+\textbf{29 December 2026, third version.} Seven functions were removed from the
 package, and from this paper, because they did not follow a published
 definition: the fire-danger proxy \texttt{ck\_fire\_danger()}, the five cold-wave
 functions \texttt{ck\_cwn()} to \texttt{ck\_cwa()}, and \texttt{ck\_warm\_spell()}, an approximation to the
