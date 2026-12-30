@@ -36,8 +36,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="climatekit-development-version">climatekit (development version)<a class="anchor" aria-label="anchor" href="#climatekit-development-version"></a></h2>
 <div class="section level3">
-<h3 id="seven-functions-removed-development-version">Seven functions removed<a class="anchor" aria-label="anchor" href="#seven-functions-removed-development-version"></a></h3>
-<p>These had no published source. The cold waves and the warm spell were variations on published indices, and the fire score was the package’s own.</p>
+<h3 id="eleven-functions-removed-development-version">Eleven functions removed<a class="anchor" aria-label="anchor" href="#eleven-functions-removed-development-version"></a></h3>
+<p>Seven had no published source. The cold waves and the warm spell were variations on published indices, and the fire score was the package’s own. The other four repeated another function, did one line of arithmetic, or did nothing.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
 <th>Use instead</th>
 </tr></thead><tbody><tr><td><code>ck_fire_danger()</code></td>
@@ -50,6 +50,19 @@
 </td>
 <td>
 <code><a href="../reference/ck_csdi.html">ck_csdi()</a></code>, the ETCCDI index of long cold spells. For the ET-SCI cold waves, which rest on the Excess Cold Factor, use Climpact</td>
+</tr><tr><td><code>ck_browse()</code></td>
+<td>
+<code>subset(ck_catalogue(), sector == "health")</code>, or <code>standard == "ETCCDI"</code>. To search: <code>subset(ck_catalogue(), grepl("heat", paste(ck_function, name), ignore.case = TRUE))</code>
+</td>
+</tr><tr><td><code>ck_metadata()</code></td>
+<td>
+<code><a href="../reference/ck_available.html">ck_available()</a></code> for the unit and meaning. <code><a href="../reference/ck_catalogue.html">ck_catalogue()</a></code> now has the <code>reference</code> as well: <code>subset(ck_catalogue(), ck_function == "ck_frost_days")</code>
+</td>
+</tr><tr><td><code>ck_convert_temp()</code></td>
+<td>To Celsius, <code>(x - 32) * 5 / 9</code> from Fahrenheit and <code>x - 273.15</code> from kelvin. From Celsius, <code>x * 9 / 5 + 32</code> and <code>x + 273.15</code>
+</td>
+</tr><tr><td><code>clear_cache()</code></td>
+<td>Nothing: the package saves no files, and this did nothing</td>
 </tr></tbody></table><p>If you used them: 0.2.4 described the cold waves as ET-SCI indices, and they were not. They were the heatwave definition turned round, and by default they counted cool spells at any time of year, summer included. <code>ck_warm_spell()</code> compared every day with one threshold for the whole record, so it mostly counted long runs of summer days.</p>
 <p><code>ck_compute(data, "cwd")</code> is now an error. It gave cold-wave duration, and in the ETCCDI list the same letters mean consecutive wet days: ask for <code>"wet_days"</code>.</p>
 </div>
@@ -149,7 +162,7 @@
 <li><p><code><a href="../reference/ck_hwn.html">?ck_hwn</a></code> said that Perkins and Alexander (2013) define a heatwave by maximum and minimum temperature together. They define three kinds: by maximum temperature, by minimum temperature, and by the Excess Heat Factor.</p></li>
 <li><p><code><a href="../reference/ck_ehf.html">?ck_ehf</a></code> says how its dates compare with those of Nairn and Fawcett, <code><a href="../reference/ck_spi.html">?ck_spi</a></code> what the index can and cannot show in a dry climate, and <code><a href="../reference/ck_first_frost.html">?ck_first_frost</a></code> on which days the search starts and ends. Help pages without a source now have one, and the missing-data rule is credited to the RClimDex manual, which states it.</p></li>
 <li><p><code><a href="../reference/ck_ehf.html">?ck_ehf</a></code> no longer says that <code>stat = "n_positive"</code> counts heatwave days: the two days before each positive run belong to a heatwave as well. <code><a href="../reference/ck_etccdi_27.html">?ck_etccdi_27</a></code> says that the percentile indices need <code>bootstrap = TRUE</code> to follow ETCCDI in full, <code><a href="../reference/ck_spi.html">?ck_spi</a></code> how long a record should be, <code><a href="../reference/ck_humidex.html">?ck_humidex</a></code> when Canada reports it, and <code><a href="../reference/ck_trend.html">?ck_trend</a></code> that the Hamed and Rao correction can narrow the slope interval as well as widen it.</p></li>
-<li><p>The first README example converts text dates with <code><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date()</a></code>, and the Winkler example includes October. <code><a href="../reference/ck_humidex.html">?ck_humidex</a></code> cites Masterton, not “Masterson”, and <code>ck_metadata("total_precip")</code> says that only days of 1 mm or more count.</p></li>
+<li><p>The first README example converts text dates with <code><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date()</a></code>, and the Winkler example includes October. <code><a href="../reference/ck_humidex.html">?ck_humidex</a></code> cites Masterton, not “Masterson”, and <code><a href="../reference/ck_available.html">ck_available()</a></code> says that <code>total_precip</code> counts only days of 1 mm or more.</p></li>
 </ul></div>
 </div>
 <div class="section level3">
@@ -225,16 +238,16 @@
 <div class="section level3">
 <h3 id="bug-fixes-0-2-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-1"></a></h3>
 <ul><li>
-<code><a href="../reference/ck_available.html">ck_available()</a></code> and <code><a href="../reference/ck_metadata.html">ck_metadata()</a></code> now know about every index the package computes. The index table had been maintained as three separate hand-written lists, and the twelve indices added in 0.2.0 (<code><a href="../reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="../reference/ck_hwf.html">ck_hwf()</a></code>, <code><a href="../reference/ck_hwd.html">ck_hwd()</a></code>, <code><a href="../reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="../reference/ck_hwa.html">ck_hwa()</a></code>, <code>ck_cwn()</code>, <code>ck_cwf()</code>, <code>ck_cwd()</code>, <code>ck_cwm()</code>, <code>ck_cwa()</code>, <code><a href="../reference/ck_ehf.html">ck_ehf()</a></code> and <code><a href="../reference/ck_pet_pm.html">ck_pet_pm()</a></code>) reached only the <code><a href="../reference/ck_compute.html">ck_compute()</a></code> list. <code><a href="../reference/ck_available.html">ck_available()</a></code> returned 42 rows instead of 54, and <code>ck_metadata("ehf")</code> failed with “Unknown index”. All four views (<code><a href="../reference/ck_available.html">ck_available()</a></code>, <code><a href="../reference/ck_metadata.html">ck_metadata()</a></code>, <code><a href="../reference/ck_catalogue.html">ck_catalogue()</a></code> and the <code><a href="../reference/ck_compute.html">ck_compute()</a></code> dispatch) are now derived from one internal table, so they cannot drift apart again. <code><a href="../reference/ck_catalogue.html">ck_catalogue()</a></code> and <code><a href="../reference/ck_etccdi_27.html">ck_etccdi_27()</a></code> are unchanged.</li>
+<code><a href="../reference/ck_available.html">ck_available()</a></code> and <code>ck_metadata()</code> now know about every index the package computes. The index table had been maintained as three separate hand-written lists, and the twelve indices added in 0.2.0 (<code><a href="../reference/ck_hwn.html">ck_hwn()</a></code>, <code><a href="../reference/ck_hwf.html">ck_hwf()</a></code>, <code><a href="../reference/ck_hwd.html">ck_hwd()</a></code>, <code><a href="../reference/ck_hwm.html">ck_hwm()</a></code>, <code><a href="../reference/ck_hwa.html">ck_hwa()</a></code>, <code>ck_cwn()</code>, <code>ck_cwf()</code>, <code>ck_cwd()</code>, <code>ck_cwm()</code>, <code>ck_cwa()</code>, <code><a href="../reference/ck_ehf.html">ck_ehf()</a></code> and <code><a href="../reference/ck_pet_pm.html">ck_pet_pm()</a></code>) reached only the <code><a href="../reference/ck_compute.html">ck_compute()</a></code> list. <code><a href="../reference/ck_available.html">ck_available()</a></code> returned 42 rows instead of 54, and <code>ck_metadata("ehf")</code> failed with “Unknown index”. All four views (<code><a href="../reference/ck_available.html">ck_available()</a></code>, <code>ck_metadata()</code>, <code><a href="../reference/ck_catalogue.html">ck_catalogue()</a></code> and the <code><a href="../reference/ck_compute.html">ck_compute()</a></code> dispatch) are now derived from one internal table, so they cannot drift apart again. <code><a href="../reference/ck_catalogue.html">ck_catalogue()</a></code> and <code><a href="../reference/ck_etccdi_27.html">ck_etccdi_27()</a></code> are unchanged.</li>
 <li>
 <code>ck_warm_spell()</code> estimated its series quantile with R’s default Hyndman-Fan type 7. Every other percentile in the package uses type 8, the ‘ETCCDI’ convention. It now uses type 8 as well. The two estimators differ by order 1/n, so on a decade of daily data the threshold moves by around 0.003 degrees C and counts are typically unchanged; the gap is larger on short series.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="deprecations-0-2-1">Deprecations<a class="anchor" aria-label="anchor" href="#deprecations-0-2-1"></a></h3>
 <ul><li>
-<code><a href="../reference/clear_cache.html">clear_cache()</a></code> is deprecated and will be removed in 0.4.0. It warns and returns <code>FALSE</code> invisibly. <code>climatekit</code> performs no I/O and has never written a cache, so the function never had anything to clear. Clear cached weather data with the package that downloaded it.</li>
+<code>clear_cache()</code> is deprecated and will be removed in 0.4.0. It warns and returns <code>FALSE</code> invisibly. <code>climatekit</code> performs no I/O and has never written a cache, so the function never had anything to clear. Clear cached weather data with the package that downloaded it.</li>
 <li>
-<code>tools</code> is no longer a dependency; it was needed only by <code><a href="../reference/clear_cache.html">clear_cache()</a></code>.</li>
+<code>tools</code> is no longer a dependency; it was needed only by <code>clear_cache()</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-0-2-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-2-1"></a></h3>
@@ -321,9 +334,9 @@
 <li>4 comfort indices: wind chill, heat index, humidex, fire danger index.</li>
 <li>Generic dispatcher <code><a href="../reference/ck_compute.html">ck_compute()</a></code> for programmatic index selection.</li>
 <li>
-<code><a href="../reference/ck_available.html">ck_available()</a></code> and <code><a href="../reference/ck_metadata.html">ck_metadata()</a></code> for index discovery.</li>
+<code><a href="../reference/ck_available.html">ck_available()</a></code> and <code>ck_metadata()</code> for index discovery.</li>
 <li>
-<code><a href="../reference/ck_convert_temp.html">ck_convert_temp()</a></code> for temperature unit conversion.</li>
+<code>ck_convert_temp()</code> for temperature unit conversion.</li>
 </ul></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

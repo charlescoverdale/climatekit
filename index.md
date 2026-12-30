@@ -241,8 +241,8 @@ subset(all, period == "2024-01-01")
 ```
 
 [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
-lists all 47 names, and `ck_browse("health")` picks out those for one
-use.
+lists all 47 names, and `subset(ck_catalogue(), sector == "health")`
+picks out those for one use.
 
 ## Functions
 
@@ -299,12 +299,11 @@ use.
 
 | Function | Description |
 |----|----|
-| [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md), [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md) | Every index by name, with its unit and meaning |
-| [`ck_browse()`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.md), [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md) | The catalogue, whole or for one use or standard |
+| [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md) | Every index by name, with its unit and meaning |
+| [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md) | Every index with its code, use, standard and source |
 | [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md) | The 27 ETCCDI codes and the function for each |
 | [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md) | Compute an index by name |
 | [`ck_apply_grid()`](https://charlescoverdale.github.io/climatekit/reference/ck_apply_grid.md), [`ck_from_netcdf()`](https://charlescoverdale.github.io/climatekit/reference/ck_from_netcdf.md) | Run an index of one variable over a grid, and read a netCDF file |
-| [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.md) | Celsius, Fahrenheit and Kelvin |
 
 ### Good to know
 
@@ -322,8 +321,6 @@ use.
   frost, growing-season and wine functions, and `season = "july_june"`
   to
   [`ck_ehf()`](https://charlescoverdale.github.io/climatekit/reference/ck_ehf.md)
-- **[`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.md)
-  does nothing** and will be removed: the package saves no files
 
 ## Academic references
 

@@ -50,8 +50,6 @@ Daily temperature indices
   : First Frost Date
 - [`ck_last_frost()`](https://charlescoverdale.github.io/climatekit/reference/ck_last_frost.md)
   : Last Frost Date
-- [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.md)
-  : Convert Temperature Units
 
 ## Precipitation
 
@@ -145,21 +143,10 @@ Compute any index by name; look up what there is
   : Compute a Climate Index by Name
 - [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
   : List All Available Climate Indices
-- [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md)
-  : Get Metadata for a Climate Index
 - [`ck_etccdi_27()`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md)
   : Canonical ETCCDI 27 Indices
 - [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
   : climatekit Index Catalogue
-- [`ck_browse()`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.md)
-  : Browse the climatekit Index Catalogue
-
-## Deprecated
-
-Kept so existing scripts keep running; scheduled for removal
-
-- [`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.md)
-  : Clear Cache (Deprecated)
 
 ## Package
 

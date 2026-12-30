@@ -209,7 +209,7 @@
 <span><span class="co">#&gt; 300 2024-01-01    52 tropical_nights days</span></span>
 <span><span class="co">#&gt; 375 2024-01-01    41        dry_days days</span></span>
 <span><span class="co">#&gt; 450 2024-01-01    93 max_1day_precip   mm</span></span></code></pre></div>
-<p><code><a href="reference/ck_available.html">ck_available()</a></code> lists all 47 names, and <code>ck_browse("health")</code> picks out those for one use.</p>
+<p><code><a href="reference/ck_available.html">ck_available()</a></code> lists all 47 names, and <code>subset(ck_catalogue(), sector == "health")</code> picks out those for one use.</p>
 </div>
 </div>
 <div class="section level2">
@@ -441,16 +441,12 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>
-<code><a href="reference/ck_available.html">ck_available()</a></code>, <code><a href="reference/ck_metadata.html">ck_metadata()</a></code>
-</td>
+<td><code><a href="reference/ck_available.html">ck_available()</a></code></td>
 <td>Every index by name, with its unit and meaning</td>
 </tr>
 <tr>
-<td>
-<code><a href="reference/ck_browse.html">ck_browse()</a></code>, <code><a href="reference/ck_catalogue.html">ck_catalogue()</a></code>
-</td>
-<td>The catalogue, whole or for one use or standard</td>
+<td><code><a href="reference/ck_catalogue.html">ck_catalogue()</a></code></td>
+<td>Every index with its code, use, standard and source</td>
 </tr>
 <tr>
 <td><code><a href="reference/ck_etccdi_27.html">ck_etccdi_27()</a></code></td>
@@ -465,10 +461,6 @@
 <code><a href="reference/ck_apply_grid.html">ck_apply_grid()</a></code>, <code><a href="reference/ck_from_netcdf.html">ck_from_netcdf()</a></code>
 </td>
 <td>Run an index of one variable over a grid, and read a netCDF file</td>
-</tr>
-<tr>
-<td><code><a href="reference/ck_convert_temp.html">ck_convert_temp()</a></code></td>
-<td>Celsius, Fahrenheit and Kelvin</td>
 </tr>
 </tbody>
 </table>
@@ -486,8 +478,6 @@
 <li>
 <strong>South of the equator</strong>, give a negative <code>lat</code> to the heatwave, frost, growing-season and wine functions, and <code>season = "july_june"</code> to <code><a href="reference/ck_ehf.html">ck_ehf()</a></code>
 </li>
-<li>
-<strong><code><a href="reference/clear_cache.html">clear_cache()</a></code> does nothing</strong> and will be removed: the package saves no files</li>
 </ul>
 </div>
 </div>

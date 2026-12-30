@@ -231,10 +231,8 @@ month by month. Where results differ, check these first:
 
 - [`?ck_etccdi_27`](https://charlescoverdale.github.io/climatekit/reference/ck_etccdi_27.md):
   the 27 ETCCDI codes and the function for each.
-- [`?ck_catalogue`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
-  and
-  [`?ck_browse`](https://charlescoverdale.github.io/climatekit/reference/ck_browse.md):
-  every index in the package, whole or filtered.
+- [`?ck_catalogue`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md):
+  every index in the package.
 - Zhang, X., Hegerl, G., Zwiers, F. W. and Kenyon, J. (2005). Avoiding
   inhomogeneity in percentile-based indices of temperature extremes.
   *Journal of Climate*, 18(11), 1641-1651.

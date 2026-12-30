@@ -2,17 +2,22 @@
 
 ## climatekit (development version)
 
-### Seven functions removed
+### Eleven functions removed
 
-These had no published source. The cold waves and the warm spell were
+Seven had no published source. The cold waves and the warm spell were
 variations on published indices, and the fire score was the package’s
-own.
+own. The other four repeated another function, did one line of
+arithmetic, or did nothing.
 
 | Removed | Use instead |
 |----|----|
 | `ck_fire_danger()` | The Canadian Fire Weather Index, from the cffdrs package |
 | `ck_warm_spell()` | [`ck_wsdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_wsdi.md), the ETCCDI index of long warm spells |
 | `ck_cwn()`, `ck_cwf()`, `ck_cwd()`, `ck_cwm()`, `ck_cwa()` | [`ck_csdi()`](https://charlescoverdale.github.io/climatekit/reference/ck_csdi.md), the ETCCDI index of long cold spells. For the ET-SCI cold waves, which rest on the Excess Cold Factor, use Climpact |
+| `ck_browse()` | `subset(ck_catalogue(), sector == "health")`, or `standard == "ETCCDI"`. To search: `subset(ck_catalogue(), grepl("heat", paste(ck_function, name), ignore.case = TRUE))` |
+| `ck_metadata()` | [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md) for the unit and meaning. [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md) now has the `reference` as well: `subset(ck_catalogue(), ck_function == "ck_frost_days")` |
+| `ck_convert_temp()` | To Celsius, `(x - 32) * 5 / 9` from Fahrenheit and `x - 273.15` from kelvin. From Celsius, `x * 9 / 5 + 32` and `x + 273.15` |
+| `clear_cache()` | Nothing: the package saves no files, and this did nothing |
 
 If you used them: 0.2.4 described the cold waves as ET-SCI indices, and
 they were not. They were the heatwave definition turned round, and by
@@ -436,8 +441,9 @@ otherwise.
   [`as.Date()`](https://rdrr.io/r/base/as.Date.html), and the Winkler
   example includes October.
   [`?ck_humidex`](https://charlescoverdale.github.io/climatekit/reference/ck_humidex.md)
-  cites Masterton, not “Masterson”, and `ck_metadata("total_precip")`
-  says that only days of 1 mm or more count.
+  cites Masterton, not “Masterson”, and
+  [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
+  says that `total_precip` counts only days of 1 mm or more.
 
 ### Changes to results
 
@@ -698,11 +704,9 @@ and subtracted from rainfall totals.
 ### Bug fixes
 
 - [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
-  and
-  [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md)
-  now know about every index the package computes. The index table had
-  been maintained as three separate hand-written lists, and the twelve
-  indices added in 0.2.0
+  and `ck_metadata()` now know about every index the package computes.
+  The index table had been maintained as three separate hand-written
+  lists, and the twelve indices added in 0.2.0
   ([`ck_hwn()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwn.md),
   [`ck_hwf()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwf.md),
   [`ck_hwd()`](https://charlescoverdale.github.io/climatekit/reference/ck_hwd.md),
@@ -719,7 +723,7 @@ and subtracted from rainfall totals.
   returned 42 rows instead of 54, and `ck_metadata("ehf")` failed with
   “Unknown index”. All four views
   ([`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md),
-  [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md),
+  `ck_metadata()`,
   [`ck_catalogue()`](https://charlescoverdale.github.io/climatekit/reference/ck_catalogue.md)
   and the
   [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
@@ -738,13 +742,12 @@ and subtracted from rainfall totals.
 
 ### Deprecations
 
-- [`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.md)
-  is deprecated and will be removed in 0.4.0. It warns and returns
-  `FALSE` invisibly. `climatekit` performs no I/O and has never written
-  a cache, so the function never had anything to clear. Clear cached
-  weather data with the package that downloaded it.
+- `clear_cache()` is deprecated and will be removed in 0.4.0. It warns
+  and returns `FALSE` invisibly. `climatekit` performs no I/O and has
+  never written a cache, so the function never had anything to clear.
+  Clear cached weather data with the package that downloaded it.
 - `tools` is no longer a dependency; it was needed only by
-  [`clear_cache()`](https://charlescoverdale.github.io/climatekit/reference/clear_cache.md).
+  `clear_cache()`.
 
 ### Documentation
 
@@ -927,8 +930,5 @@ CRAN release: 2026-03-23
   [`ck_compute()`](https://charlescoverdale.github.io/climatekit/reference/ck_compute.md)
   for programmatic index selection.
 - [`ck_available()`](https://charlescoverdale.github.io/climatekit/reference/ck_available.md)
-  and
-  [`ck_metadata()`](https://charlescoverdale.github.io/climatekit/reference/ck_metadata.md)
-  for index discovery.
-- [`ck_convert_temp()`](https://charlescoverdale.github.io/climatekit/reference/ck_convert_temp.md)
-  for temperature unit conversion.
+  and `ck_metadata()` for index discovery.
+- `ck_convert_temp()` for temperature unit conversion.
