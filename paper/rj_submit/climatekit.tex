@@ -28,7 +28,13 @@ parametric drought cover, and public-health agencies monitor
 heatwave exposure. R users have several options. \CRANpkg{SPEI}
 covers drought indices. \CRANpkg{ClimInd} computes a broad catalogue
 of 138 sector-oriented indices at monthly, seasonal, and annual
-resolution. \pkg{climdex.pcic}, the long-standing R implementation of
+resolution. \CRANpkg{tidyextreme}, on CRAN since February 2026, takes daily or
+hourly records and returns most of the ETCCDI indices as data frames. Its
+TX90p and TN10p are the percentiles of each year's own temperatures, not
+the share of days beyond a percentile of a base period, its WSDI and CSDI
+take their thresholds from the thirty days up to each day, and it leaves out
+eight indices, growing season length, R95p, and R99p among them.
+\pkg{climdex.pcic}, the long-standing R implementation of
 the ETCCDI indices and the engine behind the Climpact
 software, was archived from CRAN in May 2023 and is now distributed
 only from GitHub.
@@ -147,7 +153,7 @@ cold-weather counterpart.
 \CRANpkg{climatekit} is pure R. It imports \CRANpkg{cli},
 \CRANpkg{rlang}, and \texttt{stats}; R 4.1.0 or later is required. \CRANpkg{terra} and
 \CRANpkg{ncdf4} are suggested for gridded input. The test suite has
-over three hundred tests. One set works each index out a second time
+about three hundred tests. One set works each index out a second time
 from its published definition, in separate code, and compares the two
 on a twelve-year daily record with missing values, absent rows, and
 shuffled dates. Another holds the package to published numbers: the

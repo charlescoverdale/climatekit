@@ -51,6 +51,7 @@ R has several good packages for this, and the best choice depends on the job:
 | [climdex.pcic](https://github.com/pacificclimate/climdex.pcic) | The long-standing code for the 27 ETCCDI indices. Data go into an object of its own first. It left CRAN in 2023 and is maintained on GitHub |
 | [climpact](https://github.com/ARCCSS-extremes/climpact) | The ET-SCI indices, with an app you can use without writing code. On GitHub |
 | [ClimInd](https://CRAN.R-project.org/package=ClimInd) | 138 indices, including snow, wind and cloud. Last updated in 2021 |
+| [tidyextreme](https://CRAN.R-project.org/package=tidyextreme) | Hourly as well as daily records, for most of the 27 ETCCDI indices. Its TX90p and TN10p are temperatures, not shares of days |
 | [SPEI](https://CRAN.R-project.org/package=SPEI) | Drought indices, with more ways of fitting them, by the authors of the SPEI |
 | [xclim](https://github.com/Ouranosinc/xclim) | More than 180 indicators and large gridded data sets, in Python |
 

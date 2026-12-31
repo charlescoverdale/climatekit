@@ -65,6 +65,7 @@ Four stakeholder groups, four live use cases. 60 seconds.
 
 - **`climdex.pcic`**: the long-standing R implementation of the ETCCDI indices and the engine of Climpact; archived from CRAN in May 2023, now GitHub only
 - **`ClimInd`**: 138 sector-oriented indices at monthly, seasonal, and annual resolution
+- **`tidyextreme`**: most ETCCDI indices, new on CRAN in February 2026; TX90p and TN10p are percentiles of each year, not shares of days beyond a percentile of a base period
 - **`SPEI`**: drought indices only
 - **`xclim`** (Python): more than 180 indicators, built for climate-model output
 
@@ -84,7 +85,7 @@ archiving left. 45 seconds.
 
 1. **Coverage**: 47 index functions. All 27 ETCCDI core indices (with the Zhang et al.\ in-base bootstrap as an option), ET-SCI heatwaves, the Excess Heat Factor, SPI and SPEI, potential evapotranspiration, agroclimatic and comfort indices
 2. **Interface**: monthly, seasonal and annual indices share one four-column tidy schema, so outputs compose with `rbind()`; `ck_apply_grid()` runs an index of one variable over a gridded raster
-3. **Provenance**: pure R, no API calls; over 300 tests, one set of which works each index out again from its definition
+3. **Provenance**: pure R, no API calls; about 300 tests, one set of which works each index out again from its definition
 
 \vspace{0.5em}
 
